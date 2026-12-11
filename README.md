@@ -22,3 +22,6 @@ Abra http://localhost:3000.
 - **Espaço** pausa ou retoma a partida.
 
 Os sprites estão em `assets/`. Para regenerar os PNGs, execute `python3 assets/draw.py` com Pillow instalado.
+
+
+Os sprites do peão em `assets/lenhador/` vêm da [pasta Lenhador no Drive](https://drive.google.com/drive/folders/15cY2W6lAAWajcUbXLlbruu6dDREiR9Aj). As folhas foram recortadas em quadros RGBA de 64 × 64 px e alinhadas pelo ponto de apoio dos pés.

@@ -7,7 +7,15 @@ const canvas = document.querySelector('#field');
 const mini = document.querySelector('#map').getContext('2d');
 const byId = id => document.getElementById(id);
 const assets = ['keep', 'enemy', 'keep-damaged', 'enemy-damaged', 'tower', 'gold', ...Array.from({length: 4}, (_, i) => 'grass-' + i),
-  ...['tree', 'worker', 'guard', 'raider'].flatMap(kind => Array.from({length: 3}, (_, i) => kind + '-' + i))];
+  ...['tree', 'guard', 'raider'].flatMap(kind => Array.from({length: 3}, (_, i) => kind + '-' + i))];
+const workerAnimations = {
+  idle: {frames: 4, fps: 4},
+  walk: {frames: 6, fps: 10},
+  chop: {frames: 6, fps: 10},
+  carry: {frames: 6, fps: 10}
+};
+const chopDuration = workerAnimations.chop.frames / workerAnimations.chop.fps;
+
 const cards = {
   worker: {wood: 0, gold: 40},
   guard: {wood: 35, gold: 30},
@@ -24,6 +32,7 @@ const clamp = (number, min, max) => Math.max(min, Math.min(max, number));
 const isUnit = entity => ['worker', 'guard', 'raider'].includes(entity.kind);
 const isResource = entity => entity.kind === 'tree' || entity.kind === 'gold';
 function texture(entity) {
+  if (entity.kind === 'worker') return 'worker-idle';
   if (entity.kind === 'tree' || isUnit(entity)) return entity.kind + '-' + entity.frame;
   if (['keep', 'enemy'].includes(entity.kind) && entity.health <= entity.maxHealth / 2) {
     return entity.kind + '-damaged';
@@ -34,6 +43,11 @@ function texture(entity) {
 class Valley extends Phaser.Scene {
   preload() {
     for (const asset of assets) this.load.image(asset, 'assets/' + asset + '.png');
+    for (const state of Object.keys(workerAnimations)) {
+      this.load.spritesheet('worker-' + state, 'assets/lenhador/' + state + '.png', {
+        frameWidth: 64, frameHeight: 64
+      });
+    }
   }
 
   create() {
@@ -158,6 +172,10 @@ class Valley extends Phaser.Scene {
       cooldown: 0, walk: 0, flash: 0, stock: kind === 'tree' ? 120 : 160};
     const anchor = isUnit(entity) ? (kind === 'worker' ? 51/64 : 163/192)
       : kind === 'gold' ? 50/64 : kind === 'tree' ? 114/128 : kind === 'tower' ? 113/128 : 173/192;
+    if (kind === 'worker') {
+      entity.animation = 'idle';
+      entity.animationTime = 0;
+    }
     entity.image = this.add.image(x, y, texture(entity)).setOrigin(.5, anchor).setDepth(y);
     this.entities.push(entity);
     return entity;
@@ -351,8 +369,12 @@ class Valley extends Phaser.Scene {
     const step = Math.min(length, (unit.kind === 'raider' ? 51 : unit.kind === 'guard' ? 78 : 69) * dt);
     unit.x += (destination.x - unit.x) / length * step;
     unit.y += (destination.y - unit.y) / length * step;
-    unit.walk += dt;
-    unit.frame = Math.floor(unit.walk * 9) % 2 + 1;
+    if (unit.kind === 'worker') {
+      unit.pose = unit.material === 'wood' && unit.cargo ? 'carry' : 'walk';
+    } else {
+      unit.walk += dt;
+      unit.frame = Math.floor(unit.walk * 9) % 2 + 1;
+    }
     if (Math.abs(destination.x - unit.x) > 2) unit.image.setFlipX(destination.x < unit.x);
   }
 
@@ -391,6 +413,7 @@ class Valley extends Phaser.Scene {
       return;
     }
     if (distance(unit,target) > target.radius + unit.radius) {
+      order.chopTime = 0;
       this.move(unit,target,dt);
       return;
     }
@@ -400,6 +423,13 @@ class Valley extends Phaser.Scene {
       unit.cooldown = .45;
       if (order.target === this.keep || order.target.health <= 0) unit.order = null;
     } else if (unit.cooldown <= 0) {
+      if (target.kind === 'tree') {
+        unit.image.setFlipX(target.x < unit.x);
+        unit.pose = 'chop';
+        order.chopTime = (order.chopTime ?? 0) + dt;
+        if (order.chopTime < chopDuration) return;
+        order.chopTime = 0;
+      }
       unit.cargo = Math.min(15, target.stock);
       unit.material = target.kind === 'tree' ? 'wood' : 'gold';
       target.stock -= unit.cargo;
@@ -426,6 +456,7 @@ class Valley extends Phaser.Scene {
       if (unit.strike) unit.strike.time -= dt;
       if (isUnit(unit)) {
         unit.frame = 0;
+        if (unit.kind === 'worker') unit.pose = unit.material === 'wood' && unit.cargo ? 'carry' : 'idle';
         const order = unit.order;
         if (order?.type === 'move') {
           if (distance(unit,order.target) < 2) unit.order = null;
@@ -444,7 +475,9 @@ class Valley extends Phaser.Scene {
         const enemy = this.nearestEnemy(unit,159);
         if (enemy) this.fight(unit,enemy,dt);
       }
-      unit.image.setPosition(Math.round(unit.x),Math.round(unit.y)).setDepth(Math.round(unit.y)).setTexture(texture(unit));
+      unit.image.setPosition(Math.round(unit.x),Math.round(unit.y)).setDepth(Math.round(unit.y));
+      if (unit.kind === 'worker') this.drawWorker(unit, dt);
+      else unit.image.setTexture(texture(unit));
       if (unit.flash > 0) unit.image.setAlpha(.65);
       else unit.image.setAlpha(1);
     }
@@ -466,6 +499,18 @@ class Valley extends Phaser.Scene {
     }
   }
 
+  drawWorker(unit, dt) {
+    if (unit.pose !== unit.animation) {
+      unit.animation = unit.pose;
+      unit.animationTime = 0;
+    } else {
+      unit.animationTime += dt;
+    }
+    const {frames, fps} = workerAnimations[unit.animation];
+    const frame = Math.floor(unit.animationTime * fps) % frames;
+    unit.image.setTexture('worker-' + unit.animation, frame);
+  }
+
   drawEffects(dt) {
     const g = this.effects.clear();
     const s = this.selection.clear();
@@ -479,7 +524,7 @@ class Valley extends Phaser.Scene {
         g.fillStyle(item.side === 'red' ? 0xe27b65 : 0xace083)
           .fillRect(item.x-14,item.y-offset+1,28*item.health/item.maxHealth,2);
       }
-      if (item.cargo) {
+      if (item.cargo && item.material !== 'wood') {
         g.fillStyle(item.material === 'wood' ? 0x73513a : 0xe4bc68)
           .fillRect(item.x-4,item.y-43,8,5);
       }
