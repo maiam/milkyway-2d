@@ -10,35 +10,32 @@
 </head>
 <body>
 <main class="shell">
-  <header class="brand">
-    <div><div class="eyebrow">MILKYWAY 2D</div><h1>Vale do Alvorecer</h1></div>
-    <div class="view-actions">
-      <button id="pause" class="quiet" type="button"><span>Pausar</span></button>
-      <button id="fullscreen" class="quiet" type="button" aria-pressed="false">Tela cheia</button>
-    </div>
-  </header>
   <section class="game" aria-label="Campo de batalha">
-    <div class="viewport">
-      <canvas id="field" tabindex="0" width="1152" height="640" aria-label="Mapa do Vale do Alvorecer"></canvas>
-      <div class="mission"><b>Tomada do Vale</b><span>Capture o forte rival além da ponte.</span></div>
-      <div class="resources" aria-label="Recursos">
-        <span><i class="wood"></i><b id="wood">100</b> madeira</span>
-        <span><i class="gold"></i><b id="gold">65</b> ouro</span>
-        <span><i class="people"></i><b id="pop">4</b> unidades</span>
-      </div>
-      <div id="overlay" hidden><div><h2 id="overlay-title"></h2><button id="resume" type="button">Continuar</button><button id="restart" type="button">Recomeçar</button></div></div>
+    <canvas id="field" tabindex="0" width="1152" height="640" aria-label="Mapa do Vale do Alvorecer"></canvas>
+    <div class="view-actions" role="group" aria-label="Partida">
+      <button id="restart" type="button" aria-label="Recomeçar" title="Recomeçar" hidden>↻</button>
+      <button id="pause" type="button" aria-label="Pausar" title="Pausar (Espaço)" aria-pressed="false"></button>
+      <button id="fullscreen" type="button" aria-label="Tela cheia" title="Tela cheia" aria-pressed="false">□</button>
     </div>
-    <footer class="dashboard">
-      <div class="map-box"><canvas id="map" width="180" height="100" aria-label="Minimapa"></canvas></div>
-      <div class="selection"><div class="eyebrow">SELEÇÃO</div><strong id="selection">Posto do Alvorecer</strong><small id="hint" role="status"></small></div>
-      <div class="commands">
-        <button id="worker" type="button"><img src="assets/lenhador/portrait.png" alt=""><span>Treinar peão<small>40 ouro · Q</small></span></button>
-        <button id="guard" type="button"><img src="assets/guard-0.png" alt=""><span>Treinar guarda<small>35 madeira + 30 ouro · W</small></span></button>
-        <button id="tower" type="button"><img src="assets/tower.png" alt=""><span>Erguer torre<small>75 madeira · E</small></span></button>
-      </div>
-    </footer>
+    <div class="commands" role="group" aria-label="Comandos">
+      <button id="worker" type="button" aria-label="Treinar peão, 40 ouro" title="Treinar peão · 40 ouro (Q)"><img src="assets/lenhador/portrait.png" alt=""></button>
+      <button id="guard" type="button" aria-label="Treinar guarda, 35 madeira e 30 ouro" title="Treinar guarda · 35 madeira + 30 ouro (W)"><img src="assets/guard-0.png" alt=""></button>
+      <button id="tower" type="button" aria-label="Erguer torre, 75 madeira" title="Erguer torre · 75 madeira (E)"><img src="assets/tower.png" alt=""></button>
+    </div>
+    <div class="camera" role="group" aria-label="Visão do mapa">
+      <button id="pan-left" type="button" aria-label="Mover visão para a esquerda" title="Mover visão para a esquerda" hidden>←</button>
+      <button id="pan-right" type="button" aria-label="Mover visão para a direita" title="Mover visão para a direita" hidden>→</button>
+      <button id="pan-up" type="button" aria-label="Mover visão para cima" title="Mover visão para cima" hidden>↑</button>
+      <button id="pan-down" type="button" aria-label="Mover visão para baixo" title="Mover visão para baixo" hidden>↓</button>
+    </div>
+    <div class="visually-hidden">
+      <p>Capture o forte rival além da ponte.</p>
+      <p><span id="wood">100</span> madeira, <span id="gold">65</span> ouro, <span id="pop">4</span> unidades</p>
+      <p id="selection">Posto do Alvorecer</p>
+      <p id="hint" role="status"></p>
+      <p id="overlay-title" role="status"></p>
+    </div>
   </section>
-  <div class="controls"><span><kbd>Clique / arraste</kbd> Selecionar</span><span><kbd>Botão direito</kbd> Dar ordem</span><span><kbd>A</kbd> Todas as unidades</span><span><kbd>Espaço</kbd> Pausar</span></div>
 </main>
 </body>
 </html>

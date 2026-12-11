@@ -18,6 +18,7 @@ Abra http://localhost:3000.
 - Clique em uma unidade, arraste para selecionar várias ou pressione **A** para selecionar todas as suas unidades móveis.
 - Use o botão direito para mover, atacar ou mandar um peão coletar madeira e ouro. Em uma tela de toque, toque no alvo ou terreno depois de selecionar uma unidade.
 - **Q** treina um peão, **W** treina um guarda e **E** inicia o posicionamento de uma torre. Clique em terreno livre na sua margem para construir. **Esc** cancela o posicionamento.
+- Use os botões ou as teclas de seta para mover a visão quando parte do mapa estiver fora da tela.
 - A ponte liga as duas margens. As torres atacam automaticamente e o forte rival envia grupos de saqueadores.
 - **Espaço** pausa ou retoma a partida. O botão **Tela cheia** abre o jogo na horizontal, inclusive em navegadores que exigem girar o layout dentro da página.
 
@@ -25,3 +26,5 @@ Os sprites estão em `assets/`. Para regenerar os PNGs, execute `python3 assets/
 
 
 Os sprites do peão em `assets/lenhador/` vêm da [pasta Peão no Drive](https://drive.google.com/drive/folders/15cY2W6lAAWajcUbXLlbruu6dDREiR9Aj). As folhas foram recortadas em quadros RGBA de 64 × 64 px e alinhadas pelo ponto de apoio dos pés.
+
+As artes dos recursos em `assets/recursos/` vêm das pastas [Árvores](https://drive.google.com/drive/folders/1-QHL2Ny6S5Gta1BLck2Brki-zS8MgsGA) e [Ouro](https://drive.google.com/drive/folders/1i8_UNdqiXVUiQ5uKYOh8QI1uabUGo4JL) do Drive. Bétulas e pinheiros deixam tocos após o corte. As jazidas ficam menores à medida que o ouro acaba.
