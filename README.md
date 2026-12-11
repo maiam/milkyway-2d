@@ -1,1 +1,24 @@
-# milkyway-2d
+# Milkyway 2D · Vale do Alvorecer
+
+Protótipo solo de estratégia em tempo real em Phaser 3. A missão é tomar o forte rival e defender o Posto do Alvorecer. A arte original usa PNGs RGBA e nearest-neighbor no mapa.
+
+## Executar
+
+Requer Node.js e Python 3.
+
+```sh
+npm ci
+npm start
+```
+
+Abra http://localhost:3000.
+
+## Jogar
+
+- Clique em uma unidade, arraste para selecionar várias ou pressione **A** para selecionar todas as suas unidades móveis.
+- Use o botão direito para mover, atacar ou mandar um peão coletar madeira e ouro. Em uma tela de toque, toque no alvo ou terreno depois de selecionar uma unidade.
+- **Q** treina um peão, **W** treina um guarda e **E** inicia o posicionamento de uma torre. Clique em terreno livre na sua margem para construir. **Esc** cancela o posicionamento.
+- A ponte liga as duas margens. As torres atacam automaticamente e o forte rival envia grupos de saqueadores.
+- **Espaço** pausa ou retoma a partida.
+
+Os sprites estão em `assets/`. Para regenerar os PNGs, execute `python3 assets/draw.py` com Pillow instalado.
