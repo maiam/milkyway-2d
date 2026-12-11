@@ -29,7 +29,6 @@ button[hidden]{display:none}
 button:hover:enabled,button:focus-visible,button[aria-pressed="true"]{border-color:#e8bc72;background:#534331}
 button:disabled{opacity:.42;cursor:default}
 .commands img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}
-.commands img[src*="guard"]{object-fit:none;object-position:center 77%}
 .visually-hidden{
   position:absolute;
   width:1px;

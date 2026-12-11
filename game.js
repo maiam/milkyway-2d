@@ -7,7 +7,7 @@ const canvas = document.querySelector('#field');
 const shell = document.querySelector('.shell');
 const byId = id => document.getElementById(id);
 const assets = ['keep', 'enemy', 'keep-damaged', 'enemy-damaged', 'tower', ...Array.from({length: 4}, (_, i) => 'grass-' + i),
-  ...['guard', 'raider'].flatMap(kind => Array.from({length: 3}, (_, i) => kind + '-' + i))];
+  ...Array.from({length: 3}, (_, i) => 'raider-' + i)];
 const treeSpecies = ['birch', 'pine'];
 const resourceArt = [
   ...treeSpecies.flatMap(species => [species, species + '-fallen', species + '-stump']),
@@ -20,7 +20,17 @@ const workerAnimations = {
   carry: {frames: 6, fps: 10},
   'carry-gold': {frames: 6, fps: 10}
 };
+const guardAnimations = {
+  idle: {frames: 4, fps: 4},
+  walk: {frames: 6, fps: 10},
+  attack: {frames: 6, fps: 10}
+};
+const animatedUnits = {
+  worker: {path: 'lenhador', animations: workerAnimations},
+  guard: {path: 'guerreiro', animations: guardAnimations}
+};
 const chopDuration = workerAnimations.chop.frames / workerAnimations.chop.fps;
+const guardAttackDuration = guardAnimations.attack.frames / guardAnimations.attack.fps;
 
 const cards = {
   worker: {wood: 0, gold: 40},
@@ -47,7 +57,7 @@ function texture(entity, elapsed = 0) {
     if (entity.stock === 0) return 'gold-empty';
     return entity.stock <= 80 ? 'gold-low' : 'gold-rich';
   }
-  if (entity.kind === 'worker') return 'worker-idle';
+  if (animatedUnits[entity.kind]) return entity.kind + '-idle';
   if (isUnit(entity)) return entity.kind + '-' + entity.frame;
   if (['keep', 'enemy'].includes(entity.kind) && entity.health <= entity.maxHealth / 2) {
     return entity.kind + '-damaged';
@@ -128,10 +138,12 @@ class Valley extends Phaser.Scene {
   preload() {
     for (const asset of assets) this.load.image(asset, 'assets/' + asset + '.png');
     for (const asset of resourceArt) this.load.image(asset, 'assets/recursos/' + asset + '.png');
-    for (const state of Object.keys(workerAnimations)) {
-      this.load.spritesheet('worker-' + state, 'assets/lenhador/' + state + '.png', {
-        frameWidth: 64, frameHeight: 64
-      });
+    for (const [kind, {path, animations}] of Object.entries(animatedUnits)) {
+      for (const state of Object.keys(animations)) {
+        this.load.spritesheet(kind + '-' + state, 'assets/' + path + '/' + state + '.png', {
+          frameWidth: 64, frameHeight: 64
+        });
+      }
     }
   }
 
@@ -258,9 +270,9 @@ class Valley extends Phaser.Scene {
     const [health, radius] = stats[kind];
     const entity = {kind, x, y, side, frame, health, maxHealth: health, radius, order: null,
       cooldown: 0, walk: 0, flash: 0, stock: kind === 'tree' ? 120 : kind === 'gold' ? 160 : undefined};
-    const anchor = isUnit(entity) ? (kind === 'worker' ? 51/64 : 163/192)
+    const anchor = isUnit(entity) ? (animatedUnits[kind] ? 51/64 : 163/192)
       : isResource(entity) ? 114/128 : kind === 'tower' ? 113/128 : 173/192;
-    if (kind === 'worker') {
+    if (animatedUnits[kind]) {
       entity.animation = 'idle';
       entity.animationTime = 0;
     }
@@ -501,7 +513,7 @@ class Valley extends Phaser.Scene {
     const step = Math.min(length, (unit.kind === 'raider' ? 51 : unit.kind === 'guard' ? 78 : 69) * dt);
     unit.x += (destination.x - unit.x) / length * step;
     unit.y += (destination.y - unit.y) / length * step;
-    if (unit.kind === 'worker') {
+    if (animatedUnits[unit.kind]) {
       unit.pose = 'walk';
     } else {
       unit.walk += dt;
@@ -534,7 +546,12 @@ class Valley extends Phaser.Scene {
     target.health -= damage;
     target.flash = .18;
     unit.cooldown = unit.kind === 'tower' ? .95 : .65;
-    unit.strike = {x: target.x, y: target.y - 15, time: .16};
+    if (unit.kind === 'guard') {
+      unit.image.setFlipX(target.x < unit.x);
+      unit.swingUntil = this.elapsed + guardAttackDuration;
+    } else {
+      unit.strike = {x: target.x, y: target.y - 15, time: .16};
+    }
   }
 
   gather(unit, order, dt) {
@@ -595,7 +612,7 @@ class Valley extends Phaser.Scene {
       if (unit.strike) unit.strike.time -= dt;
       if (isUnit(unit)) {
         unit.frame = 0;
-        if (unit.kind === 'worker') unit.pose = 'idle';
+        if (animatedUnits[unit.kind]) unit.pose = 'idle';
         const order = unit.order;
         if (order?.type === 'move') {
           if (distance(unit,order.target) < 2) unit.order = null;
@@ -615,7 +632,7 @@ class Valley extends Phaser.Scene {
         if (enemy) this.fight(unit,enemy,dt);
       }
       unit.image.setPosition(Math.round(unit.x),Math.round(unit.y)).setDepth(Math.round(unit.y));
-      if (unit.kind === 'worker') this.drawWorker(unit, dt);
+      if (animatedUnits[unit.kind]) this.drawUnitAnimation(unit, dt);
       else unit.image.setTexture(texture(unit));
       if (unit.flash > 0) unit.image.setAlpha(.65);
       else unit.image.setAlpha(1);
@@ -638,19 +655,19 @@ class Valley extends Phaser.Scene {
     }
   }
 
-  drawWorker(unit, dt) {
-    const animation = unit.cargo > 0
-      ? (unit.material === 'gold' ? 'carry-gold' : 'carry')
-      : unit.pose;
+  drawUnitAnimation(unit, dt) {
+    let animation = unit.pose;
+    if (unit.cargo > 0) animation = unit.material === 'gold' ? 'carry-gold' : 'carry';
+    if (unit.pose === 'idle' && this.elapsed < unit.swingUntil) animation = 'attack';
     if (animation !== unit.animation) {
       unit.animation = animation;
       unit.animationTime = 0;
     } else {
       unit.animationTime += dt;
     }
-    const {frames, fps} = workerAnimations[unit.animation];
+    const {frames, fps} = animatedUnits[unit.kind].animations[unit.animation];
     const frame = Math.floor(unit.animationTime * fps) % frames;
-    unit.image.setTexture('worker-' + unit.animation, frame);
+    unit.image.setTexture(unit.kind + '-' + unit.animation, frame);
   }
 
   drawEffects(dt) {
