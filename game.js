@@ -4,6 +4,7 @@ const BRIDGE = 337;
 const BANK_LEFT = 525;
 const BANK_RIGHT = 635;
 const canvas = document.querySelector('#field');
+const shell = document.querySelector('.shell');
 const mini = document.querySelector('#map').getContext('2d');
 const byId = id => document.getElementById(id);
 const assets = ['keep', 'enemy', 'keep-damaged', 'enemy-damaged', 'tower', 'gold', ...Array.from({length: 4}, (_, i) => 'grass-' + i),
@@ -12,7 +13,8 @@ const workerAnimations = {
   idle: {frames: 4, fps: 4},
   walk: {frames: 6, fps: 10},
   chop: {frames: 6, fps: 10},
-  carry: {frames: 6, fps: 10}
+  carry: {frames: 6, fps: 10},
+  'carry-gold': {frames: 6, fps: 10}
 };
 const chopDuration = workerAnimations.chop.frames / workerAnimations.chop.fps;
 
@@ -40,6 +42,59 @@ function texture(entity) {
   return entity.kind;
 }
 
+function bindFullscreen() {
+  const button = byId('fullscreen');
+  const portrait = window.matchMedia('(orientation: portrait)');
+  let active = false;
+  let locked = false;
+
+  function render() {
+    shell.classList.toggle('play-mode', active);
+    shell.classList.toggle('rotate-play-mode', active && portrait.matches);
+    document.body.classList.toggle('playing-fullscreen', active);
+    button.setAttribute('aria-pressed', String(active));
+    button.textContent = active ? 'Sair da tela cheia' : 'Tela cheia';
+  }
+
+  function reset() {
+    active = false;
+    if (locked) screen.orientation.unlock();
+    locked = false;
+    render();
+  }
+
+  button.addEventListener('click', async () => {
+    if (active) {
+      if (document.fullscreenElement === document.documentElement) await document.exitFullscreen();
+      reset();
+      return;
+    }
+    active = true;
+    render();
+    try {
+      await document.documentElement.requestFullscreen?.();
+    } catch {
+      // Embedded browsers can deny native fullscreen. Keep the viewport layout.
+    }
+    if (!active || document.fullscreenElement !== document.documentElement || !screen.orientation?.lock) return;
+    try {
+      await screen.orientation.lock('landscape');
+      if (active) locked = true;
+      else screen.orientation.unlock();
+    } catch {
+      // The CSS rotation keeps touch coordinates aligned in portrait.
+    }
+  });
+
+  portrait.addEventListener('change', render);
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && active) reset();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.code === 'Escape' && active && !document.fullscreenElement && !event.defaultPrevented) reset();
+  });
+}
+
 class Valley extends Phaser.Scene {
   preload() {
     for (const asset of assets) this.load.image(asset, 'assets/' + asset + '.png');
@@ -56,6 +111,7 @@ class Valley extends Phaser.Scene {
     this.selection = this.add.graphics().setDepth(1);
     this.reset();
     this.bindControls();
+    bindFullscreen();
   }
 
   makeTerrain() {
@@ -184,10 +240,15 @@ class Valley extends Phaser.Scene {
   bindControls() {
     const point = event => {
       const bounds = canvas.getBoundingClientRect();
-      const scale = Math.min(bounds.width / WIDTH, bounds.height / HEIGHT);
+      const rotated = shell.classList.contains('rotate-play-mode');
+      const width = rotated ? bounds.height : bounds.width;
+      const height = rotated ? bounds.width : bounds.height;
+      const x = rotated ? event.clientY - bounds.top : event.clientX - bounds.left;
+      const y = rotated ? bounds.right - event.clientX : event.clientY - bounds.top;
+      const scale = Math.min(width / WIDTH, height / HEIGHT);
       return {
-        x: clamp((event.clientX - bounds.left - (bounds.width - WIDTH * scale) / 2) / scale, 0, WIDTH),
-        y: clamp((event.clientY - bounds.top - (bounds.height - HEIGHT * scale) / 2) / scale, 0, HEIGHT)
+        x: clamp((x - (width - WIDTH * scale) / 2) / scale, 0, WIDTH),
+        y: clamp((y - (height - HEIGHT * scale) / 2) / scale, 0, HEIGHT)
       };
     };
     canvas.addEventListener('contextmenu', event => event.preventDefault());
@@ -236,7 +297,10 @@ class Valley extends Phaser.Scene {
         event.preventDefault();
         this.togglePause();
       }
-      if (event.code === 'Escape' && this.placing) this.cancelTower();
+      if (event.code === 'Escape' && this.placing) {
+        event.preventDefault();
+        this.cancelTower();
+      }
       if (this.paused || this.ended) return;
       if (event.code === 'KeyA') {
         this.selected = this.entities.filter(item => item.side === 'blue' && isUnit(item));
@@ -370,7 +434,7 @@ class Valley extends Phaser.Scene {
     unit.x += (destination.x - unit.x) / length * step;
     unit.y += (destination.y - unit.y) / length * step;
     if (unit.kind === 'worker') {
-      unit.pose = unit.material === 'wood' && unit.cargo ? 'carry' : 'walk';
+      unit.pose = 'walk';
     } else {
       unit.walk += dt;
       unit.frame = Math.floor(unit.walk * 9) % 2 + 1;
@@ -456,7 +520,7 @@ class Valley extends Phaser.Scene {
       if (unit.strike) unit.strike.time -= dt;
       if (isUnit(unit)) {
         unit.frame = 0;
-        if (unit.kind === 'worker') unit.pose = unit.material === 'wood' && unit.cargo ? 'carry' : 'idle';
+        if (unit.kind === 'worker') unit.pose = 'idle';
         const order = unit.order;
         if (order?.type === 'move') {
           if (distance(unit,order.target) < 2) unit.order = null;
@@ -500,8 +564,11 @@ class Valley extends Phaser.Scene {
   }
 
   drawWorker(unit, dt) {
-    if (unit.pose !== unit.animation) {
-      unit.animation = unit.pose;
+    const animation = unit.cargo > 0
+      ? (unit.material === 'gold' ? 'carry-gold' : 'carry')
+      : unit.pose;
+    if (animation !== unit.animation) {
+      unit.animation = animation;
       unit.animationTime = 0;
     } else {
       unit.animationTime += dt;
@@ -523,10 +590,6 @@ class Valley extends Phaser.Scene {
         g.fillStyle(0x30272b).fillRect(item.x-15,item.y-offset,30,4);
         g.fillStyle(item.side === 'red' ? 0xe27b65 : 0xace083)
           .fillRect(item.x-14,item.y-offset+1,28*item.health/item.maxHealth,2);
-      }
-      if (item.cargo && item.material !== 'wood') {
-        g.fillStyle(item.material === 'wood' ? 0x73513a : 0xe4bc68)
-          .fillRect(item.x-4,item.y-43,8,5);
       }
       if (item.strike?.time > 0) {
         const {x,y} = item.strike;

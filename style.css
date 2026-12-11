@@ -42,3 +42,49 @@ kbd{color:#f0d6a6;font-family:inherit;border:1px solid #625844;border-radius:3px
 @media(max-width:510px){.resources{top:auto;bottom:8px;right:8px}.mission{top:8px;left:8px}.commands button{flex:1}.commands img{display:none}}
 @media(min-width:821px){.shell{width:min(100% - 40px,1300px,max(790px,calc((100svh - 260px) * 1.8)))}}
 @media(max-width:510px){.viewport{padding-top:52px;padding-bottom:44px;background:#252b23}.mission{padding:5px 8px}.resources{padding:6px 8px}#field{min-height:0;height:auto}}
+
+.view-actions{display:flex;gap:6px;align-items:center}
+.playing-fullscreen{overflow:hidden}
+.shell.play-mode{
+  --play-width:100dvw;
+  position:fixed;
+  z-index:1;
+  inset:0 auto auto 0;
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr);
+  gap:4px;
+  width:var(--play-width);
+  height:100dvh;
+  padding:4px;
+  margin:0;
+  background:#171e1b;
+}
+.shell.rotate-play-mode{
+  --play-width:100dvh;
+  height:100dvw;
+  transform-origin:top left;
+  transform:translateX(100dvw) rotate(90deg);
+}
+.play-mode .brand{margin:0;padding:0 5px}
+.play-mode .brand h1{font-size:clamp(1rem,calc(var(--play-width) / 48),2rem)}
+.play-mode .brand .eyebrow,.play-mode .controls,.play-mode .selection .eyebrow{display:none}
+.play-mode .game{display:grid;grid-template-rows:minmax(0,1fr) auto}
+.play-mode .viewport{padding:0;min-height:0}
+.play-mode #field{position:absolute;inset:0;height:100%;min-height:0;max-height:none}
+.play-mode .mission,.play-mode .resources{top:5px;bottom:auto;padding:4px 6px}
+.play-mode .mission{left:5px}
+.play-mode .resources{right:5px;gap:7px}
+.play-mode .dashboard{
+  grid-template-columns:minmax(48px,9%) minmax(0,1fr) auto;
+  gap:5px;
+  padding:4px;
+}
+.play-mode .selection strong{font-size:.9rem}
+.play-mode .commands{grid-column:auto;gap:4px}
+.play-mode .commands button{min-height:40px;padding:4px;font-size:.72rem}
+.play-mode .commands img{display:none}
+.play-mode .quiet{padding:5px 8px}
+@media(max-width:510px){
+  .brand h1{font-size:clamp(1.1rem,5vw,1.8rem)}
+  .brand .quiet{padding:6px}
+}
