@@ -5,10 +5,14 @@ const BANK_LEFT = 525;
 const BANK_RIGHT = 635;
 const canvas = document.querySelector('#field');
 const shell = document.querySelector('.shell');
-const mini = document.querySelector('#map').getContext('2d');
 const byId = id => document.getElementById(id);
-const assets = ['keep', 'enemy', 'keep-damaged', 'enemy-damaged', 'tower', 'gold', ...Array.from({length: 4}, (_, i) => 'grass-' + i),
-  ...['tree', 'guard', 'raider'].flatMap(kind => Array.from({length: 3}, (_, i) => kind + '-' + i))];
+const assets = ['keep', 'enemy', 'keep-damaged', 'enemy-damaged', 'tower', ...Array.from({length: 4}, (_, i) => 'grass-' + i),
+  ...['guard', 'raider'].flatMap(kind => Array.from({length: 3}, (_, i) => kind + '-' + i))];
+const treeSpecies = ['birch', 'pine'];
+const resourceArt = [
+  ...treeSpecies.flatMap(species => [species, species + '-fallen', species + '-stump']),
+  'gold-rich', 'gold-low', 'gold-empty'
+];
 const workerAnimations = {
   idle: {frames: 4, fps: 4},
   walk: {frames: 6, fps: 10},
@@ -33,13 +37,38 @@ const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const clamp = (number, min, max) => Math.max(min, Math.min(max, number));
 const isUnit = entity => ['worker', 'guard', 'raider'].includes(entity.kind);
 const isResource = entity => entity.kind === 'tree' || entity.kind === 'gold';
-function texture(entity) {
+function texture(entity, elapsed = 0) {
+  if (entity.kind === 'tree') {
+    const species = treeSpecies[entity.frame];
+    if (entity.stock > 0) return species;
+    return species + (elapsed < entity.fallUntil ? '-fallen' : '-stump');
+  }
+  if (entity.kind === 'gold') {
+    if (entity.stock === 0) return 'gold-empty';
+    return entity.stock <= 80 ? 'gold-low' : 'gold-rich';
+  }
   if (entity.kind === 'worker') return 'worker-idle';
-  if (entity.kind === 'tree' || isUnit(entity)) return entity.kind + '-' + entity.frame;
+  if (isUnit(entity)) return entity.kind + '-' + entity.frame;
   if (['keep', 'enemy'].includes(entity.kind) && entity.health <= entity.maxHealth / 2) {
     return entity.kind + '-damaged';
   }
   return entity.kind;
+}
+
+function pointerOn(element, event) {
+  const bounds = element.getBoundingClientRect();
+  if (shell.classList.contains('rotate-play-mode')) {
+    return {x: event.clientY - bounds.top, y: bounds.right - event.clientX,
+      width: bounds.height, height: bounds.width};
+  }
+  return {x: event.clientX - bounds.left, y: event.clientY - bounds.top,
+    width: bounds.width, height: bounds.height};
+}
+
+function describeButton(button, label, symbol) {
+  button.textContent = symbol;
+  button.setAttribute('aria-label', label);
+  button.title = label;
 }
 
 function bindFullscreen() {
@@ -53,7 +82,7 @@ function bindFullscreen() {
     shell.classList.toggle('rotate-play-mode', active && portrait.matches);
     document.body.classList.toggle('playing-fullscreen', active);
     button.setAttribute('aria-pressed', String(active));
-    button.textContent = active ? 'Sair da tela cheia' : 'Tela cheia';
+    describeButton(button, active ? 'Sair da tela cheia' : 'Tela cheia', active ? '▣' : '□');
   }
 
   function reset() {
@@ -98,6 +127,7 @@ function bindFullscreen() {
 class Valley extends Phaser.Scene {
   preload() {
     for (const asset of assets) this.load.image(asset, 'assets/' + asset + '.png');
+    for (const asset of resourceArt) this.load.image(asset, 'assets/recursos/' + asset + '.png');
     for (const state of Object.keys(workerAnimations)) {
       this.load.spritesheet('worker-' + state, 'assets/lenhador/' + state + '.png', {
         frameWidth: 64, frameHeight: 64
@@ -106,7 +136,7 @@ class Valley extends Phaser.Scene {
   }
 
   create() {
-    this.terrain = this.makeTerrain();
+    this.makeTerrain();
     this.effects = this.add.graphics().setDepth(900);
     this.selection = this.add.graphics().setDepth(1);
     this.reset();
@@ -185,7 +215,6 @@ class Valley extends Phaser.Scene {
     }
     surface.refresh();
     this.add.image(0, 0, 'valley').setOrigin(0);
-    return surface.getSourceImage();
   }
 
   reset() {
@@ -194,6 +223,9 @@ class Valley extends Phaser.Scene {
     this.selected = [];
     this.resources = {wood: 100, gold: 65};
     this.elapsed = 0;
+    const startX = canvas.clientWidth / canvas.clientHeight < 1.4 ? 0 : .5;
+    this.mapPosition = {x: startX, y: .5};
+    canvas.style.objectPosition = `${startX * 100}% 50%`;
     this.nextRaid = 38;
     this.nextHud = 0;
     this.paused = false;
@@ -211,23 +243,23 @@ class Valley extends Phaser.Scene {
       [34,284],[69,460],[128,491],[202,541],[270,526],[335,573],[420,534],[478,591],[455,434],
       [691,138],[747,103],[807,145],[875,116],[962,112],[1031,134],[1113,111],[1134,273]];
     trees.push([685,504],[744,567],[813,512],[910,562],[984,525],[1051,572],[1127,514],[1082,436]);
-    trees.forEach(([x,y], index) => this.spawn('tree',x,y,'neutral',index % 3));
+    trees.forEach(([x,y], index) => this.spawn('tree',x,y,'neutral',index % treeSpecies.length));
     for (const [x,y] of [[360,252],[411,263],[315,221],[738,247],[782,235],[1020,463]]) {
       this.spawn('gold', x, y, 'neutral');
     }
     this.selected = [this.keep];
     this.notice = 'Selecione um peão e dê uma ordem sobre uma árvore ou um veio de ouro.';
-    byId('overlay').hidden = true;
-    byId('pause').querySelector('span').textContent = 'Pausar';
+    this.announceMatchState('');
+    this.updateCameraButtons();
     this.updateHud();
   }
 
   spawn(kind, x, y, side, frame = 0) {
     const [health, radius] = stats[kind];
     const entity = {kind, x, y, side, frame, health, maxHealth: health, radius, order: null,
-      cooldown: 0, walk: 0, flash: 0, stock: kind === 'tree' ? 120 : 160};
+      cooldown: 0, walk: 0, flash: 0, stock: kind === 'tree' ? 120 : kind === 'gold' ? 160 : undefined};
     const anchor = isUnit(entity) ? (kind === 'worker' ? 51/64 : 163/192)
-      : kind === 'gold' ? 50/64 : kind === 'tree' ? 114/128 : kind === 'tower' ? 113/128 : 173/192;
+      : isResource(entity) ? 114/128 : kind === 'tower' ? 113/128 : 173/192;
     if (kind === 'worker') {
       entity.animation = 'idle';
       entity.animationTime = 0;
@@ -237,20 +269,53 @@ class Valley extends Phaser.Scene {
     return entity;
   }
 
+  mapView(width, height) {
+    const scale = Math.max(width / WIDTH, height / HEIGHT);
+    return {scale, width: width / scale, height: height / scale,
+      x: (WIDTH - width / scale) * this.mapPosition.x,
+      y: (HEIGHT - height / scale) * this.mapPosition.y};
+  }
+
+  centerMap(x, y) {
+    const view = this.mapView(canvas.clientWidth, canvas.clientHeight);
+    this.mapPosition.x = view.width >= WIDTH ? .5 : clamp((x - view.width / 2) / (WIDTH - view.width), 0, 1);
+    this.mapPosition.y = view.height >= HEIGHT ? .5 : clamp((y - view.height / 2) / (HEIGHT - view.height), 0, 1);
+    canvas.style.objectPosition = `${this.mapPosition.x * 100}% ${this.mapPosition.y * 100}%`;
+  }
+
+  updateCameraButtons() {
+    const view = this.mapView(canvas.clientWidth, canvas.clientHeight);
+    const horizontal = WIDTH - view.width > 2;
+    const vertical = HEIGHT - view.height > 2;
+    byId('pan-left').hidden = byId('pan-right').hidden = !horizontal;
+    byId('pan-up').hidden = byId('pan-down').hidden = !vertical;
+  }
+
   bindControls() {
     const point = event => {
-      const bounds = canvas.getBoundingClientRect();
-      const rotated = shell.classList.contains('rotate-play-mode');
-      const width = rotated ? bounds.height : bounds.width;
-      const height = rotated ? bounds.width : bounds.height;
-      const x = rotated ? event.clientY - bounds.top : event.clientX - bounds.left;
-      const y = rotated ? bounds.right - event.clientX : event.clientY - bounds.top;
-      const scale = Math.min(width / WIDTH, height / HEIGHT);
+      const position = pointerOn(canvas, event);
+      const view = this.mapView(position.width, position.height);
       return {
-        x: clamp((x - (width - WIDTH * scale) / 2) / scale, 0, WIDTH),
-        y: clamp((y - (height - HEIGHT * scale) / 2) / scale, 0, HEIGHT)
+        x: clamp(view.x + position.x / view.scale, 0, WIDTH),
+        y: clamp(view.y + position.y / view.scale, 0, HEIGHT)
       };
     };
+    const pan = (x, y) => {
+      const view = this.mapView(canvas.clientWidth, canvas.clientHeight);
+      this.centerMap(view.x + view.width * (.5 + x / 3), view.y + view.height * (.5 + y / 3));
+    };
+    const panDirections = [
+      ['pan-left', 'ArrowLeft', -1, 0], ['pan-right', 'ArrowRight', 1, 0],
+      ['pan-up', 'ArrowUp', 0, -1], ['pan-down', 'ArrowDown', 0, 1]
+    ];
+    for (const [id, , x, y] of panDirections) byId(id).onclick = () => pan(x, y);
+    document.addEventListener('keydown', event => {
+      const direction = panDirections.find(([, key]) => event.key === key);
+      if (!direction) return;
+      event.preventDefault();
+      pan(direction[2], direction[3]);
+    });
+    new ResizeObserver(() => this.updateCameraButtons()).observe(canvas);
     canvas.addEventListener('contextmenu', event => event.preventDefault());
     canvas.addEventListener('pointerdown', event => {
       if (this.paused || this.ended) return;
@@ -311,7 +376,7 @@ class Valley extends Phaser.Scene {
       if (event.code === 'KeyE') this.buy('tower');
     });
     for (const kind of Object.keys(cards)) byId(kind).onclick = () => this.buy(kind);
-    byId('pause').onclick = byId('resume').onclick = () => this.togglePause();
+    byId('pause').onclick = () => this.togglePause();
     byId('restart').onclick = () => this.reset();
   }
 
@@ -320,13 +385,14 @@ class Valley extends Phaser.Scene {
   }
 
   hit(where, predicate) {
-    return this.entities.filter(item => predicate(item) && this.canHit(where,item))
+    return this.entities.filter(item => item.health > 0 && item.stock !== 0 && predicate(item) && this.canHit(where,item))
       .sort((a,b) => b.y - a.y)[0];
   }
 
   canHit(where, item) {
-    const height = isUnit(item) ? 37 : item.kind === 'tower' ? 102 : item.radius * 3;
-    return Math.abs(where.x - item.x) < item.radius + 8 && where.y >= item.y - height && where.y < item.y + 15;
+    const height = item.kind === 'tree' ? 92 : isUnit(item) ? 37 : item.kind === 'tower' ? 102 : item.radius * 3;
+    const halfWidth = item.kind === 'tree' ? 34 : item.radius + 8;
+    return Math.abs(where.x - item.x) < halfWidth && where.y >= item.y - height && where.y < item.y + 15;
   }
 
   command(where) {
@@ -384,7 +450,7 @@ class Valley extends Phaser.Scene {
 
   towerFits(where) {
     return where.x > 38 && where.x < BANK_LEFT-28 && where.y > 115 && where.y < HEIGHT-33
-      && this.entities.every(item => distance(where,item) > item.radius + 31);
+      && this.entities.every(item => item.stock === 0 || distance(where,item) > item.radius + 31);
   }
 
   cancelTower() {
@@ -406,15 +472,17 @@ class Valley extends Phaser.Scene {
     if (this.ended) return;
     this.paused = !this.paused;
     this.drag = null;
-    this.showOverlay(this.paused ? 'Partida pausada' : '');
-    byId('pause').querySelector('span').textContent = this.paused ? 'Continuar' : 'Pausar';
+    this.announceMatchState(this.paused ? 'Partida pausada' : '');
     this.updateHud();
   }
 
-  showOverlay(title) {
-    byId('overlay-title').textContent = title;
-    byId('overlay').hidden = !title;
-    byId('resume').hidden = this.ended;
+  announceMatchState(message) {
+    byId('overlay-title').textContent = message;
+    byId('restart').hidden = !this.paused && !this.ended;
+    const pause = byId('pause');
+    pause.hidden = this.ended;
+    pause.setAttribute('aria-pressed', String(this.paused));
+    describeButton(pause, this.paused ? 'Continuar' : 'Pausar', '');
   }
 
   move(unit, target, dt) {
@@ -472,7 +540,7 @@ class Valley extends Phaser.Scene {
   gather(unit, order, dt) {
     const delivering = unit.cargo > 0;
     const target = delivering ? this.keep : order.target;
-    if (target.health <= 0) {
+    if (target.health <= 0 || target.stock === 0) {
       unit.order = unit.cargo ? {type: 'gather', target: this.keep} : null;
       return;
     }
@@ -485,7 +553,7 @@ class Valley extends Phaser.Scene {
       this.resources[unit.material] += unit.cargo;
       unit.cargo = 0;
       unit.cooldown = .45;
-      if (order.target === this.keep || order.target.health <= 0) unit.order = null;
+      if (order.target === this.keep || order.target.health <= 0 || order.target.stock === 0) unit.order = null;
     } else if (unit.cooldown <= 0) {
       if (target.kind === 'tree') {
         unit.image.setFlipX(target.x < unit.x);
@@ -497,7 +565,7 @@ class Valley extends Phaser.Scene {
       unit.cargo = Math.min(15, target.stock);
       unit.material = target.kind === 'tree' ? 'wood' : 'gold';
       target.stock -= unit.cargo;
-      if (!target.stock) target.health = 0;
+      if (target.kind === 'tree' && target.stock === 0) target.fallUntil = this.elapsed + .8;
     }
   }
 
@@ -515,6 +583,13 @@ class Valley extends Phaser.Scene {
     }
     for (const unit of this.entities) {
       if (unit.health <= 0) continue;
+      if (isResource(unit)) {
+        const art = texture(unit, this.elapsed);
+        if (unit.image.texture.key !== art) {
+          unit.image.setTexture(art).setOrigin(art.endsWith('-fallen') ? 24/128 : .5, 114/128);
+        }
+        continue;
+      }
       unit.cooldown -= dt;
       unit.flash -= dt;
       if (unit.strike) unit.strike.time -= dt;
@@ -558,7 +633,7 @@ class Valley extends Phaser.Scene {
     }
     if (this.keep.health <= 0 || this.fort.health <= 0) {
       this.ended = true;
-      this.showOverlay(this.keep.health > 0 ? 'O vale é seu!' : 'O posto caiu');
+      this.announceMatchState(this.keep.health > 0 ? 'O vale é seu!' : 'O posto caiu');
       this.updateHud();
     }
   }
@@ -622,13 +697,7 @@ class Valley extends Phaser.Scene {
     byId('hint').textContent = this.notice;
     for (const kind of Object.keys(cards)) byId(kind).disabled = this.paused || this.ended || !this.canAfford(kind);
     byId('tower').setAttribute('aria-pressed', String(this.placing));
-    mini.imageSmoothingEnabled = false;
-    mini.drawImage(this.terrain,0,0,180,100);
-    for (const entity of this.entities) {
-      const size = isUnit(entity) ? 2 : 4;
-      mini.fillStyle = {blue:'#ddf5dd',red:'#993b40',neutral:entity.kind === 'gold' ? '#e6c16b' : '#436e45'}[entity.side];
-      mini.fillRect(Math.round(entity.x * 180/WIDTH),Math.round(entity.y * 100/HEIGHT),size,size);
-    }
+
   }
 }
 
