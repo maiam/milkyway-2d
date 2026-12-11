@@ -20,7 +20,7 @@ Abra http://localhost:3000.
 - **Q** treina um peão, **W** treina um guarda e **E** inicia o posicionamento de uma torre. Clique em terreno livre na sua margem para construir. **Esc** cancela o posicionamento.
 - Use os botões ou as teclas de seta para mover a visão quando parte do mapa estiver fora da tela.
 - A ponte liga as duas margens. As torres atacam automaticamente e o forte rival envia grupos de saqueadores.
-- **Espaço** pausa ou retoma a partida. O botão **Tela cheia** abre o jogo na horizontal, inclusive em navegadores que exigem girar o layout dentro da página.
+- **Espaço** pausa ou retoma a partida. O jogo abre na horizontal e ocupa toda a área do navegador. Onde disponível, **Tela cheia** também oculta a interface do navegador.
 
 Os sprites estão em `assets/`. Para regenerar os PNGs, execute `python3 assets/draw.py` com Pillow instalado.
 

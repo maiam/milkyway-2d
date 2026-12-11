@@ -1,10 +1,13 @@
 :root{color-scheme:dark;font-family:system-ui,sans-serif;background:#171e1b;color:#f5e7c9}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 10%,#344237,#171e1b 72%)}
-.shell{width:min(100% - 24px,1440px,max(760px,calc((100svh - 28px) * 1.8)));margin:auto;padding:12px 0}
-.game{position:relative;width:100%;aspect-ratio:9/5;min-height:335px;overflow:hidden;isolation:isolate;background:#25352d}
+body{margin:0;overflow:hidden}
+.shell{position:fixed;inset:0 auto auto 0;width:100dvw;height:100dvh}
+.game{position:relative;width:100%;height:100%;overflow:hidden;isolation:isolate;background:#25352d}
+@media(orientation:portrait){
+  .shell{width:100dvh;height:100dvw;transform-origin:top left;transform:translateX(100dvw) rotate(90deg)}
+}
 canvas{display:block;image-rendering:pixelated}
-#field{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;touch-action:none;cursor:crosshair}
+#field{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--map-position, 50% 50%);transform-origin:var(--map-position, 50% 50%);transform:scale(var(--map-zoom,1));touch-action:none;cursor:crosshair}
 #field:focus-visible{outline:2px solid #e8bc72;outline-offset:-3px}
 .view-actions,.commands,.camera{position:absolute;display:flex;gap:5px;pointer-events:none}
 .view-actions{top:8px;right:8px}
@@ -39,9 +42,5 @@ button:disabled{opacity:.42;cursor:default}
   clip-path:inset(50%);
   white-space:nowrap;
 }
-.playing-fullscreen{overflow:hidden}
-.shell.play-mode{position:fixed;z-index:1;inset:0 auto auto 0;width:100dvw;height:100dvh;padding:0;margin:0}
-.shell.rotate-play-mode{width:100dvh;height:100dvw;transform-origin:top left;transform:translateX(100dvw) rotate(90deg)}
-.play-mode .game{width:100%;height:100%;min-height:0;aspect-ratio:auto}
 #pause::before{content:"";width:12px;height:14px;border-inline:4px solid currentColor}
 #pause[aria-pressed="true"]::before{width:0;height:0;border:7px solid transparent;border-left:11px solid currentColor;border-right:0}

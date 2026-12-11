@@ -4,7 +4,10 @@ const BRIDGE = 337;
 const BANK_LEFT = 525;
 const BANK_RIGHT = 635;
 const canvas = document.querySelector('#field');
-const shell = document.querySelector('.shell');
+const game = document.querySelector('.game');
+const portrait = window.matchMedia('(orientation: portrait)');
+const mapZoom = 1.5;
+canvas.style.setProperty('--map-zoom', mapZoom);
 const byId = id => document.getElementById(id);
 const assets = ['keep', 'enemy', 'keep-damaged', 'enemy-damaged', 'tower', ...Array.from({length: 4}, (_, i) => 'grass-' + i),
   ...Array.from({length: 3}, (_, i) => 'raider-' + i)];
@@ -67,7 +70,7 @@ function texture(entity, elapsed = 0) {
 
 function pointerOn(element, event) {
   const bounds = element.getBoundingClientRect();
-  if (shell.classList.contains('rotate-play-mode')) {
+  if (portrait.matches) {
     return {x: event.clientY - bounds.top, y: bounds.right - event.clientX,
       width: bounds.height, height: bounds.width};
   }
@@ -83,54 +86,26 @@ function describeButton(button, label, symbol) {
 
 function bindFullscreen() {
   const button = byId('fullscreen');
-  const portrait = window.matchMedia('(orientation: portrait)');
-  let active = false;
-  let locked = false;
+  const root = document.documentElement;
+  button.hidden = !document.fullscreenEnabled;
 
-  function render() {
-    shell.classList.toggle('play-mode', active);
-    shell.classList.toggle('rotate-play-mode', active && portrait.matches);
-    document.body.classList.toggle('playing-fullscreen', active);
+  document.addEventListener('fullscreenchange', () => {
+    const active = document.fullscreenElement === root;
     button.setAttribute('aria-pressed', String(active));
     describeButton(button, active ? 'Sair da tela cheia' : 'Tela cheia', active ? '▣' : '□');
-  }
-
-  function reset() {
-    active = false;
-    if (locked) screen.orientation.unlock();
-    locked = false;
-    render();
-  }
+  });
 
   button.addEventListener('click', async () => {
-    if (active) {
-      if (document.fullscreenElement === document.documentElement) await document.exitFullscreen();
-      reset();
-      return;
-    }
-    active = true;
-    render();
     try {
-      await document.documentElement.requestFullscreen?.();
+      if (document.fullscreenElement === root) {
+        await document.exitFullscreen();
+        return;
+      }
+      await root.requestFullscreen();
+      await screen.orientation?.lock?.('landscape');
     } catch {
-      // Embedded browsers can deny native fullscreen. Keep the viewport layout.
+      // The game fills the viewport in landscape even without native fullscreen.
     }
-    if (!active || document.fullscreenElement !== document.documentElement || !screen.orientation?.lock) return;
-    try {
-      await screen.orientation.lock('landscape');
-      if (active) locked = true;
-      else screen.orientation.unlock();
-    } catch {
-      // The CSS rotation keeps touch coordinates aligned in portrait.
-    }
-  });
-
-  portrait.addEventListener('change', render);
-  document.addEventListener('fullscreenchange', () => {
-    if (!document.fullscreenElement && active) reset();
-  });
-  document.addEventListener('keydown', event => {
-    if (event.code === 'Escape' && active && !document.fullscreenElement && !event.defaultPrevented) reset();
   });
 }
 
@@ -235,9 +210,8 @@ class Valley extends Phaser.Scene {
     this.selected = [];
     this.resources = {wood: 100, gold: 65};
     this.elapsed = 0;
-    const startX = canvas.clientWidth / canvas.clientHeight < 1.4 ? 0 : .5;
-    this.mapPosition = {x: startX, y: .5};
-    canvas.style.objectPosition = `${startX * 100}% 50%`;
+    this.mapPosition = {x: 0, y: .5};
+    this.centerMap(230, 320);
     this.nextRaid = 38;
     this.nextHud = 0;
     this.paused = false;
@@ -282,21 +256,21 @@ class Valley extends Phaser.Scene {
   }
 
   mapView(width, height) {
-    const scale = Math.max(width / WIDTH, height / HEIGHT);
+    const scale = Math.max(width / WIDTH, height / HEIGHT) * mapZoom;
     return {scale, width: width / scale, height: height / scale,
       x: (WIDTH - width / scale) * this.mapPosition.x,
       y: (HEIGHT - height / scale) * this.mapPosition.y};
   }
 
   centerMap(x, y) {
-    const view = this.mapView(canvas.clientWidth, canvas.clientHeight);
+    const view = this.mapView(game.clientWidth, game.clientHeight);
     this.mapPosition.x = view.width >= WIDTH ? .5 : clamp((x - view.width / 2) / (WIDTH - view.width), 0, 1);
     this.mapPosition.y = view.height >= HEIGHT ? .5 : clamp((y - view.height / 2) / (HEIGHT - view.height), 0, 1);
-    canvas.style.objectPosition = `${this.mapPosition.x * 100}% ${this.mapPosition.y * 100}%`;
+    canvas.style.setProperty('--map-position', `${this.mapPosition.x * 100}% ${this.mapPosition.y * 100}%`);
   }
 
   updateCameraButtons() {
-    const view = this.mapView(canvas.clientWidth, canvas.clientHeight);
+    const view = this.mapView(game.clientWidth, game.clientHeight);
     const horizontal = WIDTH - view.width > 2;
     const vertical = HEIGHT - view.height > 2;
     byId('pan-left').hidden = byId('pan-right').hidden = !horizontal;
@@ -305,7 +279,7 @@ class Valley extends Phaser.Scene {
 
   bindControls() {
     const point = event => {
-      const position = pointerOn(canvas, event);
+      const position = pointerOn(game, event);
       const view = this.mapView(position.width, position.height);
       return {
         x: clamp(view.x + position.x / view.scale, 0, WIDTH),
@@ -313,7 +287,7 @@ class Valley extends Phaser.Scene {
       };
     };
     const pan = (x, y) => {
-      const view = this.mapView(canvas.clientWidth, canvas.clientHeight);
+      const view = this.mapView(game.clientWidth, game.clientHeight);
       this.centerMap(view.x + view.width * (.5 + x / 3), view.y + view.height * (.5 + y / 3));
     };
     const panDirections = [
@@ -327,7 +301,7 @@ class Valley extends Phaser.Scene {
       event.preventDefault();
       pan(direction[2], direction[3]);
     });
-    new ResizeObserver(() => this.updateCameraButtons()).observe(canvas);
+    new ResizeObserver(() => this.updateCameraButtons()).observe(game);
     canvas.addEventListener('contextmenu', event => event.preventDefault());
     canvas.addEventListener('pointerdown', event => {
       if (this.paused || this.ended) return;
