@@ -28,3 +28,5 @@ Os sprites estão em `assets/`. Para regenerar os PNGs, execute `python3 assets/
 Os sprites do peão em `assets/lenhador/` vêm da [pasta Peão no Drive](https://drive.google.com/drive/folders/15cY2W6lAAWajcUbXLlbruu6dDREiR9Aj). As folhas foram recortadas em quadros RGBA de 64 × 64 px e alinhadas pelo ponto de apoio dos pés.
 
 As artes dos recursos em `assets/recursos/` vêm das pastas [Árvores](https://drive.google.com/drive/folders/1-QHL2Ny6S5Gta1BLck2Brki-zS8MgsGA) e [Ouro](https://drive.google.com/drive/folders/1i8_UNdqiXVUiQ5uKYOh8QI1uabUGo4JL) do Drive. Bétulas e pinheiros deixam tocos após o corte. As jazidas ficam menores à medida que o ouro acaba.
+
+As animações do guarda em `assets/guerreiro/` usam as folhas do guerreiro azul da [pasta milkyway-2d no Drive](https://drive.google.com/drive/folders/1DAkZnj1Aczc9FxUSycASOfGaXuTcBn1u), com quadros de repouso, caminhada e ataque de espada.
