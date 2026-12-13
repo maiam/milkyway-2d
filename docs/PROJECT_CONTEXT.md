@@ -9,7 +9,7 @@
 
 O tema do projeto é "Vamos criar um mundo novo". Em 2026-12-13 Pedro decidiu o rumo: Godot rodando na web, mapa grande no estilo dos RTS clássicos, labirinto de árvores, rochas e ouro, arte cartoon 3D estilizada ([ADR 0002](adr/0002-migracao-para-godot-e-mundo-grande.md)), e humanos contra homens-lagarto nesta primeira fase ([domains/faccoes-e-personagens.md](domains/faccoes-e-personagens.md)). Como isso foi implementado está na [ADR 0003](adr/0003-implementacao-godot.md).
 
-O nome "2D" vem do protótipo original em Phaser; o jogo hoje é uma cena 3D vista em isométrico, com cenário pintado, a caminho do 2D isométrico da [ADR 0004](adr/0004-visual-2d-isometrico.md). Renomear o repositório é decisão do Pedro.
+O nome "2D" vem do protótipo original em Phaser; o jogo hoje é uma cena 3D vista em isométrico, com cenário pintado; a troca para uma cena 2D isométrica, prevista na [ADR 0004](adr/0004-visual-2d-isometrico.md), ainda está em decisão. Renomear o repositório é decisão do Pedro.
 
 ## Para quem
 

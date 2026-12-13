@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Milkyway 2D · Vale do Alvorecer: protótipo de RTS em Godot 4.8 (GDScript), exportado para a web. Humanos contra homens-lagarto num mapa grande em labirinto, com arte cartoon 3D gerada por código e, desde o lote 1, cenário e posto pintados em vista isométrica (ADR 0005). Decisões em `docs/adr/0002-migracao-para-godot-e-mundo-grande.md` e `docs/adr/0003-implementacao-godot.md`.
+Milkyway 2D · Vale do Alvorecer: protótipo de RTS em Godot 4.8 (GDScript), exportado para a web. Humanos contra homens-lagarto num mapa grande em labirinto, com arte cartoon 3D gerada por código e, desde o lote 1, cenário e posto pintados em vista isométrica (ADR 0005). Decisões em `docs/adr/0002-migracao-para-godot-e-mundo-grande.md`, `docs/adr/0003-implementacao-godot.md`, `docs/adr/0004-visual-2d-isometrico.md` (parcialmente aceita: arte com IA) e `docs/adr/0005-lote-1-na-cena-3d.md`.
 
 ## Antes de mudar qualquer coisa
 

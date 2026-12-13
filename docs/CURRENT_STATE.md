@@ -1,7 +1,7 @@
 # Estado atual
 
 > Documento vivo. Atualize a cada PR que mude comportamento, estrutura ou dívidas.
-> Última revisão: 2026-12-13, sobre o commit `fa0cf5d` (lote 2 limpo e no jogo, branch `arte/lote-2-no-jogo`).
+> Última revisão: 2026-12-13, sobre o commit `4b31515` (lote 2 no jogo, PR #19; revisão de docs: status da ADR 0004, ferramenta de IA, capturas).
 
 ## Resumo
 
@@ -41,19 +41,19 @@ O jogo agora é um projeto Godot 4.8 exportado para a web ([ADR 0003](adr/0003-i
 5. **Acessibilidade.** Antes o HUD era só para leitor de tela; agora é só visual. Nenhum dos dois cobre os dois públicos.
 6. **Recurso inimigo sem uso.** O estoque dos lagartos sobe e não serve para nada ainda.
 7. **Originais de arte pesam no repositório.** Os originais dos lotes 1 e 2 somam cerca de 72 MB. Não entram no build (`assets/originais/.gdignore`), mas todo clone baixa. Decidir antes do lote 3 entre continuar no Git, Git LFS ou guardar os originais fora do repositório.
-8. **ADR 0004 ainda como proposta no texto**, embora o plano de arte com IA já esteja em uso. A regra de arte em `CLAUDE.md` e `CONVENTIONS.md` foi atualizada no PR do lote 1.
+8. **ADR 0004 parcialmente aceita.** A arte com IA e limpeza está em uso; a troca da cena 3D por `Node2D` continua proposta. O plano em etapas saiu de ordem (seção "Andamento" em [plans/visual-2d-isometrico.md](plans/visual-2d-isometrico.md)).
 9. **Dois estilos lado a lado.** Unidades, forte e torre em 3D cartoon ao lado do cenário pintado, até chegar a arte deles. As unidades também ficam pequenas perto do posto pintado, e o forte 3D destoa mais agora que a terra em volta dele é pintada.
 10. **ADR 0005 contraria a 0004 por um tempo.** A cena 3D continua, com câmera isométrica e sprites, em vez da cena `Node2D` da etapa 1. Caduca quando a etapa 1 sair.
 11. **Termos do Gemini não conferidos.** Não é pendência enquanto o jogo for educativo e de uso pessoal (decisão do Pedro em 2026-12-13). Vira pendência se o jogo passar a ter fins comerciais.
 12. **Minimapa quadrado e vista em losango.** O minimapa continua com o norte para cima; a vista mostra o norte no alto à direita.
 13. **Praça do posto e base do posto em tons diferentes.** A praça humana (C-07) é mais clara e quente que a pedra cinza-azulada da base do posto. Não destoou nas capturas; ajustar a cor no script se incomodar no jogo.
-14. **Capturas em `docs/capturas/` sem `.gdignore`.** O Godot cria `.import` para elas ao abrir o projeto; não entram no build (o export exclui `docs/*`) nem no Git.
 
 ## Verificação feita nesta revisão
 
 - `godot --headless --import` sem erros de script; teste de fumaça `SMOKE OK` (26/26), no PR do lote 2.
 - Quadros do lote 2 no jogo renderizados sem tela (Xvfb + OpenGL 3): praça do posto, forte lagarto, floresta mista e vista de longe ([capturas](capturas/)).
 - Lote 1 regerado pelo script do lote 2: todas as peças idênticas byte a byte, menos a N-04, de propósito (contorno da copa).
+- Revisão de docs (2026-12-13, sobre `fa0cf5d`): `godot --headless --import` sem erros de script e `SMOKE OK` (24/24) com o Godot 4.8 sem tela; com `docs/capturas/.gdignore`, o Godot não cria mais `.import` para as capturas.
 - Quadros do lote 1 no jogo renderizados sem tela (Xvfb + OpenGL 3): posto, florestas, rochas, ouro, chão e o forte lagarto, em três zooms.
 - Quadros renderizados sem tela (Xvfb + OpenGL 3) para conferir arte, mapa, seleção e HUD.
 - Export web aberto em Chromium sem tela (WebGL 2): carrega sem erros de página; em modo celular (900 × 420, toque) o HUD aparece e um toque na carta da torre entra no modo de posicionamento.
