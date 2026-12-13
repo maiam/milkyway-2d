@@ -1,7 +1,7 @@
 # Decisões
 
 > Registro curto. Uma linha por decisão, com link para o ADR quando houver. Decisões que ainda não foram tomadas ficam em "Perguntas em aberto".
-> Última revisão: 2026-12-13, sobre o commit `9400335` (pedidos do lote 2).
+> Última revisão: 2026-12-13, sobre o commit `5291d7c` (pedidos do lote 2 vigentes).
 
 ## Decisões registradas
 
@@ -19,7 +19,7 @@
 | 2026-12-13 | Trocar a apresentação 3D por 2D isométrico com arte pintada, em sete etapas | Pedro ("Planejar em 2D"; arte por "IA com limpeza"), [ADR 0004](adr/0004-visual-2d-isometrico.md) | Proposta |
 | 2026-12-13 | Pôr o lote 1 no jogo antes da etapa 1: câmera isométrica 2:1 na cena 3D, cenário e posto em sprites, chão pintado | Pedro ("Colocar o Lote 1 no jogo"; merge do PR #14), [ADR 0005](adr/0005-lote-1-na-cena-3d.md) | Aceita (passo intermediário) |
 | 2026-12-13 | O jogo é educativo, de uso pessoal e sem fins comerciais; a conferência de uso comercial dos termos da IA deixa de ser pendência | Pedro ("Não eh comercial. Eh jogo educativo pra uso pessoal") | Vigente |
-| 2026-12-13 | Pedidos de IA a partir do lote 2: contorno `#2a1b2e` uniforme no estilo base, sem brilhos em estrela, fundo branco, base plana, peça de referência do lote 1 em cada pedido; N-11 vira a rocha baixa porque a N-09 saiu como monte | Revisão do lote 1 no chat; pedido do Pedro pela lista do lote 2; [assets/prompts/README.md](../assets/prompts/README.md#lições-do-lote-1) | Proposta (PR de docs) |
+| 2026-12-13 | Pedidos de IA a partir do lote 2: contorno `#2a1b2e` uniforme no estilo base, sem brilhos em estrela, fundo branco, base plana, peça de referência do lote 1 em cada pedido; N-11 vira a rocha baixa porque a N-09 saiu como monte | Revisão do lote 1 no chat; pedido do Pedro pela lista do lote 2; [assets/prompts/README.md](../assets/prompts/README.md#lições-do-lote-1) | Vigente (PR #17) |
 
 ## Perguntas respondidas
 
