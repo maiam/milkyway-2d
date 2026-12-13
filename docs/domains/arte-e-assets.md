@@ -38,7 +38,7 @@ Os pedidos para a IA (estilo base, negativo, enquadramento por grupo e um pedido
 ## Origem
 
 - Nenhum asset de terceiros. Nenhum personagem, nome ou marca de outro jogo.
-- Arte gerada com IA para o projeto, pelas regras da ADR 0004: originais em `assets/originais/`, registro em `assets/ORIGEM.md`. A ferramenta do lote 1 ainda não foi informada.
+- Arte gerada com IA para o projeto, pelas regras da ADR 0004: originais em `assets/originais/`, registro em `assets/ORIGEM.md`. O lote 1 foi feito no Gemini ("banana3", como Pedro informou); termos de uso comercial ainda a conferir.
 - As imagens que Pedro mandou serviram de referência de estilo e classe e não estão no repositório.
 - A arte pixel art do Phaser (PNGs do Drive e `assets/draw.py`) saiu do repositório; continua no histórico até o commit `abcb70a`.
 

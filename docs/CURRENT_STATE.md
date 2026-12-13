@@ -24,7 +24,7 @@ O jogo agora é um projeto Godot 4.8 exportado para a web ([ADR 0003](adr/0003-i
 
 ## O que não existe
 
-- Arte final 2D no jogo: o lote 1 (11 peças) foi gerado com IA e aprovado por Pedro, e os originais estão em `assets/originais/lote-1/`, fora do build. Nenhuma peça foi limpa e nenhuma entrou no jogo; a ferramenta de IA usada ainda não está registrada em `assets/ORIGEM.md`.
+- Arte final 2D no jogo: o lote 1 (11 peças) foi gerado com IA e aprovado por Pedro, e os originais estão em `assets/originais/lote-1/`, fora do build. Nenhuma peça foi limpa e nenhuma entrou no jogo; a ferramenta foi o Gemini (Pedro escreveu "banana3"), e os termos de uso comercial ainda não foram conferidos.
 - Publicação: o workflow sabe publicar no GitHub Pages, mas só quando alguém roda à mão com "deploy" marcado. Nada foi publicado.
 - Herói ou líder humano (o Chefe lagarto não tem par).
 - IA lagarto com economia: os pescadores juntam madeira, mas o forte não gasta.

@@ -1,7 +1,7 @@
 # Origem da arte
 
 > Documento vivo. Regra na [ADR 0004](../docs/adr/0004-visual-2d-isometrico.md#regra-de-licença-das-ferramentas-de-ia). Pedidos em [prompts/](prompts/README.md). Originais em [originais/](originais/README.md).
-> Última revisão: 2026-12-13, lote 1 aprovado.
+> Última revisão: 2026-12-13, lote 1 aprovado; ferramenta informada.
 
 Uma linha por peça. O lote 1 foi aprovado por Pedro em 2026-12-13 e os originais estão no repositório, mas **nenhuma peça foi limpa ainda e nenhuma entrou no jogo**. Uma peça só entra no jogo depois da limpeza, com a coluna "Limpeza feita" preenchida.
 
@@ -9,23 +9,23 @@ Uma linha por peça. O lote 1 foi aprovado por Pedro em 2026-12-13 e os originai
 
 | Ferramenta e modelo | Plano | Termos conferidos em | Uso comercial e propriedade do resultado |
 | --- | --- | --- | --- |
-| Não informada para o lote 1 | Não informado | Não conferidos | Pendente: Pedro informa a ferramenta, o plano e os termos de uso comercial |
+| Gemini (banana3, como informado por Pedro), lote 1 | Não informado | Não conferidos | A confirmar nos termos do Google: uso comercial e propriedade do resultado, no plano usado |
 
 ## Peças
 
 | ID | Arquivo | Ferramenta e modelo | Data | Semente | Pedido | Imagens de entrada | Limpeza feita | Aprovada por Pedro em |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| P-01 Operário | [P-01_operario.png](originais/lote-1/P-01_operario.png) | Não informada | 2026-12-13 | Não informada | [personagens.md](prompts/personagens.md) P-01; a 2ª variação pediu mais chibi e o martelo fora do corpo | Não informadas | Nenhuma (original) | 2026-12-13, 2ª variação |
-| C-01 Grama 1 | [C-01_grama_1.png](originais/lote-1/C-01_grama_1.png) | Não informada | 2026-12-13 | Não informada | [chao.md](prompts/chao.md) C-01 | Não informadas | Nenhuma (original) | 2026-12-13 |
-| C-02 Grama 2 | [C-02_grama_2.jpg](originais/lote-1/C-02_grama_2.jpg) | Não informada | 2026-12-13 | Não informada | [chao.md](prompts/chao.md) C-02 (adiantada do lote 2) | Não informadas | Nenhuma (original) | 2026-12-13 |
-| C-05 Caminho | [C-05_caminho.png](originais/lote-1/C-05_caminho.png) | Não informada | 2026-12-13 | Não informada | [chao.md](prompts/chao.md) C-05 | Não informadas | Nenhuma (original) | 2026-12-13 |
-| N-01 Pinheiro 1 | [N-01_pinheiro_1.jpg](originais/lote-1/N-01_pinheiro_1.jpg) | Não informada | 2026-12-13 | Não informada | [natureza.md](prompts/natureza.md) N-01 | Não informadas | Nenhuma (original) | 2026-12-13, 3ª de três variações |
-| N-04 Copa redonda 1 | [N-04_copa_redonda_1.png](originais/lote-1/N-04_copa_redonda_1.png) | Não informada | 2026-12-13 | Não informada | [natureza.md](prompts/natureza.md) N-04 | Não informadas | Nenhuma (original) | 2026-12-13 |
-| N-07 Toco | [N-07_toco.png](originais/lote-1/N-07_toco.png) | Não informada | 2026-12-13 | Não informada | [natureza.md](prompts/natureza.md) N-07 | Não informadas | Nenhuma (original) | 2026-12-13 |
-| N-08 Rocha 1 | [N-08_rocha_1.png](originais/lote-1/N-08_rocha_1.png) | Não informada | 2026-12-13 | Não informada | [natureza.md](prompts/natureza.md) N-08 | Não informadas | Nenhuma (original) | 2026-12-13 |
-| N-09 Rocha 2 | [N-09_rocha_2.png](originais/lote-1/N-09_rocha_2.png) | Não informada | 2026-12-13 | Não informada | [natureza.md](prompts/natureza.md) N-09 (adiantada do lote 2; saiu como monte de rochas) | Não informadas | Nenhuma (original) | 2026-12-13 |
-| N-12 Ouro cheio | [N-12_ouro_cheio.png](originais/lote-1/N-12_ouro_cheio.png) | Não informada | 2026-12-13 | Não informada | [natureza.md](prompts/natureza.md) N-12, ajustado no chat para seguir a pedra da N-09 | N-09 citada como referência de estilo; se a imagem foi anexada, não foi registrado | Nenhuma (original) | 2026-12-13, 2ª versão |
-| E-01 Posto do Alvorecer | [E-01_posto_do_alvorecer.png](originais/lote-1/E-01_posto_do_alvorecer.png) | Não informada | 2026-12-13 | Não informada | [construcoes.md](prompts/construcoes.md) E-01; mudanças da 2ª versão não registradas | Não informadas | Nenhuma (original) | 2026-12-13, 2ª versão |
+| P-01 Operário | [P-01_operario.png](originais/lote-1/P-01_operario.png) | Gemini (banana3, como informado) | 2026-12-13 | Não informada | [personagens.md](prompts/personagens.md) P-01; a 2ª variação pediu mais chibi e o martelo fora do corpo | Não informadas | Nenhuma (original) | 2026-12-13, 2ª variação |
+| C-01 Grama 1 | [C-01_grama_1.png](originais/lote-1/C-01_grama_1.png) | Gemini (banana3, como informado) | 2026-12-13 | Não informada | [chao.md](prompts/chao.md) C-01 | Não informadas | Nenhuma (original) | 2026-12-13 |
+| C-02 Grama 2 | [C-02_grama_2.jpg](originais/lote-1/C-02_grama_2.jpg) | Gemini (banana3, como informado) | 2026-12-13 | Não informada | [chao.md](prompts/chao.md) C-02 (adiantada do lote 2) | Não informadas | Nenhuma (original) | 2026-12-13 |
+| C-05 Caminho | [C-05_caminho.png](originais/lote-1/C-05_caminho.png) | Gemini (banana3, como informado) | 2026-12-13 | Não informada | [chao.md](prompts/chao.md) C-05 | Não informadas | Nenhuma (original) | 2026-12-13 |
+| N-01 Pinheiro 1 | [N-01_pinheiro_1.jpg](originais/lote-1/N-01_pinheiro_1.jpg) | Gemini (banana3, como informado) | 2026-12-13 | Não informada | [natureza.md](prompts/natureza.md) N-01 | Não informadas | Nenhuma (original) | 2026-12-13, 3ª de três variações |
+| N-04 Copa redonda 1 | [N-04_copa_redonda_1.png](originais/lote-1/N-04_copa_redonda_1.png) | Gemini (banana3, como informado) | 2026-12-13 | Não informada | [natureza.md](prompts/natureza.md) N-04 | Não informadas | Nenhuma (original) | 2026-12-13 |
+| N-07 Toco | [N-07_toco.png](originais/lote-1/N-07_toco.png) | Gemini (banana3, como informado) | 2026-12-13 | Não informada | [natureza.md](prompts/natureza.md) N-07 | Não informadas | Nenhuma (original) | 2026-12-13 |
+| N-08 Rocha 1 | [N-08_rocha_1.png](originais/lote-1/N-08_rocha_1.png) | Gemini (banana3, como informado) | 2026-12-13 | Não informada | [natureza.md](prompts/natureza.md) N-08 | Não informadas | Nenhuma (original) | 2026-12-13 |
+| N-09 Rocha 2 | [N-09_rocha_2.png](originais/lote-1/N-09_rocha_2.png) | Gemini (banana3, como informado) | 2026-12-13 | Não informada | [natureza.md](prompts/natureza.md) N-09 (adiantada do lote 2; saiu como monte de rochas) | Não informadas | Nenhuma (original) | 2026-12-13 |
+| N-12 Ouro cheio | [N-12_ouro_cheio.png](originais/lote-1/N-12_ouro_cheio.png) | Gemini (banana3, como informado) | 2026-12-13 | Não informada | [natureza.md](prompts/natureza.md) N-12, ajustado no chat para seguir a pedra da N-09 | N-09 citada como referência de estilo; se a imagem foi anexada, não foi registrado | Nenhuma (original) | 2026-12-13, 2ª versão |
+| E-01 Posto do Alvorecer | [E-01_posto_do_alvorecer.png](originais/lote-1/E-01_posto_do_alvorecer.png) | Gemini (banana3, como informado) | 2026-12-13 | Não informada | [construcoes.md](prompts/construcoes.md) E-01; mudanças da 2ª versão não registradas | Não informadas | Nenhuma (original) | 2026-12-13, 2ª versão |
 
 - **Pedido:** o ID do arquivo em `prompts/` e qualquer palavra trocada.
 - **Imagens de entrada:** só arte do próprio projeto (folha aprovada, peça aprovada, render provisório), pelo ID ou caminho.
