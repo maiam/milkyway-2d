@@ -47,8 +47,8 @@ Escolha do Pedro (2026-12-13): **arte gerada com IA e limpa à mão**. O passo a
 
 - **Provisória (etapa 1):** `tools/render_sprites.gd` fotografa os modelos procedurais atuais na câmera isométrica e grava folhas de sprites.
 - **Final:** cada personagem começa por uma folha com frente e costas em 3/4, gerada a partir do render provisório e aprovada antes do resto. Depois vêm as partes recortadas, o contorno refeito, as cores reduzidas à paleta por `tools/palette_lock` e a animação no Godot.
-- **Pedidos:** um modelo por grupo em `assets/prompts/`; nunca citar outro jogo, estúdio, personagem ou artista; nunca usar imagem de terceiros como entrada.
-- **Registro:** cada peça em `assets/ORIGEM.md` (ferramenta, modelo, data, plano, pedido, entradas, limpeza feita) e resumida em [domains/arte-e-assets.md](../domains/arte-e-assets.md).
+- **Pedidos:** um modelo por grupo em [`assets/prompts/`](../../assets/prompts/README.md), com a lista de peças por lote e um pedido pronto para cada uma; nunca citar outro jogo, estúdio, personagem ou artista; nunca usar imagem de terceiros como entrada.
+- **Registro:** cada peça em [`assets/ORIGEM.md`](../../assets/ORIGEM.md) (ferramenta, modelo, data, plano, pedido, entradas, limpeza feita) e resumida em [domains/arte-e-assets.md](../domains/arte-e-assets.md).
 - **Ferramenta:** só com termos que permitam uso comercial e deixem o resultado com quem gerou. A escolha da ferramenta e de um plano pago é do Pedro.
 
 ## Etapas

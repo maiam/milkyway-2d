@@ -24,6 +24,7 @@ O jogo agora é um projeto Godot 4.8 exportado para a web ([ADR 0003](adr/0003-i
 
 ## O que não existe
 
+- Arte final 2D: os pedidos para a IA estão prontos em `assets/prompts/`, mas nenhuma peça foi gerada e `assets/ORIGEM.md` está vazio. A ferramenta de IA ainda não foi escolhida.
 - Publicação: o workflow sabe publicar no GitHub Pages, mas só quando alguém roda à mão com "deploy" marcado. Nada foi publicado.
 - Herói ou líder humano (o Chefe lagarto não tem par).
 - IA lagarto com economia: os pescadores juntam madeira, mas o forte não gasta.
