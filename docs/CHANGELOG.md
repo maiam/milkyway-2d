@@ -6,6 +6,7 @@ Mudanças por PR, da mais recente para a mais antiga. Formato inspirado em [Keep
 
 ### Arte
 
+- `assets/ORIGEM.md` registra a ferramenta do lote 1: Gemini ("banana3", como Pedro informou). Os termos de uso comercial ficam a confirmar.
 - Originais do lote 1, gerados com IA e aprovados por Pedro em 2026-12-13, em `assets/originais/lote-1/`: P-01 Operário, C-01 Grama 1, C-02 Grama 2, C-05 Caminho, N-01 Pinheiro 1, N-04 Copa redonda 1, N-07 Toco, N-08 Rocha 1, N-09 Rocha 2, N-12 Ouro cheio e E-01 Posto do Alvorecer. C-02 e N-09 vieram adiantadas do lote 2. Os arquivos estão como a ferramenta entregou, sem limpeza, e a pasta tem `.gdignore`, então não entram no build.
 - `assets/ORIGEM.md` ganha uma linha por peça e as pendências de limpeza de cada uma. A ferramenta de IA usada ainda não foi informada.
 

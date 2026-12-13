@@ -6,7 +6,7 @@
 ## Em decisão
 
 - **Visual 2D isométrico (proposto).** Se Pedro aceitar a [ADR 0004](adr/0004-visual-2d-isometrico.md), seguir as sete etapas de [plans/visual-2d-isometrico.md](plans/visual-2d-isometrico.md), começando pela base 2D com arte provisória. A etapa 2 (fatia de estilo) espera a aprovação dele antes da produção de arte.
-- **Registrar a ferramenta de IA do lote 1.** Pedro informa a ferramenta, o modelo, o plano e se os termos permitem uso comercial, para completar [`assets/ORIGEM.md`](../assets/ORIGEM.md). Sem isso, nenhuma peça deve entrar no jogo.
+- **Conferir os termos do Gemini.** O lote 1 foi feito no Gemini ("banana3", como Pedro informou). Falta confirmar nos termos do Google, para o plano usado, se o uso comercial é permitido e de quem é o resultado, e anotar em [`assets/ORIGEM.md`](../assets/ORIGEM.md). Sem isso, nenhuma peça deve entrar no jogo.
 - **Limpar o lote 1.** Seguir as pendências por peça em [`assets/ORIGEM.md`](../assets/ORIGEM.md#pendências-de-limpeza-do-lote-1) e o passo a passo de [`assets/prompts/`](../assets/prompts/README.md#limpeza-de-cada-peça). Pode correr em paralelo com a etapa 1.
 - **Ajustar os pedidos antes do lote 2.** Pôr a cor do contorno (`#2a1b2e`) no estilo base e "thick uniform outline" no enquadramento das construções, porque o contorno variou de peça para peça no lote 1. Transições entre terrenos continuam por shader no Godot, sem peça de arte, a menos que fiquem ruins no jogo.
 
