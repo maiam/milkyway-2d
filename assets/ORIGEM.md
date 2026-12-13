@@ -1,9 +1,11 @@
 # Origem da arte
 
 > Documento vivo. Regra na [ADR 0004](../docs/adr/0004-visual-2d-isometrico.md#regra-de-licença-das-ferramentas-de-ia). Pedidos em [prompts/](prompts/README.md). Originais em [originais/](originais/README.md).
-> Última revisão: 2026-12-13, lote 2 limpo por script e no jogo (branch `arte/lote-2-no-jogo`); lote 1 no jogo desde o PR #14 ([ADR 0005](../docs/adr/0005-lote-1-na-cena-3d.md)).
+> Última revisão: 2026-12-13, originais do lote 3 em diante no Drive ([ADR 0006](../docs/adr/0006-originais-de-arte-fora-do-git.md)); lote 2 no jogo desde o PR #19; lote 1 desde o PR #14 ([ADR 0005](../docs/adr/0005-lote-1-na-cena-3d.md)).
 
 Uma linha por peça. O lote 1 foi aprovado por Pedro em 2026-12-13. Os originais ficam intactos em `originais/`; `tools/clean_art.py` gera a versão do jogo em `jogo/lote-1/`. Dez peças entraram no jogo no PR do lote 1, a pedido do Pedro ("Colocar o Lote 1 no jogo"); o Operário ficou de fora. Uma peça só entra no jogo depois da limpeza, com a coluna "Limpeza feita" preenchida. O lote 2 (15 peças de chão e natureza) foi aprovado por Pedro em 2026-12-13, peça por peça no chat; os originais estão em `originais/lote-2/`, e as 15 peças entraram no jogo a pedido do Pedro ("Colocar o Lote 2 no jogo"), limpas pelo mesmo script em `jogo/lote-2/`.
+
+**Onde ficam os originais.** Lotes 1 e 2: no repositório, em `originais/lote-1/` e `originais/lote-2/`, com link na coluna "Arquivo". Do lote 3 em diante: no Google Drive do Pedro, na pasta `milkyway-2d/originais-arte/lote-N/`, com o mesmo nome de arquivo; a coluna "Arquivo" traz o caminho pelo nome, sem link, como `Drive: milkyway-2d/originais-arte/lote-3/P-02_cavaleiro.png` ([ADR 0006](../docs/adr/0006-originais-de-arte-fora-do-git.md)).
 
 **Uso pessoal, não comercial.** Em 2026-12-13 Pedro definiu o jogo como educativo e de uso pessoal ("Não eh comercial. Eh jogo educativo pra uso pessoal"). Por isso a conferência de uso comercial dos termos do Gemini deixou de ser pendência. Se um dia o jogo for vendido ou tiver fins comerciais, conferir os termos antes.
 

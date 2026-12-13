@@ -9,3 +9,9 @@ __pycache__/
 
 # Captures in docs/ are not game assets
 docs/capturas/*.import
+
+# Art originals from lote 3 on live in Pedro's Google Drive (ADR 0006).
+# Lotes 1 and 2 stay in the repo; downloaded originals never enter Git.
+assets/originais/lote-*/
+!assets/originais/lote-1/
+!assets/originais/lote-2/

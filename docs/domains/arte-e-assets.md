@@ -49,7 +49,7 @@ Por pedido do Pedro ("Colocar o Lote 1 no jogo"), dez peças do lote 1 já estã
 ## Origem
 
 - Nenhum asset de terceiros. Nenhum personagem, nome ou marca de outro jogo.
-- Arte gerada com IA para o projeto, pelas regras da ADR 0004: originais em `assets/originais/`, registro em `assets/ORIGEM.md`. Os lotes 1 e 2 foram feitos no Gemini (no lote 1, "banana3", como Pedro informou); o jogo é educativo e de uso pessoal, então a conferência de uso comercial não se aplica por ora.
+- Arte gerada com IA para o projeto, pelas regras da ADR 0004: originais dos lotes 1 e 2 em `assets/originais/` e, do lote 3 em diante, no Drive do Pedro (`milkyway-2d/originais-arte`, [ADR 0006](../adr/0006-originais-de-arte-fora-do-git.md)); registro em `assets/ORIGEM.md`. Os lotes 1 e 2 foram feitos no Gemini (no lote 1, "banana3", como Pedro informou); o jogo é educativo e de uso pessoal, então a conferência de uso comercial não se aplica por ora.
 - As imagens que Pedro mandou serviram de referência de estilo e classe e não estão no repositório.
 - A arte pixel art do Phaser (PNGs do Drive e `assets/draw.py`) saiu do repositório; continua no histórico até o commit `abcb70a`.
 

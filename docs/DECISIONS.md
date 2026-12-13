@@ -1,7 +1,7 @@
 # Decisões
 
 > Registro curto. Uma linha por decisão, com link para o ADR quando houver. Decisões que ainda não foram tomadas ficam em "Perguntas em aberto".
-> Última revisão: 2026-12-13, sobre o commit `fa0cf5d` (status da ADR 0004 e ferramenta de IA).
+> Última revisão: 2026-12-13, sobre o commit `3aafa9d` (originais de arte fora do Git a partir do lote 3).
 
 ## Decisões registradas
 
@@ -21,6 +21,7 @@
 | 2026-12-13 | O jogo é educativo, de uso pessoal e sem fins comerciais; a conferência de uso comercial dos termos da IA deixa de ser pendência | Pedro ("Não eh comercial. Eh jogo educativo pra uso pessoal") | Vigente |
 | 2026-12-13 | Pedidos de IA a partir do lote 2: contorno `#2a1b2e` uniforme no estilo base, sem brilhos em estrela, fundo branco, base plana, peça de referência do lote 1 em cada pedido; N-11 vira a rocha baixa porque a N-09 saiu como monte | Revisão do lote 1 no chat; pedido do Pedro pela lista do lote 2; [assets/prompts/README.md](../assets/prompts/README.md#lições-do-lote-1) | Vigente (PR #17) |
 | 2026-12-13 | Ferramenta de IA da arte: Gemini, nos lotes 1 e 2; sem conferência de termos comerciais enquanto o jogo for de uso pessoal | Pedro gerou as peças no Gemini; finalidade decidida por ele; [ADR 0004](adr/0004-visual-2d-isometrico.md#regra-de-licença-das-ferramentas-de-ia) | Vigente |
+| 2026-12-13 | Originais de arte do lote 3 em diante no Google Drive do Pedro (`milkyway-2d/originais-arte`), registrados em `assets/ORIGEM.md`; lotes 1 e 2 ficam no repositório | Pedro ("Fora do Git (Drive)"), [ADR 0006](adr/0006-originais-de-arte-fora-do-git.md) | Vigente |
 
 ## Perguntas respondidas
 
@@ -38,6 +39,5 @@ Um mundo maior: mapa grande no estilo Warcraft e StarCraft, em Godot, na web. Ve
 - Herói ou líder humano equivalente ao Chefe lagarto (aguarda referência).
 - IA lagarto com economia ou ondas só por tempo.
 - Cena 2D (`Node2D`, etapa 1 da [ADR 0004](adr/0004-visual-2d-isometrico.md)) ou seguir com a cena 3D e sprites ([ADR 0005](adr/0005-lote-1-na-cena-3d.md)) antes da arte das unidades.
-- Onde guardar os originais de arte a partir do lote 3 (Git, Git LFS ou fora do repositório).
 - Assets de terceiros e orientação da tela: os padrões da ADR 0004 (só fontes abertas; horizontal) valem até Pedro dizer outra coisa.
 - Renomear o projeto, já que "2D" não descreve mais o jogo.

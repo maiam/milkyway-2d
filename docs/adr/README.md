@@ -9,6 +9,7 @@ Cada decisão de arquitetura relevante vira um arquivo `NNNN-titulo-curto.md` ne
 | [0003](0003-implementacao-godot.md) | Como a migração para Godot foi implementada | Aceita |
 | [0004](0004-visual-2d-isometrico.md) | Visual 2D isométrico com arte pintada | Parcialmente aceita: arte com IA em uso; troca da cena 3D por `Node2D` ainda proposta |
 | [0005](0005-lote-1-na-cena-3d.md) | Lote 1 no jogo com câmera isométrica na cena 3D (passo intermediário) | Aceita |
+| [0006](0006-originais-de-arte-fora-do-git.md) | Originais de arte fora do Git a partir do lote 3 | Aceita |
 
 ## Modelo
 
