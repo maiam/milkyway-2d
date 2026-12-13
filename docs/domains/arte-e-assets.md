@@ -20,6 +20,10 @@ Como foi traduzido:
 | Paleta vibrante | `Art.P`: grama verde-limão, troncos quentes, rochas cinza-azuladas, ouro amarelo forte; azul para humanos, vermelho para lagartos |
 | Leitura de cima | Câmera a 50°, sombras redondas no chão, anel de seleção colorido, barras de vida |
 
+## Direção proposta: 2D isométrico
+
+Em 2026-12-13 Pedro pediu um plano para chegar a um visual 2D isométrico pintado, no estilo de jogos mobile como o Top Heroes (capturas só como referência, fora do repositório). A proposta está na [ADR 0004](../adr/0004-visual-2d-isometrico.md), com guia de estilo e lista de peças em [plans/visual-2d-isometrico.md](../plans/visual-2d-isometrico.md). Enquanto ela não for aceita e implementada, a arte do jogo continua a descrita abaixo.
+
 ## Inventário (tudo gerado por código)
 
 - **Natureza:** árvore em duas espécies (copa redonda e pinheiro), toco, rocha em três variações, veio de ouro com estados cheio, pouco e vazio.
