@@ -70,11 +70,10 @@ func puff(p: Vector2, color: Color, size := 0.5) -> void:
 
 ## The felled tree's sprite tips over in the screen plane and shrinks away.
 func tree_fall(c: Vector2i) -> void:
-	var species: int = map.tree_species.get(c, 0) if map else 0
 	var holder := Node3D.new()
 	holder.position = Vector3(c.x + 0.5, 0, c.y + 0.5)
 	add_child(holder)
-	var sprite := Sprites.node("pine" if species == 0 else "round_tree")
+	var sprite := Sprites.node(map.tree_sprite(c) if map else "pine")
 	holder.add_child(sprite)
 	var start := sprite.basis
 	var axis := Iso.view_dir()

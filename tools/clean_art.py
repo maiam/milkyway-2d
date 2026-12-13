@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
 """Cleans the approved AI art originals into game-ready files.
 
-Reads assets/originais/lote-1/ (never changed) and writes assets/jogo/lote-1/.
+Reads assets/originais/lote-N/ (never changed) and writes assets/jogo/lote-N/.
 Usage: python3 tools/clean_art.py   (needs Pillow, numpy and scipy)
 
 Sprites: background removed, tool watermark removed, crop, resize to the
 2x game size (tile diamond 256 x 128 px), dark outline recolored to
-#2a1b2e and a uniform outer outline added. Prints the foot point of each
+#2a1b2e and a uniform outer outline added. Line art next to the edge that
+came out brown or green (trunks, crowns) is turned to #2a1b2e as well.
+A sprite's width can follow another piece's scale, so variations of one
+object keep the same size per original pixel. Prints the foot point of each
 sprite, which scripts/sprites.gd uses as anchor.
+
+Sheet: N-15 holds ten small decorations; each one is cut out by the area it
+sits in and cleaned like a sprite, all at one common scale.
 
 Ground: watermark patched, low-frequency lighting flattened (the C-05 top
 edge was darker), made seamless by an offset cross-fade and resized.
@@ -24,36 +30,81 @@ from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "assets" / "originais" / "lote-1"
-DST = ROOT / "assets" / "jogo" / "lote-1"
+SRC = ROOT / "assets" / "originais"
+DST = ROOT / "assets" / "jogo"
 OUTLINE = np.array([0x2A, 0x1B, 0x2E], dtype=np.float32)
 
-# id: (original, output, width at 2x in px, foot rule, outer outline px at 2x)
-# Widths follow docs/plans/visual-2d-isometrico.md: 1 tile = 256 px at 2x.
+# id: (lot, original, output, width, foot rule, outer outline px at 2x)
+# Width is in px at 2x (docs/plans/visual-2d-isometrico.md: 1 tile = 256 px
+# at 2x), or the id of an earlier piece whose scale per original pixel this
+# one keeps (variations drawn with the same framing).
 SPRITES = {
-    "N-01": ("N-01_pinheiro_1.jpg", "pinheiro_1.png", 230, "trunk", 5),
-    "N-04": ("N-04_copa_redonda_1.png", "copa_redonda_1.png", 280, "trunk", 5),
-    "N-07": ("N-07_toco.png", "toco.png", 190, "stump", 5),
-    "N-08": ("N-08_rocha_1.png", "rocha_1.png", 230, "rock", 5),
-    "N-09": ("N-09_rocha_2.png", "rocha_2.png", 270, "rock", 5),
-    "N-12": ("N-12_ouro_cheio.png", "ouro_cheio.png", 470, "pile", 6),
-    "E-01": ("E-01_posto_do_alvorecer.png", "posto_do_alvorecer.png", 768, "diamond", 8),
+    "N-01": ("lote-1", "N-01_pinheiro_1.jpg", "pinheiro_1.png", 230, "trunk", 5),
+    "N-04": ("lote-1", "N-04_copa_redonda_1.png", "copa_redonda_1.png", 280, "trunk", 5),
+    "N-07": ("lote-1", "N-07_toco.png", "toco.png", 190, "stump", 5),
+    "N-08": ("lote-1", "N-08_rocha_1.png", "rocha_1.png", 230, "rock", 5),
+    "N-09": ("lote-1", "N-09_rocha_2.png", "rocha_2.png", 270, "rock", 5),
+    "N-12": ("lote-1", "N-12_ouro_cheio.png", "ouro_cheio.png", 470, "pile", 6),
+    "E-01": ("lote-1", "E-01_posto_do_alvorecer.png", "posto_do_alvorecer.png", 768, "diamond", 8),
+    "N-02": ("lote-2", "N-02_pinheiro_2.png", "pinheiro_2.png", "N-01", "trunk", 5),
+    "N-03": ("lote-2", "N-03_pinheiro_3.jpg", "pinheiro_3.png", "N-01", "trunk", 5),
+    "N-05": ("lote-2", "N-05_copa_redonda_2.png", "copa_redonda_2.png", "N-04", "trunk", 5),
+    "N-06": ("lote-2", "N-06_copa_redonda_3.jpg", "copa_redonda_3.png", "N-04", "trunk", 5),
+    "N-10": ("lote-2", "N-10_rocha_3.png", "rocha_3.png", "N-09", "rock", 5),
+    "N-11": ("lote-2", "N-11_rocha_baixa.png", "rocha_baixa.png", "N-09", "rock", 5),
+    "N-13": ("lote-2", "N-13_ouro_com_pouco.png", "ouro_com_pouco.png", "N-12", "pile", 6),
+    "N-14": ("lote-2", "N-14_ouro_vazio.png", "ouro_vazio.png", "N-12", "pile", 6),
 }
 
 # Pieces whose outline closes off pockets of backdrop (between branches).
 # Only these get the pocket removal, which would also bite light stone.
-HOLES = {"N-01", "N-04"}
+HOLES = {"N-01", "N-04", "N-02", "N-03", "N-05", "N-06"}
 
-# id: (original, output, size in px)
+# Pieces whose line art along the edge came out brown (trunk, roots) or
+# green (crown) instead of #2a1b2e. Outer band width in original px at a
+# 1664 px wide canvas; scaled for other canvas sizes.
+EDGE = {"N-02": 16, "N-03": 16, "N-04": 16, "N-05": 16, "N-06": 16}
+
+# N-15 sheet: (name, output, box in fractions of the sheet: x0, y0, x1, y1).
+# Every blob whose center falls in a box belongs to that piece.
+SHEET = ("lote-2", "N-15_enfeites.png")
+SHEET_PIECES = [
+    ("flores brancas", "flores_brancas.png", (0.10, 0.08, 0.33, 0.36)),
+    ("flores amarelas", "flores_amarelas.png", (0.38, 0.08, 0.62, 0.36)),
+    ("flores rosa", "flores_rosa.png", (0.66, 0.08, 0.90, 0.36)),
+    ("tufo alto", "tufo_alto.png", (0.07, 0.40, 0.28, 0.68)),
+    ("tufo baixo", "tufo_baixo.png", (0.30, 0.40, 0.51, 0.68)),
+    ("cogumelos grandes", "cogumelos_grandes.png", (0.53, 0.40, 0.73, 0.70)),
+    ("cogumelos pequenos", "cogumelos_pequenos.png", (0.75, 0.40, 0.93, 0.70)),
+    ("pedrinhas 1", "pedrinhas_1.png", (0.14, 0.72, 0.36, 0.95)),
+    ("pedrinhas 2", "pedrinhas_2.png", (0.40, 0.72, 0.62, 0.95)),
+    ("lascas", "lascas.png", (0.64, 0.72, 0.89, 0.95)),
+]
+# Output px at 2x per sheet px (a flower cluster ends near 1/3 of a tile).
+SHEET_SCALE = 0.17
+SHEET_RING = 3
+
+# id: (lot, original, output, size in px, method)
+# "crossfade" (lote 1): the originals did not wrap, so the edges are
+# rebuilt from a half-offset copy. "wrap" (lote 2): the originals already
+# wrap almost cleanly, and a crossfade would ghost the flagstone grout, so
+# only the star is filled in and the last few px of each edge are eased
+# into the opposite edge.
 GROUND = {
-    "C-01": ("C-01_grama_1.png", "grama_1.jpg", 1024),
-    "C-02": ("C-02_grama_2.jpg", "grama_2.jpg", 512),
-    "C-05": ("C-05_caminho.png", "caminho.jpg", 1024),
+    "C-01": ("lote-1", "C-01_grama_1.png", "grama_1.jpg", 1024, "crossfade"),
+    "C-02": ("lote-1", "C-02_grama_2.jpg", "grama_2.jpg", 512, "crossfade"),
+    "C-05": ("lote-1", "C-05_caminho.png", "caminho.jpg", 1024, "crossfade"),
+    "C-03": ("lote-2", "C-03_grama_3.png", "grama_3.jpg", 1024, "wrap"),
+    "C-04": ("lote-2", "C-04_grama_4.png", "grama_4.jpg", 1024, "wrap"),
+    "C-06": ("lote-2", "C-06_grama_escura.png", "grama_escura.jpg", 1024, "wrap"),
+    "C-07": ("lote-2", "C-07_praca_humana.png", "praca_humana.jpg", 1024, "wrap"),
+    "C-08": ("lote-2", "C-08_praca_lagarta.png", "praca_lagarta.jpg", 1024, "wrap"),
+    "C-09": ("lote-2", "C-09_chao_de_floresta.png", "chao_de_floresta.jpg", 1024, "wrap"),
 }
 
 
-def load(name: str) -> Image.Image:
-    return Image.open(SRC / name).convert("RGBA")
+def load(lot: str, name: str) -> Image.Image:
+    return Image.open(SRC / lot / name).convert("RGBA")
 
 
 def background_mask(im: Image.Image, holes: bool) -> np.ndarray:
@@ -92,15 +143,15 @@ def enclosed_holes(im: Image.Image, bg: np.ndarray) -> np.ndarray:
     return keep[labels]
 
 
-def drop_watermark(fg: np.ndarray) -> np.ndarray:
+def drop_watermark(fg: np.ndarray, start: float = 0.8) -> np.ndarray:
     """Removes small blobs that sit wholly in the bottom-right corner, where
     the AI tool stamps its four-point star."""
     h, w = fg.shape
     out = fg.copy()
     corner = np.zeros_like(fg)
-    corner[int(h * 0.8):, int(w * 0.8):] = True
+    corner[int(h * start):, int(w * start):] = True
     # The object must not cross into that corner, or the cut would bite it.
-    y0, x0 = int(h * 0.8), int(w * 0.8)
+    y0, x0 = int(h * start), int(w * start)
     if fg[y0, x0:].any() or fg[y0:, x0].any():
         print("  aviso: objeto encosta no canto da marca; conferir à mão", file=sys.stderr)
     out[corner] = False
@@ -114,18 +165,61 @@ def recolor_outline(rgb: np.ndarray) -> np.ndarray:
     return rgb * (1.0 - t) + OUTLINE * t
 
 
-def clean_sprite(key: str) -> None:
-    src, dst, width, foot_rule, ring = SPRITES[key]
-    im = load(src)
+def recolor_edge(rgba: np.ndarray, fg: np.ndarray, band: float) -> np.ndarray:
+    """Turns the dark line art that runs along the edge to #2a1b2e, whatever
+    its hue (brown trunk lines, green crown lines). The line is the dark
+    area within `band` px of the edge that touches the edge."""
+    rgb = rgba[:, :, :3].astype(np.float32)
+    lum = rgb @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+    dist = ndimage.distance_transform_edt(fg)
+    dark = fg & (dist <= band) & (lum < 80.0)
+    labels, count = ndimage.label(dark)
+    if count == 0:
+        return rgba
+    touching = np.unique(labels[fg & (dist <= 2.5) & dark])
+    line = np.isin(labels, touching[touching > 0])
+    # Soften toward the fill so the anti-aliased rim does not band.
+    line = ndimage.binary_dilation(line, iterations=1) & fg & (lum < 110.0)
+    t = np.clip((110.0 - lum) / 45.0, 0.0, 1.0) * line
+    out = rgba.copy()
+    out[:, :, :3] = np.clip(rgb * (1.0 - t[..., None]) + OUTLINE * t[..., None], 0, 255).astype(np.uint8)
+    return out
+
+
+def cut_sprite(key: str) -> tuple[Image.Image, int]:
+    """Background, watermark and edge line fixed; returns the cropped piece
+    at original resolution and the original canvas width."""
+    lot, src = SPRITES[key][0], SPRITES[key][1]
+    im = load(lot, src)
     fg = ~background_mask(im, key in HOLES)
     fg = drop_watermark(fg)
     # Shave the 2 px halo of backdrop color mixed into the outline edge.
     mask = Image.fromarray((fg * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(5))
-    ys, xs = np.where(np.asarray(mask) > 0)
+    solid = np.asarray(mask) > 0
+    ys, xs = np.where(solid)
     box = (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1)
     rgba = np.asarray(im).copy()
+    if key in EDGE:
+        rgba = recolor_edge(rgba, solid, EDGE[key] * im.width / 1664.0)
     rgba[:, :, 3] = np.asarray(mask)
-    crop = Image.fromarray(rgba).crop(box)
+    return Image.fromarray(rgba).crop(box), im.width
+
+
+def target_width(key: str, crop: Image.Image, canvas: int) -> int:
+    """Output width at 2x. A piece that names another piece keeps that
+    piece's px per original canvas width."""
+    width = SPRITES[key][3]
+    if isinstance(width, int):
+        return width
+    ref_crop, ref_canvas = cut_sprite(width)
+    ref_width = target_width(width, ref_crop, ref_canvas)
+    per_canvas = ref_width / (ref_crop.width / ref_canvas)
+    return max(1, round(crop.width / canvas * per_canvas))
+
+
+def finish_sprite(crop: Image.Image, width: int, ring: int) -> Image.Image:
+    """Resize to the 2x game size, pull line art to #2a1b2e and add the
+    uniform outer outline."""
     scale = width / crop.width
     size = (width, max(1, round(crop.height * scale)))
     small = crop.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
@@ -144,11 +238,53 @@ def clean_sprite(key: str) -> None:
     safe = np.maximum(out_a, 1e-6)[..., None]
     out[:, :, :3] = (canvas[:, :, :3] * fa[..., None] + OUTLINE * (ga * (1.0 - fa))[..., None]) / safe
     out[:, :, 3] = out_a * 255.0
-    result = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA")
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA")
+
+
+def save(img: Image.Image, lot: str, name: str, **kw) -> None:
+    folder = DST / lot
+    folder.mkdir(parents=True, exist_ok=True)
+    img.save(folder / name, **kw)
+
+
+def clean_sprite(key: str) -> None:
+    lot, _src, dst, _width, foot_rule, ring = SPRITES[key]
+    crop, canvas = cut_sprite(key)
+    result = finish_sprite(crop, target_width(key, crop, canvas), ring)
     foot = foot_point(np.asarray(result)[:, :, 3] > 128, foot_rule)
-    DST.mkdir(parents=True, exist_ok=True)
-    result.save(DST / dst, optimize=True)
-    print(f"{key} {dst}: {result.width}x{result.height} foot=({foot[0]}, {foot[1]})")
+    save(result, lot, dst, optimize=True)
+    print(f"{key} {lot}/{dst}: {result.width}x{result.height} foot=({foot[0]}, {foot[1]})")
+
+
+def clean_sheet() -> None:
+    """Cuts the N-15 decorations apart. Blobs are grouped by the box their
+    center falls in, so pebbles and wood chips stay together as one piece."""
+    lot, src = SHEET
+    im = load(lot, src)
+    # The wood chips reach into the usual corner; the star sits lower.
+    fg = drop_watermark(~background_mask(im, False), 0.92)
+    mask = Image.fromarray((fg * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(5))
+    solid = np.asarray(mask) > 0
+    labels, count = ndimage.label(solid)
+    centers = ndimage.center_of_mass(solid, labels, range(1, count + 1))
+    sizes = ndimage.sum(solid, labels, range(1, count + 1))
+    h, w = solid.shape
+    rgba = np.asarray(im).copy()
+    for name, dst, (x0, y0, x1, y1) in SHEET_PIECES:
+        keep = [i + 1 for i, (cy, cx) in enumerate(centers)
+                if sizes[i] > 200 and x0 * w <= cx < x1 * w and y0 * h <= cy < y1 * h]
+        if not keep:
+            raise SystemExit(f"N-15: nada encontrado para {name}")
+        piece = np.isin(labels, keep)
+        ys, xs = np.where(piece)
+        box = (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1)
+        part = rgba.copy()
+        part[:, :, 3] = np.where(piece, np.asarray(mask), 0)
+        crop = Image.fromarray(part).crop(box)
+        result = finish_sprite(crop, max(1, round(crop.width * SHEET_SCALE)), SHEET_RING)
+        foot = foot_point(np.asarray(result)[:, :, 3] > 128, "flat")
+        save(result, lot, dst, optimize=True)
+        print(f"N-15 {name} {lot}/{dst}: {result.width}x{result.height} foot=({foot[0]}, {foot[1]}) partes={len(keep)}")
 
 
 def foot_point(solid: np.ndarray, rule: str) -> tuple[int, int]:
@@ -165,7 +301,7 @@ def foot_point(solid: np.ndarray, rule: str) -> tuple[int, int]:
         ly = int(np.where(solid[:, left])[0].mean())
         ry = int(np.where(solid[:, right])[0].mean())
         return (left + right) // 2, (ly + ry) // 2
-    lift = {"trunk": 0.05, "stump": 0.12, "rock": 0.16, "pile": 0.22}[rule]
+    lift = {"trunk": 0.05, "stump": 0.12, "rock": 0.16, "pile": 0.22, "flat": 0.12}[rule]
     band = solid[max(0, bottom - h // 10):bottom + 1]
     bx = np.where(band.any(axis=0))[0]
     cx = int((bx.min() + bx.max()) // 2)
@@ -205,17 +341,69 @@ def make_seamless(arr: np.ndarray) -> np.ndarray:
     return arr * (1 - wgt) + shifted * wgt
 
 
+def fill_star(arr: np.ndarray) -> np.ndarray:
+    """Finds the light four-point star in the bottom-right corner and fills
+    it from the texture around it (normalized blur), leaving the rest of the
+    corner untouched."""
+    h, w, _ = arr.shape
+    y0, x0 = int(h * 0.88), int(w * 0.88)
+    box = arr[y0:, x0:]
+    lum = box @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+    # The star is about 100 px wide: compare with a median wider than it
+    # (taken at quarter size to keep it fast).
+    small = ndimage.median_filter(lum[::4, ::4], size=45)
+    local = ndimage.zoom(small, (lum.shape[0] / small.shape[0], lum.shape[1] / small.shape[1]), order=1)
+    bright = (lum - local) > 10.0
+    labels, count = ndimage.label(bright)
+    if count == 0:
+        return arr
+    sizes = ndimage.sum(bright, labels, range(1, count + 1))
+    star = labels == (int(np.argmax(sizes)) + 1)
+    star = ndimage.binary_fill_holes(ndimage.binary_dilation(star, iterations=6))
+    keep = (~star).astype(np.float32)
+    filled = np.empty_like(box)
+    for ch in range(3):
+        num = ndimage.gaussian_filter(box[:, :, ch] * keep, 14)
+        den = np.maximum(ndimage.gaussian_filter(keep, 14), 1e-4)
+        filled[:, :, ch] = num / den
+    soft = ndimage.gaussian_filter(star.astype(np.float32), 2)[..., None]
+    out = arr.copy()
+    out[y0:, x0:] = box * (1 - soft) + filled * soft
+    return out
+
+
+def ease_edges(arr: np.ndarray, band: int = 48) -> np.ndarray:
+    """Spreads the small step between opposite edges over `band` px on each
+    side, so the texture wraps without a light or dark line."""
+    out = arr.copy()
+    for axis in (0, 1):
+        first = np.take(out, [0], axis=axis)
+        last = np.take(out, [-1], axis=axis)
+        step = ndimage.gaussian_filter1d((last - first) * 0.5, 6, axis=1 - axis, mode="wrap")
+        n = out.shape[axis]
+        ramp = np.clip(1.0 - np.arange(n, dtype=np.float32) / band, 0.0, 1.0)
+        shape = [1, 1, 1]
+        shape[axis] = n
+        out += step * ramp.reshape(shape)
+        out -= step * ramp[::-1].reshape(shape)
+    return out
+
+
 def clean_ground(key: str) -> None:
-    src, dst, size = GROUND[key]
-    im = Image.open(SRC / src).convert("RGB")
-    im = patch_watermark(im)
-    arr = np.asarray(im).astype(np.float32)
-    arr = flatten_light(arr)
-    arr = make_seamless(arr)
+    lot, src, dst, size, method = GROUND[key]
+    im = Image.open(SRC / lot / src).convert("RGB")
+    if method == "crossfade":
+        im = patch_watermark(im)
+        arr = np.asarray(im).astype(np.float32)
+        arr = flatten_light(arr)
+        arr = make_seamless(arr)
+    else:
+        arr = fill_star(np.asarray(im).astype(np.float32))
+        arr = ease_edges(arr)
+    arr = np.clip(arr, 0, 255)
     out = Image.fromarray(arr.astype(np.uint8)).resize((size, size), Image.LANCZOS)
-    DST.mkdir(parents=True, exist_ok=True)
-    out.save(DST / dst, quality=90, optimize=True)
-    print(f"{key} {dst}: {size}x{size}")
+    save(out, lot, dst, quality=90, optimize=True)
+    print(f"{key} {lot}/{dst}: {size}x{size}")
 
 
 def main() -> None:
@@ -223,6 +411,7 @@ def main() -> None:
         clean_ground(key)
     for key in SPRITES:
         clean_sprite(key)
+    clean_sheet()
 
 
 if __name__ == "__main__":
