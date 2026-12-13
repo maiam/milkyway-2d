@@ -24,7 +24,7 @@ O jogo agora é um projeto Godot 4.8 exportado para a web ([ADR 0003](adr/0003-i
 
 ## O que não existe
 
-- Arte pintada para unidades, forte, torre, estados do ouro, posto ferido e bandeira. Dez peças do lote 1 estão no jogo; a folha do Operário é só referência. A ferramenta foi o Gemini (Pedro escreveu "banana3"), e os termos de uso comercial ainda não foram conferidos.
+- Arte pintada para unidades, forte, torre, estados do ouro, posto ferido e bandeira. Dez peças do lote 1 estão no jogo; a folha do Operário é só referência. A ferramenta foi o Gemini (Pedro escreveu "banana3"), e o jogo é educativo e de uso pessoal, sem fins comerciais.
 - Cena `Node2D` da etapa 1 da [ADR 0004](adr/0004-visual-2d-isometrico.md): a vista isométrica de hoje é feita com a cena 3D ([ADR 0005](adr/0005-lote-1-na-cena-3d.md)).
 - Publicação: o workflow sabe publicar no GitHub Pages, mas só quando alguém roda à mão com "deploy" marcado. Nada foi publicado.
 - Herói ou líder humano (o Chefe lagarto não tem par).
@@ -44,7 +44,7 @@ O jogo agora é um projeto Godot 4.8 exportado para a web ([ADR 0003](adr/0003-i
 8. **ADR 0004 ainda como proposta no texto**, embora o plano de arte com IA já esteja em uso. A regra de arte em `CLAUDE.md` e `CONVENTIONS.md` foi atualizada no PR do lote 1.
 9. **Dois estilos lado a lado.** Unidades, forte e torre em 3D cartoon ao lado do cenário pintado, até chegar a arte deles. As unidades também ficam pequenas perto do posto pintado.
 10. **ADR 0005 contraria a 0004 por um tempo.** A cena 3D continua, com câmera isométrica e sprites, em vez da cena `Node2D` da etapa 1. Caduca quando a etapa 1 sair.
-11. **Termos do Gemini não conferidos e arte já no jogo.** O plano pedia conferir antes; as peças entraram a pedido do Pedro num PR sem publicação. Não publicar nem vender antes de conferir.
+11. **Termos do Gemini não conferidos.** Não é pendência enquanto o jogo for educativo e de uso pessoal (decisão do Pedro em 2026-12-13). Vira pendência se o jogo passar a ter fins comerciais.
 12. **Minimapa quadrado e vista em losango.** O minimapa continua com o norte para cima; a vista mostra o norte no alto à direita.
 
 ## Verificação feita nesta revisão

@@ -1,7 +1,7 @@
 # Contexto do projeto
 
 > Documento vivo. Atualize quando o propósito, o público ou o escopo do projeto mudarem.
-> Última revisão: 2026-12-13, sobre o commit `ac13281` (PR #8).
+> Última revisão: 2026-12-13, sobre o commit `2029ad6` (finalidade: uso pessoal).
 
 ## O que é
 
@@ -15,6 +15,8 @@ O nome "2D" vem do protótipo original em Phaser; o jogo hoje é uma cena 3D vis
 
 - Jogador casual, no navegador do computador ou do celular (o jogo abre na horizontal e aceita toque).
 - O autor (Pedro) como desenvolvedor e designer, trabalhando com apoio de agentes de IA.
+
+Finalidade: jogo educativo, de uso pessoal e sem fins comerciais (Pedro, 2026-12-13: "Não eh comercial. Eh jogo educativo pra uso pessoal").
 
 ## Escopo atual
 

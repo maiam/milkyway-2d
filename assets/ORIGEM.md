@@ -5,13 +5,13 @@
 
 Uma linha por peça. O lote 1 foi aprovado por Pedro em 2026-12-13. Os originais ficam intactos em `originais/`; `tools/clean_art.py` gera a versão do jogo em `jogo/lote-1/`. Dez peças entraram no jogo no PR do lote 1, a pedido do Pedro ("Colocar o Lote 1 no jogo"); o Operário ficou de fora. Uma peça só entra no jogo depois da limpeza, com a coluna "Limpeza feita" preenchida.
 
-**Termos da ferramenta ainda não conferidos.** O plano de arte pedia conferir os termos do Gemini antes de qualquer peça entrar no jogo. As peças entraram num PR de teste visual, sem publicação, porque Pedro pediu para vê-las no jogo; a conferência continua pendente e é do Pedro, antes de publicar ou vender.
+**Uso pessoal, não comercial.** Em 2026-12-13 Pedro definiu o jogo como educativo e de uso pessoal ("Não eh comercial. Eh jogo educativo pra uso pessoal"). Por isso a conferência de uso comercial dos termos do Gemini deixou de ser pendência. Se um dia o jogo for vendido ou tiver fins comerciais, conferir os termos antes.
 
 ## Ferramentas usadas
 
 | Ferramenta e modelo | Plano | Termos conferidos em | Uso comercial e propriedade do resultado |
 | --- | --- | --- | --- |
-| Gemini (banana3, como informado por Pedro), lote 1 | Não informado | Não conferidos | A confirmar nos termos do Google: uso comercial e propriedade do resultado, no plano usado |
+| Gemini (banana3, como informado por Pedro), lote 1 | Não informado | Não conferidos (uso pessoal, não comercial) | Não se aplica enquanto o jogo for educativo e de uso pessoal; conferir antes de qualquer uso comercial |
 
 ## Peças
 

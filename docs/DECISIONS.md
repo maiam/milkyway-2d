@@ -1,7 +1,7 @@
 # Decisões
 
 > Registro curto. Uma linha por decisão, com link para o ADR quando houver. Decisões que ainda não foram tomadas ficam em "Perguntas em aberto".
-> Última revisão: 2026-12-13, sobre o commit `dde7dd1` (ADR 0005 aceita no merge do PR #14).
+> Última revisão: 2026-12-13, sobre o commit `2029ad6` (finalidade de uso pessoal).
 
 ## Decisões registradas
 
@@ -18,6 +18,7 @@
 | 2026-12-13 | Godot 4.8, GDScript, cena 3D no Compatibility, web sem threads, mapa gerado, A* em grade, arte procedural, Phaser removido | [ADR 0003](adr/0003-implementacao-godot.md) | Aceita (Pedro aprovou o merge do PR #8) |
 | 2026-12-13 | Trocar a apresentação 3D por 2D isométrico com arte pintada, em sete etapas | Pedro ("Planejar em 2D"; arte por "IA com limpeza"), [ADR 0004](adr/0004-visual-2d-isometrico.md) | Proposta |
 | 2026-12-13 | Pôr o lote 1 no jogo antes da etapa 1: câmera isométrica 2:1 na cena 3D, cenário e posto em sprites, chão pintado | Pedro ("Colocar o Lote 1 no jogo"; merge do PR #14), [ADR 0005](adr/0005-lote-1-na-cena-3d.md) | Aceita (passo intermediário) |
+| 2026-12-13 | O jogo é educativo, de uso pessoal e sem fins comerciais; a conferência de uso comercial dos termos da IA deixa de ser pendência | Pedro ("Não eh comercial. Eh jogo educativo pra uso pessoal") | Vigente |
 
 ## Perguntas respondidas
 
