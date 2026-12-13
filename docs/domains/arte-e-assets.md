@@ -24,6 +24,8 @@ Como foi traduzido:
 
 Em 2026-12-13 Pedro pediu um plano para chegar a um visual 2D isométrico pintado, no estilo de jogos mobile como o Top Heroes (capturas só como referência, fora do repositório). A proposta está na [ADR 0004](../adr/0004-visual-2d-isometrico.md), com guia de estilo e lista de peças em [plans/visual-2d-isometrico.md](../plans/visual-2d-isometrico.md). Enquanto ela não for aceita e implementada, a arte do jogo continua a descrita abaixo.
 
+Os pedidos para a IA (estilo base, negativo, enquadramento por grupo e um pedido por peça, em seis lotes) estão em [`assets/prompts/`](../../assets/prompts/README.md). Cada peça gerada é registrada em [`assets/ORIGEM.md`](../../assets/ORIGEM.md), ainda vazio: nenhuma peça final existe.
+
 ## Inventário (tudo gerado por código)
 
 - **Natureza:** árvore em duas espécies (copa redonda e pinheiro), toco, rocha em três variações, veio de ouro com estados cheio, pouco e vazio.
