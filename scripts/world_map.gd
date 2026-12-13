@@ -1,0 +1,623 @@
+class_name WorldMap
+extends Node3D
+## The big map: a deterministic labyrinth of forest and rock with open
+## rooms, gold mines and two base clearings. Owns the tile grid, the A*
+## grid, tile collision and the instanced nature meshes.
+## See docs/domains/mapa-e-camera.md.
+
+signal cell_changed(cell: Vector2i)
+
+enum Cell { OPEN, TREE, ROCK, BUILDING, GOLD, STUMP }
+
+const CHUNK := 16
+
+var size := Rules.MAP_SIZE
+var cells := PackedByteArray()
+var tree_stock := {} # Vector2i -> int
+var tree_species := {} # Vector2i -> int
+var rock_variant := {} # Vector2i -> int
+var mine_spots: Array[Vector2i] = [] # top-left cells of 2x2 mines
+var player_base := Vector2i(11, 84)
+var enemy_base := Vector2i(84, 11)
+var astar := AStarGrid2D.new()
+
+var _rng := RandomNumberGenerator.new()
+var _chunks := {} # Vector2i chunk -> Node3D
+var _dirty_chunks := {}
+var _ground: MeshInstance3D
+
+
+func generate(seed_text: String = Rules.MAP_SEED) -> void:
+	_rng.seed = hash(seed_text)
+	cells.resize(size * size)
+	cells.fill(Cell.TREE)
+	tree_stock.clear()
+	tree_species.clear()
+	rock_variant.clear()
+	mine_spots.clear()
+	_carve_maze()
+	_clear_disc(player_base, 8.5)
+	_clear_disc(enemy_base, 8.5)
+	_clear_disc(Vector2i(size / 2 - 1, size / 2 - 1), 6.5)
+	_erode()
+	_scatter_rock()
+	_frame_border()
+	_place_mines()
+	_fill_unreachable()
+	for y in size:
+		for x in size:
+			var c := Vector2i(x, y)
+			match get_cell(c):
+				Cell.TREE:
+					tree_stock[c] = Rules.TREE_STOCK
+					tree_species[c] = 0 if _rng.randf() < 0.55 else 1
+				Cell.ROCK:
+					rock_variant[c] = _rng.randi_range(0, 2)
+	_build_astar()
+	_rebuild_visuals()
+
+
+# --- Generation ------------------------------------------------------------
+
+func _carve_maze() -> void:
+	var rooms := size / Rules.MAZE_CELL
+	var visited := {}
+	var stack: Array[Vector2i] = [Vector2i(rooms / 2, rooms / 2)]
+	visited[stack[0]] = true
+	var dirs := [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]
+	var edges: Array = []
+	while not stack.is_empty():
+		var cur: Vector2i = stack.back()
+		var options: Array[Vector2i] = []
+		for d: Vector2i in dirs:
+			var n := cur + d
+			if n.x >= 0 and n.y >= 0 and n.x < rooms and n.y < rooms and not visited.has(n):
+				options.append(n)
+		if options.is_empty():
+			stack.pop_back()
+			continue
+		var next: Vector2i = options[_rng.randi_range(0, options.size() - 1)]
+		visited[next] = true
+		edges.append([cur, next])
+		stack.append(next)
+	# Extra links so the maze has loops and more than one route to each base.
+	for y in rooms:
+		for x in rooms:
+			for d: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:
+				var n := Vector2i(x, y) + d
+				if n.x < rooms and n.y < rooms and _rng.randf() < Rules.MAZE_LOOP_CHANCE:
+					edges.append([Vector2i(x, y), n])
+	for y in rooms:
+		for x in rooms:
+			var center := _room_center(Vector2i(x, y))
+			var half := _rng.randi_range(1, 2)
+			_clear_rect(center - Vector2i(half, half), Vector2i(half * 2 + 2, half * 2 + 2))
+	for e in edges:
+		var a := _room_center(e[0])
+		var b := _room_center(e[1])
+		var width := _rng.randi_range(3, 4)
+		var lo := Vector2i(mini(a.x, b.x), mini(a.y, b.y))
+		var hi := Vector2i(maxi(a.x, b.x), maxi(a.y, b.y))
+		_clear_rect(lo - Vector2i(width / 2, width / 2), hi - lo + Vector2i(width, width))
+
+
+func _room_center(room: Vector2i) -> Vector2i:
+	return room * Rules.MAZE_CELL + Vector2i(Rules.MAZE_CELL / 2, Rules.MAZE_CELL / 2)
+
+
+func _clear_rect(origin: Vector2i, extent: Vector2i) -> void:
+	for y in range(origin.y, origin.y + extent.y):
+		for x in range(origin.x, origin.x + extent.x):
+			set_cell_raw(Vector2i(x, y), Cell.OPEN)
+
+
+func _clear_disc(center: Vector2i, radius: float) -> void:
+	var r := ceili(radius)
+	for y in range(center.y - r, center.y + r + 1):
+		for x in range(center.x - r, center.x + r + 1):
+			if Vector2(x - center.x, y - center.y).length() <= radius:
+				set_cell_raw(Vector2i(x, y), Cell.OPEN)
+
+
+## Nibbles corridor edges so walls look hand-painted rather than ruled.
+func _erode() -> void:
+	var flips: Array[Vector2i] = []
+	for y in range(1, size - 1):
+		for x in range(1, size - 1):
+			var c := Vector2i(x, y)
+			if get_cell(c) != Cell.TREE:
+				continue
+			var open := 0
+			for d in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+				if get_cell(c + d) == Cell.OPEN:
+					open += 1
+			if open >= 1 and _rng.randf() < 0.18 * open:
+				flips.append(c)
+	for c in flips:
+		set_cell_raw(c, Cell.OPEN)
+	# A few lone trees inside open rooms break up the floor.
+	for i in 160:
+		var c := Vector2i(_rng.randi_range(2, size - 3), _rng.randi_range(2, size - 3))
+		if get_cell(c) == Cell.OPEN and not _near_base(c, 11.0):
+			set_cell_raw(c, Cell.TREE)
+
+
+func _scatter_rock() -> void:
+	var noise := FastNoiseLite.new()
+	noise.seed = _rng.randi()
+	noise.frequency = 0.075
+	for y in size:
+		for x in size:
+			var c := Vector2i(x, y)
+			if get_cell(c) == Cell.TREE and noise.get_noise_2d(x, y) > Rules.ROCK_THRESHOLD:
+				set_cell_raw(c, Cell.ROCK)
+
+
+func _frame_border() -> void:
+	for y in size:
+		for x in size:
+			if x < 2 or y < 2 or x >= size - 2 or y >= size - 2:
+				set_cell_raw(Vector2i(x, y), Cell.ROCK)
+
+
+func _place_mines() -> void:
+	var wanted: Array[Vector2i] = [
+		player_base + Vector2i(6, -5), enemy_base + Vector2i(-7, 5),
+		Vector2i(size / 2 - 1, size / 2 - 1),
+	]
+	# Dead ends of the labyrinth get the rest.
+	var rooms := size / Rules.MAZE_CELL
+	var candidates: Array[Vector2i] = []
+	for y in rooms:
+		for x in rooms:
+			var c := _room_center(Vector2i(x, y))
+			if not _near_base(c, 16.0) and c.distance_to(Vector2i(size / 2, size / 2)) > 10:
+				candidates.append(c)
+	for i in range(candidates.size() - 1, 0, -1): # seeded shuffle
+		var j := _rng.randi_range(0, i)
+		var tmp := candidates[i]
+		candidates[i] = candidates[j]
+		candidates[j] = tmp
+	for c in candidates:
+		if wanted.size() >= 11:
+			break
+		var far := true
+		for w in wanted:
+			if w.distance_to(c) < 14:
+				far = false
+		if far:
+			wanted.append(c)
+	for spot in wanted:
+		var placed := _find_mine_spot(spot)
+		if placed != Vector2i(-1, -1):
+			mine_spots.append(placed)
+			for d in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+				set_cell_raw(placed + d, Cell.GOLD)
+
+
+func _find_mine_spot(near: Vector2i) -> Vector2i:
+	for radius in 6:
+		for dy in range(-radius, radius + 1):
+			for dx in range(-radius, radius + 1):
+				var c := near + Vector2i(dx, dy)
+				if _block_is(c, Vector2i(2, 2), Cell.OPEN) and _block_is(c - Vector2i.ONE, Vector2i(4, 4), Cell.OPEN, true):
+					return c
+	return Vector2i(-1, -1)
+
+
+func _block_is(origin: Vector2i, extent: Vector2i, kind: int, allow_trees := false) -> bool:
+	for y in range(origin.y, origin.y + extent.y):
+		for x in range(origin.x, origin.x + extent.x):
+			var k := get_cell(Vector2i(x, y))
+			if k != kind and not (allow_trees and k == Cell.TREE):
+				return false
+	return true
+
+
+## Open pockets that cannot be reached from the player's base become forest.
+func _fill_unreachable() -> void:
+	var seen := {player_base: true}
+	var queue: Array[Vector2i] = [player_base]
+	while not queue.is_empty():
+		var c: Vector2i = queue.pop_back()
+		for d in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+			var n: Vector2i = c + d
+			if not seen.has(n) and in_bounds(n) and get_cell(n) in [Cell.OPEN, Cell.GOLD]:
+				seen[n] = true
+				queue.append(n)
+	for y in size:
+		for x in size:
+			var c := Vector2i(x, y)
+			if get_cell(c) == Cell.OPEN and not seen.has(c):
+				set_cell_raw(c, Cell.TREE)
+
+
+func _near_base(c: Vector2i, radius: float) -> bool:
+	return c.distance_to(player_base) < radius or c.distance_to(enemy_base) < radius
+
+
+# --- Grid access -----------------------------------------------------------
+
+func in_bounds(c: Vector2i) -> bool:
+	return c.x >= 0 and c.y >= 0 and c.x < size and c.y < size
+
+
+func get_cell(c: Vector2i) -> int:
+	if not in_bounds(c):
+		return Cell.ROCK
+	return cells[c.y * size + c.x]
+
+
+func set_cell_raw(c: Vector2i, kind: int) -> void:
+	if in_bounds(c):
+		cells[c.y * size + c.x] = kind
+
+
+func is_walkable(c: Vector2i) -> bool:
+	return get_cell(c) in [Cell.OPEN, Cell.STUMP]
+
+
+func world_to_cell(p: Vector2) -> Vector2i:
+	return Vector2i(floori(p.x), floori(p.y))
+
+
+static func cell_center(c: Vector2i) -> Vector2:
+	return Vector2(c.x + 0.5, c.y + 0.5)
+
+
+func set_cell(c: Vector2i, kind: int) -> void:
+	set_cell_raw(c, kind)
+	astar.set_point_solid(c, not is_walkable(c))
+	_dirty_chunks[c / CHUNK] = true
+	cell_changed.emit(c)
+
+
+func occupy(origin: Vector2i, extent: int) -> void:
+	for y in extent:
+		for x in extent:
+			set_cell(origin + Vector2i(x, y), Cell.BUILDING)
+
+
+func release(origin: Vector2i, extent: int) -> void:
+	for y in extent:
+		for x in extent:
+			set_cell(origin + Vector2i(x, y), Cell.OPEN)
+
+
+func area_free(origin: Vector2i, extent: int) -> bool:
+	for y in extent:
+		for x in extent:
+			if get_cell(origin + Vector2i(x, y)) != Cell.OPEN:
+				return false
+	return true
+
+
+# --- Trees -----------------------------------------------------------------
+
+## Takes up to `amount` wood; returns what was taken. Empty trees become stumps.
+func harvest_tree(c: Vector2i, amount: int) -> int:
+	if get_cell(c) != Cell.TREE:
+		return 0
+	var left: int = tree_stock.get(c, 0)
+	var taken := mini(amount, left)
+	left -= taken
+	if left <= 0:
+		tree_stock.erase(c)
+		set_cell(c, Cell.STUMP)
+	else:
+		tree_stock[c] = left
+	return taken
+
+
+## A tree a unit can stand next to, nearest to `from` (Chebyshev rings).
+func nearest_tree(from: Vector2, radius: int) -> Vector2i:
+	var origin := world_to_cell(from)
+	var best := Vector2i(-1, -1)
+	var best_d := INF
+	for r in range(0, radius + 1):
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				if maxi(absi(dx), absi(dy)) != r:
+					continue
+				var c := origin + Vector2i(dx, dy)
+				if get_cell(c) != Cell.TREE or not _has_walkable_neighbor(c):
+					continue
+				var d := from.distance_to(cell_center(c))
+				if d < best_d:
+					best_d = d
+					best = c
+		if best != Vector2i(-1, -1) and r >= 2:
+			return best
+	return best
+
+
+func _has_walkable_neighbor(c: Vector2i) -> bool:
+	for d in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+		if is_walkable(c + d):
+			return true
+	return false
+
+
+# --- Pathfinding -----------------------------------------------------------
+
+func _build_astar() -> void:
+	astar.region = Rect2i(0, 0, size, size)
+	astar.cell_size = Vector2.ONE
+	astar.offset = Vector2(0.5, 0.5)
+	astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	astar.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	astar.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	astar.update()
+	for y in size:
+		for x in size:
+			var c := Vector2i(x, y)
+			astar.set_point_solid(c, not is_walkable(c))
+
+
+## Path in world units from `from` to any walkable cell touching the rect.
+func path_to_rect(from: Vector2, rect: Rect2i) -> PackedVector2Array:
+	var start := _walkable_near(world_to_cell(from))
+	if start == Vector2i(-1, -1):
+		return PackedVector2Array()
+	var goals: Array[Vector2i] = []
+	for y in range(rect.position.y - 1, rect.end.y + 1):
+		for x in range(rect.position.x - 1, rect.end.x + 1):
+			var c := Vector2i(x, y)
+			if rect.has_point(c) or not is_walkable(c):
+				continue
+			goals.append(c)
+	if goals.is_empty():
+		return PackedVector2Array()
+	var center := Vector2(rect.get_center())
+	goals.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		return from.distance_squared_to(cell_center(a)) + center.distance_squared_to(cell_center(a)) * 0.1 \
+			< from.distance_squared_to(cell_center(b)) + center.distance_squared_to(cell_center(b)) * 0.1)
+	for goal in goals.slice(0, 6):
+		var path := _raw_path(start, goal)
+		if not path.is_empty():
+			return smooth(from, path)
+	return PackedVector2Array()
+
+
+func find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
+	var start := _walkable_near(world_to_cell(from))
+	var goal := _walkable_near(world_to_cell(to))
+	if start == Vector2i(-1, -1) or goal == Vector2i(-1, -1):
+		return PackedVector2Array()
+	var path := _raw_path(start, goal)
+	if path.is_empty():
+		return path
+	if is_walkable(world_to_cell(to)):
+		path[path.size() - 1] = to
+	return smooth(from, path)
+
+
+func _raw_path(start: Vector2i, goal: Vector2i) -> PackedVector2Array:
+	if start == goal:
+		return PackedVector2Array([cell_center(goal)])
+	return astar.get_point_path(start, goal)
+
+
+func _walkable_near(c: Vector2i) -> Vector2i:
+	if is_walkable(c):
+		return c
+	for r in range(1, 5):
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				var n := c + Vector2i(dx, dy)
+				if is_walkable(n):
+					return n
+	return Vector2i(-1, -1)
+
+
+## String pulling: drop waypoints that are in plain sight of the last kept one.
+func smooth(from: Vector2, path: PackedVector2Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var anchor := from
+	var i := 0
+	while i < path.size():
+		var j := path.size() - 1
+		while j > i and not line_clear(anchor, path[j], 0.32):
+			j -= 1
+		out.append(path[j])
+		anchor = path[j]
+		i = j + 1
+	return out
+
+
+func line_clear(a: Vector2, b: Vector2, radius: float) -> bool:
+	var dist := a.distance_to(b)
+	var steps := maxi(1, ceili(dist / 0.25))
+	var side := (b - a).normalized().orthogonal() * radius
+	for s in steps + 1:
+		var p := a.lerp(b, float(s) / steps)
+		if not is_walkable(world_to_cell(p)) or not is_walkable(world_to_cell(p + side)) \
+				or not is_walkable(world_to_cell(p - side)):
+			return false
+	return true
+
+
+## Pushes a circle out of blocked tiles. Returns the corrected position.
+func collide_circle(p: Vector2, radius: float) -> Vector2:
+	var c := world_to_cell(p)
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var n := c + Vector2i(dx, dy)
+			if is_walkable(n):
+				continue
+			var closest := Vector2(clampf(p.x, n.x, n.x + 1), clampf(p.y, n.y, n.y + 1))
+			var delta := p - closest
+			var d := delta.length()
+			if d < radius:
+				if d < 0.0001:
+					delta = p - cell_center(n)
+					d = maxf(delta.length(), 0.0001)
+				p += delta / d * (radius - d)
+	return p
+
+
+# --- Visuals ---------------------------------------------------------------
+
+func _process(_delta: float) -> void:
+	if _dirty_chunks.is_empty():
+		return
+	for key in _dirty_chunks:
+		_build_chunk(key)
+	_dirty_chunks.clear()
+
+
+func _rebuild_visuals() -> void:
+	for node in _chunks.values():
+		node.queue_free()
+	_chunks.clear()
+	if _ground:
+		_ground.queue_free()
+	_ground = _build_ground()
+	add_child(_ground)
+	for cy in ceili(float(size) / CHUNK):
+		for cx in ceili(float(size) / CHUNK):
+			_build_chunk(Vector2i(cx, cy))
+
+
+func _build_chunk(key: Vector2i) -> void:
+	if _chunks.has(key):
+		_chunks[key].queue_free()
+	var node := Node3D.new()
+	node.name = "Chunk_%d_%d" % [key.x, key.y]
+	var buckets := {}
+	for y in range(key.y * CHUNK, mini((key.y + 1) * CHUNK, size)):
+		for x in range(key.x * CHUNK, mini((key.x + 1) * CHUNK, size)):
+			var c := Vector2i(x, y)
+			var h := hash(c)
+			var jitter := Vector2(((h & 255) / 255.0 - 0.5) * 0.3, (((h >> 8) & 255) / 255.0 - 0.5) * 0.3)
+			var spin := ((h >> 16) & 255) / 255.0 * TAU
+			var scale := 0.85 + ((h >> 24) & 127) / 127.0 * 0.35
+			var mesh_key := ""
+			match get_cell(c):
+				Cell.TREE:
+					mesh_key = "tree_%d" % tree_species.get(c, 0)
+				Cell.ROCK:
+					mesh_key = "rock_%d" % rock_variant.get(c, 0)
+					scale = 1.0 + ((h >> 24) & 127) / 127.0 * 0.2
+				Cell.STUMP:
+					mesh_key = "stump"
+				_:
+					continue
+			if not buckets.has(mesh_key):
+				buckets[mesh_key] = []
+			var basis := Basis(Vector3.UP, spin).scaled(Vector3.ONE * scale)
+			var pos := Vector3(x + 0.5 + jitter.x, 0.0, y + 0.5 + jitter.y)
+			var tint := 0.88 + (((h >> 4) & 63) / 63.0) * 0.24
+			buckets[mesh_key].append([Transform3D(basis, pos), tint])
+	for mesh_key in buckets:
+		var items: Array = buckets[mesh_key]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		# Instance colors tint each tree or rock a little. They also keep
+		# the Compatibility renderer from multiplying vertex colors by zero.
+		mm.use_colors = true
+		mm.mesh = _mesh_for(mesh_key)
+		mm.instance_count = items.size()
+		for i in items.size():
+			mm.set_instance_transform(i, items[i][0])
+			var tint: float = items[i][1]
+			mm.set_instance_color(i, Color(tint, tint, tint))
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.material_override = Art.toon_material()
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.add_child(mmi)
+	add_child(node)
+	_chunks[key] = node
+
+
+func _mesh_for(mesh_key: String) -> Mesh:
+	if mesh_key == "stump":
+		return Art.stump_mesh()
+	if mesh_key.begins_with("tree_"):
+		return Art.tree_mesh(int(mesh_key.substr(5)))
+	return Art.rock_mesh(int(mesh_key.substr(5)))
+
+
+## One vertex-colored grid: grass in rooms, darker floor under forest and
+## rock, warm dirt around the bases and the central plaza.
+func _build_ground() -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var colors := PackedColorArray()
+	colors.resize((size + 1) * (size + 1))
+	for y in size + 1:
+		for x in size + 1:
+			var acc := Color(0, 0, 0)
+			var n := 0
+			for dy in [-1, 0]:
+				for dx in [-1, 0]:
+					acc += _ground_color(Vector2i(x + dx, y + dy))
+					n += 1
+			colors[y * (size + 1) + x] = acc / n
+	for y in size:
+		for x in size:
+			var quad := [Vector2i(x, y), Vector2i(x + 1, y), Vector2i(x + 1, y + 1), Vector2i(x, y + 1)]
+			for idx in [0, 1, 2, 0, 2, 3]:
+				var v: Vector2i = quad[idx]
+				st.set_color(colors[v.y * (size + 1) + v.x])
+				st.set_normal(Vector3.UP)
+				st.add_vertex(Vector3(v.x, 0, v.y))
+	var node := MeshInstance3D.new()
+	node.name = "Ground"
+	node.mesh = st.commit()
+	node.material_override = Art.ground_material()
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# A wide skirt so the camera never sees past the map edge.
+	var skirt := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(size * 3, size * 3)
+	skirt.mesh = plane
+	skirt.position = Vector3(size * 0.5, -0.03, size * 0.5)
+	skirt.material_override = Art.flat_material(Art.P.forest_floor.darkened(0.25))
+	node.add_child(skirt)
+	return node
+
+
+func _ground_color(c: Vector2i) -> Color:
+	var center := Vector2i(size / 2, size / 2)
+	match get_cell(c):
+		Cell.TREE, Cell.STUMP:
+			return Art.P.forest_floor
+		Cell.ROCK:
+			return Art.P.rock_floor
+	var d_player := Vector2(c).distance_to(player_base)
+	var d_enemy := Vector2(c).distance_to(enemy_base)
+	if d_player < 5.5:
+		return Art.P.dirt
+	if d_enemy < 5.5:
+		return Art.P.plaza_lizard
+	if Vector2(c).distance_to(center) < 4.0:
+		return Art.P.plaza
+	var h := hash(c) & 255
+	return Art.P.grass.lerp(Art.P.grass_light, (h / 255.0) * 0.6)
+
+
+# --- Minimap ---------------------------------------------------------------
+
+func minimap_image() -> Image:
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	for y in size:
+		for x in size:
+			var c := Vector2i(x, y)
+			var color: Color
+			match get_cell(c):
+				Cell.TREE:
+					color = Color("2f7a3a")
+				Cell.ROCK:
+					color = Color("6c6f86")
+				Cell.GOLD:
+					color = Color("ffd24a")
+				Cell.STUMP:
+					color = Color("8fb35a")
+				Cell.BUILDING:
+					color = Color("e8dcc0")
+				_:
+					color = Color("9ad65a")
+			img.set_pixel(x, y, color)
+	return img

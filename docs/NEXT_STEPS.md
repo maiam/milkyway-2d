@@ -1,42 +1,30 @@
 # Próximos passos
 
 > Documento vivo. Reordene e risque itens conforme forem feitos ou decididos.
-> Última revisão: 2026-12-13.
+> Última revisão: 2026-12-13, sobre a branch `godot-mapa-grande`.
 
 ## Ordem recomendada
 
-1. **Documentação viva.** Cria `docs/`, `CLAUDE.md` e aponta o README para cá. Inclui o registro da decisão de migrar para Godot.
-2. **Migração para Godot com export Web** ([ADR 0002](adr/0002-migracao-para-godot-e-mundo-grande.md)). Decidida por Pedro, implementação pendente. Primeiro corte sugerido:
-   - projeto Godot com export Web rodando no navegador, na horizontal, com mouse, teclado e toque;
-   - mapa grande com câmera que percorre o mundo (arrastar, bordas, setas) e limites;
-   - o núcleo de jogo de [domains/](domains/) reproduzido: coleta, treino, torre, ondas, vitória e derrota;
-   - HUD visível desde o início (recursos, seleção, dicas, fim de partida), mantendo acessibilidade onde o Godot permitir;
-   - registrar as escolhas em aberto da ADR 0002 (3D ou 2D, versão, linguagem, busca de caminho, publicação).
-3. **Mundo em labirinto.** "Pintar" o mapa com árvores, rochas e ouro formando corredores e passagens, com busca de caminho e colisão entre unidades.
-4. **Direção de arte.** Produzir ou obter a arte no estilo cartoon 3D estilizado descrito na ADR 0002 e trocar a arte provisória.
-5. **Atualizar a documentação** (`ARCHITECTURE`, `CONVENTIONS`, `OPERATIONS`, domínios) para descrever a versão Godot e aposentar a descrição do Phaser.
+1. **Jogar no celular e no computador.** Abrir o build web num celular real e jogar uma partida inteira com mouse. Anotar desempenho, legibilidade dos humanos de cima e o que incomoda nos controles (dívidas 1 e 2 em [CURRENT_STATE.md](CURRENT_STATE.md)).
+2. **Decidir onde publicar.** GitHub Pages já está pronto no workflow (só manual); itch.io é a outra opção. A decisão é do Pedro.
+3. **Herói humano.** Um líder humano equivalente ao Chefe lagarto, quando Pedro mandar a referência ([domains/faccoes-e-personagens.md](domains/faccoes-e-personagens.md)).
+4. **Balanceamento.** Ajustar arqueiro, xamã, chefe e o ritmo das ondas depois de partidas reais. Todos os números estão em `scripts/rules.gd`.
+5. **IA lagarto com economia.** Usar a madeira que os pescadores juntam para treinar guerreiros e xamãs, em vez de ondas só por tempo.
+6. **Som.** Efeitos de corte, mineração, golpe, flecha, magia e música leve.
+7. **Acessibilidade.** Avaliar o que o Godot permite expor a leitores de tela e manter informação importante visível e legível.
 
-## Descartados com a decisão de 2026-12-13
+## Ainda válidos
 
-Estes passos faziam sentido para evoluir o código Phaser e deixam de valer com a migração:
+- Testes: ampliar o teste de fumaça conforme regras novas entrarem.
+- Editor ou seleção de mapa (outras sementes, mapas desenhados à mão).
+- Menu inicial e tutorial curto.
 
-- ~~Vite + TypeScript no projeto Phaser.~~
-- ~~Câmera do Phaser no lugar da câmera em CSS.~~
-- ~~Dividir `game.js` em módulos.~~
+## Descartados
 
-## Ainda válidos, em qualquer motor
-
-- Tabelas de dados para todo o balanceamento (custos, vida, dano, alcance, velocidade), sem números soltos no código (dívida 10 em [CURRENT_STATE.md](CURRENT_STATE.md)).
-- Testes da lógica pura (custos, coleta, combate, condição de vitória).
-- Animar o saqueador como as outras unidades (dívida 9).
-- Build publicada (itch.io ou outra).
-- Som.
-
-## Só se o código Phaser continuar em uso antes da migração
-
-- Tornar o HUD visível em `index.html` e `style.css` (dívidas 1 e 2).
-- Remover os PNGs órfãos de `assets/` e o trecho de `draw.py` que os gera (dívida 8).
+- ~~Vite + TypeScript no projeto Phaser~~, ~~câmera do Phaser~~, ~~dividir `game.js`~~ (decisão de 2026-12-13, ADR 0002).
+- ~~Tornar visível o HUD do `index.html` e remover PNGs órfãos~~: o código Phaser saiu na migração.
 
 ## Feito
 
-- 2026-12-13: documentação viva e registro da decisão de migrar para Godot (passo 1).
+- 2026-12-13: documentação viva e registro da decisão de migrar para Godot.
+- 2026-12-13: migração para Godot com export web, mapa grande em labirinto, arte cartoon 3D procedural, humanos contra homens-lagarto, HUD visível e minimapa ([ADR 0003](adr/0003-implementacao-godot.md)).

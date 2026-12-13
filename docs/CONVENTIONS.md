@@ -1,53 +1,56 @@
 # Convenções
 
-> Documento vivo. Registra os padrões que o código já segue e os que valem daqui para frente.
-> Última revisão: 2026-12-13.
+> Documento vivo. Registra os padrões que o código segue e os que valem daqui para frente.
+> Última revisão: 2026-12-13, sobre a branch `godot-mapa-grande`.
 
 ## Idioma
 
-- **Código** (identificadores, comentários): inglês. Ex.: `spawn`, `towerFits`, `nextRaid`.
-- **Texto para o jogador** (dicas, rótulos, `aria-label`, `title`, nomes em `names`): português do Brasil.
+- **Código** (identificadores, comentários): inglês. Ex.: `spawn_unit`, `tower_fits`, `next_raid`.
+- **Texto para o jogador** (avisos, rótulos, nomes em `Rules.UNITS`): português do Brasil.
 - **Documentação, descrições de PR e changelog**: português do Brasil.
-- **Títulos de commit**: inglês, no imperativo, com o número do PR no final quando vier de merge (`Add animated swordsman art (#5)`). Os títulos dos PRs têm sido em português.
+- **Títulos de commit**: inglês, no imperativo. Os títulos dos PRs têm sido em português.
 
-## Estilo de código (como está hoje)
+## GDScript
 
-- JavaScript moderno (ES2022), módulo ES, com ponto e vírgula.
-- Indentação de 2 espaços, aspas simples, arrow functions curtas.
-- Funções e métodos em `camelCase`; constantes de mundo em `UPPER_SNAKE_CASE` (`WIDTH`, `BRIDGE`); tabelas de dados em `camelCase` (`cards`, `stats`).
-- Entidades são objetos simples com o campo `kind`; não há classes por tipo de unidade. Ao criar um tipo novo, adicione-o em `stats`, `names`, nas checagens `isUnit` ou `isResource` e em `texture`.
-- Nada de lógica de jogo no `index.html` ou no `style.css`. O CSS só cuida de layout e da apresentação do canvas.
+- Godot 4.8, GDScript com **tipos explícitos**. O 4.8 recusa `var x := dict.valor` (inferência a partir de `Variant`); escreva `var x: float = dict.valor`.
+- Indentação com tabulação (padrão do Godot). Funções e variáveis em `snake_case`, classes em `PascalCase` com `class_name`, constantes em `UPPER_SNAKE_CASE`.
+- Um script por responsabilidade (ver [ARCHITECTURE.md](ARCHITECTURE.md)). A simulação (`Match`, `WorldMap`) não lê entrada nem desenha HUD; ela emite sinais.
+- Funções e membros privados começam com `_`.
+- Entidades são uma classe só (`Entity`) com o campo `kind`; o que muda por tipo vem de `Rules.UNITS` ou `Rules.BUILDINGS`.
 
 ## Dados de balanceamento
 
-- Custos ficam em `cards`, vida e raio em `stats`, nomes em `names`. Novos números de balanceamento devem ir para tabelas como essas, não para literais dentro de métodos.
-- Ao mudar um custo, atualize também o `aria-label` e o `title` do botão correspondente em `index.html` e o documento do domínio em `docs/domains/`.
+- Todo número de jogo (custo, vida, dano, alcance, velocidade, tempos, tamanho do mapa) fica em `scripts/rules.gd`.
+- Valores vindos do Phaser trazem o comentário `Phaser`; os novos são documentados na página do domínio.
+- Ao mudar um número, atualize a página do domínio em `docs/domains/` no mesmo PR. O texto da carta no HUD lê custo e atalho de `Rules`, então não precisa de ajuste manual.
 
-## Interface e acessibilidade
+## Interface
 
-- Todo botão tem `aria-label` e `title` em português; ícones usam `alt=""`.
-- Informação importante para quem joga precisa estar visível na tela, não só para leitor de tela. O bloco `.visually-hidden` pode continuar existindo para leitores de tela, mas não deve ser o único lugar de uma informação (ver dívida 1 em [CURRENT_STATE.md](CURRENT_STATE.md)).
-- Toda ação de teclado tem um equivalente por toque ou clique.
+- Informação importante para quem joga fica visível na tela (recursos, avisos, seleção, fim de partida).
+- Toda ação de teclado tem equivalente por clique ou toque (cartas do HUD, botões de pausa e tela cheia, minimapa).
+- Textos curtos, frases inteiras, em português.
 
-## Assets
+## Arte
 
-As regras abaixo valem para a arte do protótipo Phaser. A direção de arte do mundo novo (cartoon 3D estilizado) está na [ADR 0002](adr/0002-migracao-para-godot-e-mundo-grande.md); as convenções de assets da versão Godot entram aqui junto com a migração.
+- Direção: cartoon 3D estilizado, proporções de brinquedo de vinil, silhuetas exageradas, cantos chanfrados, gradientes, contorno limpo, paleta vibrante, leitura clara de cima ([ADR 0002](adr/0002-migracao-para-godot-e-mundo-grande.md)).
+- Modelos são montados em código em `scripts/art.gd`, cores da paleta `Art.P`, materiais `Art.toon_material()` com contorno.
+- Imagens de referência mandadas por Pedro servem para estilo e classe; não entram no repositório.
+- Nada de asset de terceiros nem de personagens, nomes ou marcas de outros jogos. Se um asset de fora for aprovado no futuro, registre origem e licença em [domains/arte-e-assets.md](domains/arte-e-assets.md).
 
-- PNG RGBA, desenhados para `nearest-neighbor` (`pixelArt: true` e `image-rendering: pixelated`).
-- Folhas de sprite animadas: quadros de 64 × 64 px em uma linha, alinhados pelo ponto de apoio dos pés, um arquivo por estado (`idle.png`, `walk.png`, ...), em uma pasta por personagem (`assets/lenhador/`, `assets/guerreiro/`).
-- Arte de recursos em `assets/recursos/`, com um arquivo por estado (`birch`, `birch-fallen`, `birch-stump`).
-- Toda arte que vem de fora (Drive) tem a origem registrada no README e em [domains/arte-e-assets.md](domains/arte-e-assets.md).
-- Arte original gerada por código fica em `assets/draw.py`.
+## Testes e verificação
+
+- `tests/smoke_test.gd` cobre as regras principais. Uma regra nova ganha uma checagem lá (e `EXPECTED_CHECKS` sobe junto).
+- Todo PR roda `tools/build_web.sh` no CI.
 
 ## Commits, branches e PRs
 
-- Trabalho em branch própria, integrado por PR com merge em `main`.
-- Descrição do PR em português com o que muda e como foi verificado (ex.: `node --check game.js`, teste manual no Chromium).
+- Trabalho em branch própria, integrado por PR com merge em `main`, só com o sim do Pedro.
+- Descrição do PR em português com o que muda, como foi verificado e quais documentos não mudaram e por quê.
 - Todo PR que mude comportamento atualiza `docs/CURRENT_STATE.md`, `docs/CHANGELOG.md` e, quando couber, `docs/NEXT_STEPS.md` e o domínio afetado.
 - Decisões de arquitetura viram ADR em `docs/adr/` e uma linha em `docs/DECISIONS.md`.
 
 ## Documentação viva
 
 - Antes de mudar código, leia `README.md`, `docs/PROJECT_CONTEXT.md`, `docs/CURRENT_STATE.md`, `docs/ARCHITECTURE.md`, `docs/CONVENTIONS.md`, `docs/NEXT_STEPS.md` e o domínio afetado.
-- O código é a fonte de verdade dos números. Os documentos descrevem as regras e apontam para onde elas vivem no código.
-- Cada documento traz no topo a data e o commit da última revisão.
+- O código é a fonte de verdade dos números. Os documentos descrevem as regras e apontam para onde elas vivem.
+- Cada documento traz no topo a data e o commit ou branch da última revisão.

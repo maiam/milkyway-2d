@@ -1,53 +1,40 @@
 # Domínio: economia e recursos
 
-> Fonte de verdade: `cards`, `stats` e os métodos `reset`, `gather`, `canAfford`, `pay` e `buy` em `game.js`.
-> Última revisão: 2026-12-13, sobre o commit `abd1489`.
+> Fonte de verdade: `START_RESOURCES`, `CARGO`, `TREE_STOCK`, `GOLD_STOCK`, `CHOP_TIME`, `DELIVER_COOLDOWN`, `COSTS` em `scripts/rules.gd`; `buy`, `_gather`, `_work` e `_deliver` em `scripts/match.gd`; `harvest_tree` e `nearest_tree` em `scripts/world_map.gd`.
+> Última revisão: 2026-12-13, sobre a branch `godot-mapa-grande`.
 
 ## Recursos
 
-| Recurso | Inicial | De onde vem |
-| --- | --- | --- |
-| Madeira (`wood`) | 100 | Árvores (`tree`): bétulas e pinheiros |
-| Ouro (`gold`) | 65 | Veios de ouro (`gold`) |
+| Recurso | Começa com | Onde se coleta | Estoque |
+| --- | --- | --- | --- |
+| Madeira | 100 | Árvores do labirinto | 120 por árvore; ao acabar, vira toco e libera a passagem |
+| Ouro | 65 | Veios de ouro (11 no mapa) | 160 por veio; mostra "pouco" a partir de 80 e some o brilho ao esgotar |
 
-Não há limite de população nem custo de manutenção. O contador de unidades (`pop`) é só informativo.
+Cada facção tem seu próprio estoque. O dos homens-lagarto sobe com os pescadores, mas ainda não é gasto.
 
 ## Custos
 
-| Ação | Madeira | Ouro | Atalho |
+| Compra | Madeira | Ouro | Atalho |
 | --- | --- | --- | --- |
-| Treinar peão | 0 | 40 | Q |
-| Treinar guarda | 35 | 30 | W |
-| Erguer torre | 75 | 0 | E |
+| Operário | 0 | 40 | Q |
+| Cavaleiro | 35 | 30 | W |
+| Arqueiro | 30 | 25 | R |
+| Torre de vigia | 75 | 0 | E |
 
-Peão e guarda são pagos e aparecem na hora, ao lado do posto. A torre só é paga quando o jogador clica em um local válido (ver [construcoes.md](construcoes.md)). Nada é comprado com o jogo pausado, encerrado, sem recursos ou com o posto destruído.
-
-## Fontes no mapa
-
-| Fonte | Quantidade | Estoque cada | Total |
-| --- | --- | --- | --- |
-| Árvores | 33 (bétula e pinheiro alternados) | 120 | 3960 madeira |
-| Veios de ouro | 6 (3 em cada margem) | 160 | 960 ouro |
-
-Posições em `reset`. Os três veios da margem do jogador ficam perto da ponte (x entre 315 e 411); os outros três ficam na margem do inimigo.
+Operário, cavaleiro e torre mantêm os custos do Phaser. O arqueiro é novo. A unidade comprada aparece ao lado do posto, virada para o centro do mapa, com o aviso "<nome> pronto para receber ordens.".
 
 ## Ciclo de coleta
 
-Só o peão coleta. Com um peão selecionado, uma ordem sobre árvore ou veio cria `order = {type: 'gather', target}`.
+1. Com operários selecionados, uma ordem sobre uma árvore ou um veio manda coletar.
+2. O operário caminha até o recurso e dá 3 golpes de 0,6 s; cada golpe rende 5, até a carga de 15.
+3. Cheio, ele leva a carga ao posto, entrega (0,45 s) e volta ao mesmo recurso.
+4. Se a árvore cair ou o veio acabar, ele procura outra árvore a até 7 tiles ou outro veio a até 16 tiles. Sem nenhum, entrega o que tem e para, com o aviso "Não há mais árvores por perto." ou "O ouro por perto acabou.".
+5. Na primeira entrega aparece o aviso "Operários coletam e entregam recursos automaticamente.".
 
-1. O peão anda até o recurso (até `raio do recurso + raio do peão`).
-2. **Árvore:** toca a animação de corte por 0,6 s (6 quadros a 10 fps) e então pega a carga. **Ouro:** pega a carga assim que a recarga zera.
-3. A carga é de até 15 unidades, tirada do estoque.
-4. Com carga, o alvo passa a ser o Posto do Alvorecer. Ao chegar, a carga vai para o estoque do jogador e o peão espera 0,45 s.
-5. O peão volta sozinho ao mesmo recurso enquanto ele tiver estoque. Se o recurso acabar, a ordem termina (com carga, ele entrega antes).
+Trocar o tipo de recurso descarta a carga do outro tipo. Uma ordem sobre o posto com carga manda entregar.
 
-## Estados visuais dos recursos
+## Mudanças em relação ao Phaser
 
-- Árvore com estoque: `birch` ou `pine`. Ao zerar: `-fallen` por 0,8 s, depois `-stump` (toco).
-- Veio: `gold-rich` acima de 80, `gold-low` de 1 a 80, `gold-empty` em 0.
-- Recursos esgotados continuam no mapa como entidades, mas não podem ser alvo de ordens e não bloqueiam torres.
-
-## Regras a preservar
-
-- O custo exibido nos botões (`aria-label` e `title` em `index.html`) precisa bater com `cards`.
-- Coletar sempre exige ir e voltar ao posto; não há depósitos intermediários.
+- A carga enche em 3 golpes de 0,6 s (no Phaser era a animação de corte); o ritmo é parecido.
+- Procurar outra árvore ou veio por perto é novo, por causa do mapa grande.
+- A madeira agora vem de um labirinto de cerca de 2 mil árvores, e cortar abre caminhos novos.

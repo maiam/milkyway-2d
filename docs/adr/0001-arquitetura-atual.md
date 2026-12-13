@@ -1,6 +1,6 @@
 # ADR 0001: Arquitetura atual do protótipo
 
-- **Status:** aceita (registro retroativo); será substituída pela [ADR 0002](0002-migracao-para-godot-e-mundo-grande.md) quando a migração para Godot for feita
+- **Status:** substituída pelas [ADR 0002](0002-migracao-para-godot-e-mundo-grande.md) e [ADR 0003](0003-implementacao-godot.md); o código Phaser saiu do repositório na migração (último commit com ele: `abcb70a`)
 - **Data do registro:** 2026-12-13
 - **Decisão original:** PR #1 (2026-12-11), ajustada nos PRs #3, #4 e #6
 

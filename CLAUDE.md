@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Milkyway 2D · Vale do Alvorecer: protótipo de RTS no navegador. Hoje roda em Phaser 3 (JavaScript puro, tudo em `game.js`). A migração para Godot com export Web, mapa grande em labirinto e arte cartoon 3D já foi decidida e está pendente (`docs/adr/0002-migracao-para-godot-e-mundo-grande.md`).
+Milkyway 2D · Vale do Alvorecer: protótipo de RTS em Godot 4.8 (GDScript), exportado para a web. Humanos contra homens-lagarto num mapa grande em labirinto, com arte cartoon 3D gerada por código. Decisões em `docs/adr/0002-migracao-para-godot-e-mundo-grande.md` e `docs/adr/0003-implementacao-godot.md`.
 
 ## Antes de mudar qualquer coisa
 
@@ -24,7 +24,9 @@ Leia, nesta ordem:
 ## Regras rápidas
 
 - Código em inglês; textos para o jogador, docs e PRs em português do Brasil.
-- Números de balanceamento ficam em tabelas de dados, não soltos no código.
-- Informação importante para quem joga precisa estar visível na tela, não só para leitor de tela.
-- Merge em `main` só com o sim do Pedro.
-- Rodar: `npm ci` e `npm start`, depois abrir http://localhost:3000. Verificar: `node --check game.js`.
+- Números de balanceamento ficam em `scripts/rules.gd`, não soltos no código.
+- GDScript com tipos explícitos: o Godot 4.8 recusa variável inferida de `Variant`.
+- Arte só gerada por código (`scripts/art.gd`) ou feita para o projeto; nada de asset de terceiros nem cópia de personagens de outros jogos.
+- Informação importante para quem joga precisa estar visível na tela.
+- Merge em `main` só com o sim do Pedro. Publicar (GitHub Pages ou outro) também.
+- Verificar: `godot --headless --import` e `godot --headless --script res://tests/smoke_test.gd` (deve imprimir `SMOKE OK`). Build web: `tools/build_web.sh`. Detalhes em `docs/OPERATIONS.md`.

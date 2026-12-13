@@ -4,7 +4,23 @@ Mudanças por PR, da mais recente para a mais antiga. Formato inspirado em [Keep
 
 ## Não lançado
 
-### Documentação
+### Migração para Godot (branch `godot-mapa-grande`)
+
+- O jogo passa a ser um projeto Godot 4.8 em GDScript, com export web sem threads ([ADR 0003](adr/0003-implementacao-godot.md)).
+- Mapa de 96 × 96 tiles gerado por semente, em labirinto de árvores, rochas e 11 veios de ouro; cortar árvores abre caminhos.
+- Humanos contra homens-lagarto: Operário, Cavaleiro e Arqueiro contra Pescador, Guerreiro, Xamã e Chefe lagarto ([domains/faccoes-e-personagens.md](domains/faccoes-e-personagens.md)).
+- Arte cartoon 3D gerada por código, com shader toon e contorno; nenhum asset de terceiros.
+- Câmera de RTS com pan, zoom, bordas da tela, arrastar e pinça; minimapa clicável de volta.
+- Busca de caminho A*, colisão com o terreno e entre unidades, formação de grupo.
+- HUD sempre visível: recursos, relógio, próximo ataque, objetivo, avisos, cartas com custo e atalho, seleção, pausa e fim de partida.
+- Novas regras: arqueiro comprável (**R**), xamã nas ondas a partir da 3ª, chefe que guarda o forte, torre a até 14 tiles do posto, operário que procura o próximo recurso por perto.
+- Teste de fumaça das regras (`tests/smoke_test.gd`), `tools/build_web.sh`, `tools/preview.sh` e CI do build web (publicação só manual).
+- Removidos `game.js`, `index.html`, `style.css`, `package.json`, `package-lock.json` e `assets/` do Phaser (histórico até `abcb70a`).
+- Documentação viva atualizada para a versão Godot; ADR 0002 marcada como implementada, ADR 0001 como substituída.
+
+## 2026-12-13
+
+### PR #7: Documentação viva
 
 - Cria a documentação viva em `docs/`: contexto, estado atual, arquitetura, convenções, próximos passos, decisões, operações, ADR 0001 e documentos por domínio.
 - Registra a decisão de migrar para Godot rodando na web, com mapa grande em labirinto e direção de arte cartoon 3D (ADR 0002, implementação pendente).

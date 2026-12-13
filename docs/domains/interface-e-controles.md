@@ -1,60 +1,57 @@
 # Domínio: interface e controles
 
-> Fonte de verdade: `index.html`, `style.css` e os métodos `bindControls`, `announceMatchState`, `updateHud` e a função `bindFullscreen` em `game.js`.
-> Última revisão: 2026-12-13, sobre o commit `abd1489`.
+> Fonte de verdade: `scripts/hud.gd` (interface), `scripts/player_input.gd` (entrada), `scripts/minimap.gd`, `scripts/overlay.gd`; atalhos em `HOTKEYS` de `scripts/rules.gd`.
+> Última revisão: 2026-12-13, sobre a branch `godot-mapa-grande`.
 
-## Elementos na tela
+## Interface na tela
 
-| Grupo | Posição | Botões | Comportamento |
-| --- | --- | --- | --- |
-| Partida (`.view-actions`) | canto superior direito | Recomeçar (`#restart`), Pausar (`#pause`), Tela cheia (`#fullscreen`) | Recomeçar só aparece pausado ou no fim; Pausar some no fim; Tela cheia some onde o navegador não permite |
-| Comandos (`.commands`) | canto inferior direito | Peão (`#worker`), Guarda (`#guard`), Torre (`#tower`) | Desabilitados se pausado, encerrado ou sem recursos; Torre fica marcada (`aria-pressed`) no modo de posicionamento |
-| Câmera (`.camera`) | canto inferior esquerdo | Setas (`#pan-*`) | Só aparecem no eixo em que o mapa não cabe |
+Tudo visível desde o início (a dívida do HUD só para leitor de tela acabou com a migração).
 
-Todos os botões têm 44 × 44 px, `aria-label` e `title` em português.
-
-## HUD textual (só leitor de tela)
-
-O bloco `.visually-hidden` em `index.html` contém e `updateHud` atualiza a cada 0,16 s:
-
-| Elemento | Conteúdo |
+| Lugar | Conteúdo |
 | --- | --- |
-| `#wood`, `#gold`, `#pop` | Madeira, ouro e número de unidades |
-| `#selection` | Nome da seleção, "N unidades selecionadas" ou "Campo de batalha" |
-| `#hint` (`role="status"`) | Dica atual (`this.notice`) |
-| `#overlay-title` (`role="status"`) | "Partida pausada", "O vale é seu!" ou "O posto caiu" |
+| Alto à esquerda | Madeira, ouro, relógio da partida, contagem para o próximo ataque, objetivo |
+| Alto à direita | Botões Pausar/Continuar, Recomeçar, Tela cheia |
+| Alto ao centro | Avisos da partida (some quando não há aviso) |
+| Baixo à esquerda | Minimapa (ver [mapa-e-camera.md](mapa-e-camera.md)) |
+| Baixo ao centro | Cartas Operário, Cavaleiro, Arqueiro e Torre de vigia (nome, custo, atalho; apagadas quando falta recurso) e o botão "Exército (A)" |
+| Baixo à direita | Seleção: nome, vida, facção, carga e ordem atual; para grupos, a contagem por tipo |
+| Por cima de tudo | Barras de vida sobre unidades e construções feridas ou selecionadas; retângulo de seleção |
+| Tela cheia | "Partida pausada", "O vale é seu!" ou "O posto caiu", com "Jogar de novo" no fim |
 
-Nada disso aparece na tela para quem joga. É a dívida 1 de [CURRENT_STATE.md](../CURRENT_STATE.md).
+Sem seleção, o painel diz "Nada selecionado. Clique ou toque num operário.".
 
-## Dicas (`notice`)
+## Mouse e teclado
 
-| Quando | Texto |
+| Ação | Como |
 | --- | --- |
-| Início | Selecione um peão e dê uma ordem sobre uma árvore ou um veio de ouro. |
-| Ordem de coleta | Peões coletam e entregam recursos automaticamente. |
-| Treino | Peão pronto para receber ordens. / Guarda pronto para receber ordens. |
-| Modo torre | Escolha terreno livre na margem do seu posto. Esc cancela. |
-| Torre erguida | A torre vigia e dispara automaticamente. |
-| Cancelar torre | Posicionamento cancelado. |
-| Onda inimiga | Saqueadores saíram do forte e avançam em direção à ponte. |
+| Selecionar | Clique numa unidade ou construção sua; arrastar seleciona as unidades no retângulo; Shift adiciona |
+| Selecionar o exército | **A** ou botão "Exército (A)" |
+| Ordem (mover, atacar, coletar, entregar) | Botão direito no alvo ou no chão; aparece um marcador |
+| Comprar | **Q** operário, **W** cavaleiro, **R** arqueiro, ou clique na carta |
+| Torre | **E** ou carta; clique para construir; **Esc** ou botão direito cancela |
+| Câmera | Setas, borda da tela, botão do meio arrastando; roda do mouse para zoom; clique no minimapa |
+| Pausa | **Espaço** |
+| Limpar seleção | **Esc** (fora do posicionamento) ou clique no chão vazio |
 
-## Controles
+## Toque
 
-| Entrada | Ação |
+| Ação | Como |
 | --- | --- |
-| Clique esquerdo | Seleciona unidade ou construção própria; em vazio, limpa a seleção |
-| Shift + clique | Adiciona à seleção |
-| Arrastar | Seleciona unidades próprias no retângulo |
-| Botão direito | Dá a ordem (mover, atacar, coletar); no modo torre, cancela |
-| Toque | Em unidade própria, seleciona; em outro lugar, dá a ordem |
-| A | Seleciona todas as unidades próprias |
-| Q / W / E | Treina peão / treina guarda / entra ou sai do modo torre |
-| Esc | Cancela o modo torre |
-| Espaço | Pausa ou retoma (ignorado quando o foco está num botão) |
-| Setas | Movem a visão |
+| Selecionar | Toque numa unidade sua |
+| Ordem | Com algo selecionado, toque no alvo ou no chão |
+| Mover a câmera | Arrastar com um dedo |
+| Zoom | Pinça com dois dedos |
+| Comprar, torre, pausa, exército | Cartas e botões do HUD |
+| Ir a um ponto | Tocar ou arrastar no minimapa |
 
-Clique e toque são ignorados com o jogo pausado ou encerrado.
+Toques que caem sobre o HUD não viram ordens no mapa. Os eventos de mouse que o navegador simula a partir do toque são ignorados no mapa, para não duplicar ordens.
 
-## Tela cheia
+## Janela
 
-`bindFullscreen` coloca o documento inteiro em tela cheia e tenta travar a orientação em paisagem. Falhas são ignoradas: o jogo já ocupa a viewport e gira em retrato sem precisar de tela cheia.
+- Abre na horizontal (1280 × 720 de base), com a interface esticando para a tela.
+- No celular a resolução 3D cai para 70% para poupar a GPU.
+- "Tela cheia" alterna o modo de tela cheia do navegador onde ele permite.
+
+## Acessibilidade
+
+A interface do Godot não chega a leitores de tela como o HTML chegava. Isso está em [CURRENT_STATE.md](../CURRENT_STATE.md) como dívida.
