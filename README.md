@@ -2,6 +2,10 @@
 
 Protótipo solo de estratégia em tempo real em Phaser 3. A missão é tomar o forte rival e defender o Posto do Alvorecer. A arte original usa PNGs RGBA e nearest-neighbor no mapa.
 
+## Documentação
+
+A documentação viva do projeto fica em [`docs/`](docs/PROJECT_CONTEXT.md): contexto, estado atual, arquitetura, convenções, próximos passos, decisões e regras de cada domínio do jogo. Comece por [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md). A migração para Godot já foi decidida e está registrada em [docs/adr/0002-migracao-para-godot-e-mundo-grande.md](docs/adr/0002-migracao-para-godot-e-mundo-grande.md).
+
 ## Executar
 
 Requer Node.js e Python 3.
