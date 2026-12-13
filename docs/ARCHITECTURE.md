@@ -1,7 +1,7 @@
 # Arquitetura
 
 > Documento vivo. Atualize quando a estrutura de arquivos, o ciclo de jogo ou o fluxo de dados mudarem.
-> Última revisão: 2026-12-13, sobre a branch `godot-mapa-grande`. Decisões em [ADR 0002](adr/0002-migracao-para-godot-e-mundo-grande.md) e [ADR 0003](adr/0003-implementacao-godot.md). O protótipo Phaser anterior está descrito na [ADR 0001](adr/0001-arquitetura-atual.md).
+> Última revisão: 2026-12-13, sobre o commit `ac13281` (PR #8). Decisões em [ADR 0002](adr/0002-migracao-para-godot-e-mundo-grande.md) e [ADR 0003](adr/0003-implementacao-godot.md). O protótipo Phaser anterior está descrito na [ADR 0001](adr/0001-arquitetura-atual.md).
 
 ## Visão geral
 

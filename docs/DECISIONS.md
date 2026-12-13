@@ -1,7 +1,7 @@
 # Decisões
 
 > Registro curto. Uma linha por decisão, com link para o ADR quando houver. Decisões que ainda não foram tomadas ficam em "Perguntas em aberto".
-> Última revisão: 2026-12-13, sobre a branch `godot-mapa-grande`.
+> Última revisão: 2026-12-13, sobre o commit `ac13281` (PR #8).
 
 ## Decisões registradas
 
@@ -15,7 +15,7 @@
 | 2026-12-13 | Documentação viva em `docs/` como memória operacional do projeto | PR #7 | Vigente |
 | 2026-12-13 | Migrar para Godot na web, mapa grande em labirinto, arte cartoon 3D | Pedro, [ADR 0002](adr/0002-migracao-para-godot-e-mundo-grande.md) | Implementada |
 | 2026-12-13 | Primeira fase: humanos contra homens-lagarto, personagens a partir das referências do Pedro | Pedro, [domains/faccoes-e-personagens.md](domains/faccoes-e-personagens.md) | Vigente |
-| 2026-12-13 | Godot 4.8, GDScript, cena 3D no Compatibility, web sem threads, mapa gerado, A* em grade, arte procedural, Phaser removido | [ADR 0003](adr/0003-implementacao-godot.md) | Aceita; aguarda revisão do Pedro no PR |
+| 2026-12-13 | Godot 4.8, GDScript, cena 3D no Compatibility, web sem threads, mapa gerado, A* em grade, arte procedural, Phaser removido | [ADR 0003](adr/0003-implementacao-godot.md) | Aceita (Pedro aprovou o merge do PR #8) |
 
 ## Perguntas respondidas
 

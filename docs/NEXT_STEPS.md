@@ -1,7 +1,7 @@
 # Próximos passos
 
 > Documento vivo. Reordene e risque itens conforme forem feitos ou decididos.
-> Última revisão: 2026-12-13, sobre a branch `godot-mapa-grande`.
+> Última revisão: 2026-12-13, sobre o commit `ac13281` (PR #8).
 
 ## Ordem recomendada
 
@@ -26,5 +26,5 @@
 
 ## Feito
 
-- 2026-12-13: documentação viva e registro da decisão de migrar para Godot.
-- 2026-12-13: migração para Godot com export web, mapa grande em labirinto, arte cartoon 3D procedural, humanos contra homens-lagarto, HUD visível e minimapa ([ADR 0003](adr/0003-implementacao-godot.md)).
+- 2026-12-13: documentação viva e registro da decisão de migrar para Godot (PR #7).
+- 2026-12-13: migração para Godot (PR #8) com export web, mapa grande em labirinto, arte cartoon 3D procedural, humanos contra homens-lagarto, HUD visível e minimapa ([ADR 0003](adr/0003-implementacao-godot.md)).

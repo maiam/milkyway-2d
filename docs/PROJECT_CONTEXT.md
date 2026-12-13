@@ -1,7 +1,7 @@
 # Contexto do projeto
 
 > Documento vivo. Atualize quando o propósito, o público ou o escopo do projeto mudarem.
-> Última revisão: 2026-12-13, sobre a branch `godot-mapa-grande`.
+> Última revisão: 2026-12-13, sobre o commit `ac13281` (PR #8).
 
 ## O que é
 

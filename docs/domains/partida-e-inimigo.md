@@ -1,7 +1,7 @@
 # Domínio: partida e inimigo
 
 > Fonte de verdade: `FIRST_RAID`, `RAID_INTERVAL`, `RAID_SIZE`, `SHAMAN_FROM_RAID` e `START_UNITS` em `scripts/rules.gd`; `start`, `_raids`, `_auto_target`, `_kill` e `_finish` em `scripts/match.gd`; pausa e fim em `scripts/hud.gd`.
-> Última revisão: 2026-12-13, sobre a branch `godot-mapa-grande`.
+> Última revisão: 2026-12-13, sobre o commit `ac13281` (PR #8).
 
 ## Início
 

@@ -1,7 +1,7 @@
 # Domínio: facções e personagens
 
 > Fonte de verdade: `UNITS`, `FACTION_NAMES` e `START_UNITS` em `scripts/rules.gd`; modelos em `scripts/art.gd` (`unit_model`).
-> Última revisão: 2026-12-13, sobre a branch `godot-mapa-grande` (migração para Godot).
+> Última revisão: 2026-12-13, sobre o commit `ac13281` (PR #8, migração para Godot).
 
 ## Decisão de Pedro
 

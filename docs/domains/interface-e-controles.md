@@ -1,7 +1,7 @@
 # Domínio: interface e controles
 
 > Fonte de verdade: `scripts/hud.gd` (interface), `scripts/player_input.gd` (entrada), `scripts/minimap.gd`, `scripts/overlay.gd`; atalhos em `HOTKEYS` de `scripts/rules.gd`.
-> Última revisão: 2026-12-13, sobre a branch `godot-mapa-grande`.
+> Última revisão: 2026-12-13, sobre o commit `ac13281` (PR #8).
 
 ## Interface na tela
 

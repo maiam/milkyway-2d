@@ -1,7 +1,7 @@
 # Domínio: construções
 
 > Fonte de verdade: `BUILDINGS` e `TOWER_BUILD_RADIUS` em `scripts/rules.gd`; `tower_fits`, `place_tower` e `_tower` em `scripts/match.gd`; posicionamento em `scripts/player_input.gd`; modelos em `scripts/art.gd`.
-> Última revisão: 2026-12-13, sobre a branch `godot-mapa-grande`.
+> Última revisão: 2026-12-13, sobre o commit `ac13281` (PR #8).
 
 ## Tipos
 

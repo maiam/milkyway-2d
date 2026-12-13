@@ -1,7 +1,7 @@
 # Operações
 
 > Documento vivo. Atualize quando mudar a forma de rodar, verificar, gerar o build ou publicar.
-> Última revisão: 2026-12-13, sobre a branch `godot-mapa-grande`.
+> Última revisão: 2026-12-13, sobre o commit `ac13281` (PR #8).
 
 ## Requisitos
 
