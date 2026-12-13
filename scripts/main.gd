@@ -27,6 +27,7 @@ func _ready() -> void:
 	cam.bounds = Rect2(4, 6, Rules.MAP_SIZE - 8, Rules.MAP_SIZE - 6)
 	add_child(cam)
 	fx = Effects.new()
+	fx.map = game.map
 	add_child(fx)
 
 	input = PlayerInput.new()
@@ -66,15 +67,15 @@ func _ready() -> void:
 
 
 ## Developer aid for screenshots (tools/preview.sh): MW_FOCUS="x,z",
-## MW_DISTANCE, MW_SELECT_ALL=1. Ignored unless the variables are set.
+## MW_ZOOM (visible height in tiles, 5.5 to 26), MW_SELECT_ALL=1. Ignored unless the variables are set.
 func _preview_from_env() -> void:
 	var focus := OS.get_environment("MW_FOCUS")
 	if focus != "":
 		var parts := focus.split(",")
 		cam.look_at_ground(Vector2(float(parts[0]), float(parts[1])))
-	var dist := OS.get_environment("MW_DISTANCE")
-	if dist != "":
-		cam.distance = float(dist)
+	var zoom := OS.get_environment("MW_ZOOM")
+	if zoom != "":
+		cam.view_size = float(zoom)
 		cam._apply()
 	if OS.get_environment("MW_SELECT_ALL") == "1":
 		input.select(game.units_of(Rules.PLAYER))

@@ -8,6 +8,7 @@ Cada decisão de arquitetura relevante vira um arquivo `NNNN-titulo-curto.md` ne
 | [0002](0002-migracao-para-godot-e-mundo-grande.md) | Migração para Godot, mundo grande e nova direção de arte | Aceita; implementada (ver 0003) |
 | [0003](0003-implementacao-godot.md) | Como a migração para Godot foi implementada | Aceita |
 | [0004](0004-visual-2d-isometrico.md) | Visual 2D isométrico com arte pintada | Proposta |
+| [0005](0005-lote-1-na-cena-3d.md) | Lote 1 no jogo com câmera isométrica na cena 3D (passo intermediário) | Proposta |
 
 ## Modelo
 

@@ -94,14 +94,16 @@ func setup_building(building_kind: String, origin: Vector2i, owner: String) -> v
 	pos = Vector2(origin) + Vector2(extent, extent) * 0.5
 	match building_kind:
 		"keep":
-			model = Art.keep_model()
+			model = _sprite_model({"Body": Sprites.node("keep")})
 		"fort":
 			model = Art.fort_model()
 		_:
 			model = Art.tower_model()
 	add_child(model)
 	body = model.get_node("Body")
-	add_child(Art.shadow_quad(extent * 1.5))
+	# The painted post has its own stone base; the 3D buildings get a shadow.
+	if building_kind != "keep":
+		add_child(Art.shadow_quad(extent * 1.5))
 	_add_ring(extent * 0.78)
 	_sync()
 
@@ -115,12 +117,33 @@ func setup_mine(origin: Vector2i) -> void:
 	stock = data.stock
 	radius = 1.0
 	pos = Vector2(origin) + Vector2.ONE
-	model = Art.mine_model()
+	# Painted gold pile; a smaller pile when low; a rock heap when empty
+	# (there is no art for those two states yet, see assets/ORIGEM.md).
+	model = _sprite_model({
+		"Rich": Sprites.node("gold"),
+		"Low": Sprites.node("gold", true, 0.8),
+		"Empty": Sprites.node("rock_2", false, 1.5),
+	})
 	add_child(model)
-	body = model.get_node("Base")
+	body = model.get_node("Body")
 	_add_ring(1.6)
 	refresh_mine()
 	_sync()
+
+
+## A model made of painted sprites (scripts/sprites.gd). A "Body" node holds
+## them, so the hit squash in `animate` works as for the 3D models.
+func _sprite_model(parts: Dictionary) -> Node3D:
+	var root := Node3D.new()
+	var holder := Node3D.new()
+	holder.name = "Body"
+	root.add_child(holder)
+	for part_name in parts:
+		var part: Node3D = parts[part_name]
+		if part_name != "Body":
+			part.name = part_name
+		holder.add_child(part)
+	return root
 
 
 func _add_ring(r: float) -> void:
@@ -178,10 +201,9 @@ func take_damage(amount: float) -> void:
 func refresh_mine() -> void:
 	if category != Kind.MINE:
 		return
-	model.get_node("Rich").visible = stock > Rules.GOLD_LOW
-	model.get_node("Low").visible = stock > 0
-	if stock <= 0:
-		body.scale = Vector3(1, 0.85, 1)
+	body.get_node("Rich").visible = stock > Rules.GOLD_LOW
+	body.get_node("Low").visible = stock > 0 and stock <= Rules.GOLD_LOW
+	body.get_node("Empty").visible = stock <= 0
 
 
 func set_cargo_visual() -> void:

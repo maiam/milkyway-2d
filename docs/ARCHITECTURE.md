@@ -13,21 +13,26 @@ export_presets.cfg       preset "Web" → build/web/index.html, sem threads
 scenes/main.tscn         nó raiz com scripts/main.gd
 scripts/
   rules.gd        Rules        regras e números de balanceamento (fonte de verdade)
-  art.gd          Art          paleta, materiais, construtor de malhas (Kit) e modelos de tudo
+  iso.gd          Iso          projeção isométrica 2:1 (tile ↔ tela, base da câmera, tamanho do pixel)
+  sprites.gd      Sprites      sprites pintados de assets/jogo/: catálogo, ponto do pé, quadros e materiais
+  art.gd          Art          paleta, materiais, construtor de malhas (Kit) e modelos procedurais (unidades, forte, torre)
   world_map.gd    WorldMap     geração do labirinto, grade, busca de caminho, colisão, visual do terreno
   entity.gd       Entity       estado e visual de uma unidade, construção ou veio de ouro
   match.gd        Match        simulação da partida: ordens, IA, coleta, combate, ondas, fim
-  rts_camera.gd   RtsCamera    câmera inclinada: pan, zoom, limites
+  rts_camera.gd   RtsCamera    câmera ortográfica isométrica: pan, zoom, limites
   player_input.gd PlayerInput  mouse, teclado e toque: seleção, ordens, posicionamento da torre
   hud.gd          Hud          interface na tela (recursos, avisos, cartas, seleção, pausa e fim)
   minimap.gd      Minimap      minimapa clicável
   overlay.gd      Overlay      barras de vida e retângulo de seleção
   effects.gd      Effects      marcadores, projéteis, poeira, queda de árvore, morte, fantasma da torre
   main.gd         Main         monta tudo e liga os sinais
-shaders/        toon, outline, ground, blob_shadow
+shaders/        toon, outline, ground (texturas e terrenos), sprite, blob_shadow
+assets/jogo/    arte limpa que entra no build (gerada por tools/clean_art.py)
+assets/originais/ originais da IA, fora do build (.gdignore)
 tests/smoke_test.gd         teste de fumaça das regras (roda sem tela)
 tools/build_web.sh          importa, testa e exporta
 tools/preview.sh            grava quadros em PNG sem tela (Xvfb), para conferir a arte
+tools/clean_art.py          limpa os originais de arte para assets/jogo/
 .github/workflows/web.yml   CI do build web; publicação só manual
 ```
 
@@ -49,13 +54,15 @@ tools/preview.sh            grava quadros em PNG sem tela (Xvfb), para conferir 
 
 - `WorldMap.generate(seed)` produz uma grade de células `OPEN`, `TREE`, `STUMP`, `ROCK`, `BUILDING` e `GOLD`, com RNG próprio (`hash(seed)`), por isso é determinística.
 - Busca de caminho: `AStarGrid2D` atualizado a cada `set_cell` (árvore cortada vira toco e libera o caminho; construção ocupa células).
-- Visual: um `MultiMeshInstance3D` por tipo de objeto em cada pedaço de 16 × 16 tiles; pedaços alterados são reconstruídos. O chão é uma malha única com cor por vértice.
+- Visual: um `MultiMeshInstance3D` de sprites por tipo de objeto em cada pedaço de 16 × 16 tiles, mais um de sombras; pedaços alterados são reconstruídos. O chão é um plano texturizado abaixo de y = 0, com uma imagem de 96 × 96 que diz o terreno de cada tile ([ADR 0005](adr/0005-lote-1-na-cena-3d.md)).
 
 ## Arte
 
 - `Art.Kit` junta primitivas (caixas arredondadas, esferas, cilindros, cones, rochas irregulares) numa só malha com cor por vértice e gradiente.
 - Materiais: `toon.gdshader` (sem iluminação do motor; faixa de luz, sombra fria, aro), `outline.gdshader` (casco invertido no `next_pass`), `ground.gdshader` e `blob_shadow.gdshader`.
 - No Compatibility, `INSTANCE_CUSTOM` em MultiMesh saiu preto nos testes; a tonalidade por instância usa `use_colors` e `COLOR`.
+- Sprites (ADR 0005): `Sprites.quad(id)` é um quadro do tamanho da imagem (`Iso.PIXEL_SIZE` por pixel) com o pé na origem; a base `Iso.camera_basis()` deixa o quadro de frente para a câmera, e o buffer de profundidade ordena pelo pé. `sprite.gdshader` usa corte de alfa, então os sprites ficam na passada opaca, e as sombras transparentes desenham por cima do chão e atrás deles.
+- Clique: na vista isométrica, construções e minas ficam de pé acima do terreno; `PlayerInput.pick_point` troca o ponto do chão pelo centro delas quando o clique cai na caixa da tela delas.
 
 ## Interface
 
@@ -68,6 +75,7 @@ tools/preview.sh            grava quadros em PNG sem tela (Xvfb), para conferir 
 | --- | --- |
 | Números de balanceamento, nomes exibidos, custos, atalhos | `scripts/rules.gd` |
 | Forma do mapa | `scripts/world_map.gd` + `Rules.MAP_SEED` |
-| Aparência | `scripts/art.gd` e `shaders/` |
+| Aparência | `scripts/sprites.gd` e `assets/jogo/` (arte pintada), `scripts/art.gd` (procedural) e `shaders/` |
+| Projeção da tela | `scripts/iso.gd` |
 | Textos de aviso | `scripts/match.gd` e `scripts/player_input.gd` (sinal `notice`) |
 | Textos da interface | `scripts/hud.gd` |

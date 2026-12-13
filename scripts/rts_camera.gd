@@ -1,24 +1,28 @@
 class_name RtsCamera
 extends Node3D
-## Tilted top-down camera: pan, zoom toward the cursor and ground picking.
-## Controls are wired in player_input.gd. See docs/domains/mapa-e-camera.md.
+## Isometric 2:1 orthographic camera (ADR 0005): pan, zoom toward the cursor
+## and ground picking. Controls are wired in player_input.gd.
+## See docs/domains/mapa-e-camera.md.
 
-const PITCH := deg_to_rad(50.0)
-const MIN_DISTANCE := 8.0
-const MAX_DISTANCE := 38.0
-const KEY_SPEED := 22.0
+## Visible world height in units; smaller is closer. At about 7.96 on a
+## 720 px tall screen the sprites show at their painted 2x size.
+const MIN_VIEW := 5.5
+const MAX_VIEW := 26.0
+const DEFAULT_VIEW := 13.0
+const KEY_SPEED := 14.0
 const EDGE_MARGIN := 14.0
+const BACK_OFF := 80.0
 
 var focus := Vector2(20, 76)
-var distance := 24.0
+var view_size := DEFAULT_VIEW
 var bounds := Rect2(0, 0, 96, 96)
 var camera: Camera3D
 
 
 func _ready() -> void:
 	camera = Camera3D.new()
-	camera.fov = 40.0
-	camera.near = 0.5
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.near = 1.0
 	camera.far = 200.0
 	add_child(camera)
 	camera.make_current()
@@ -28,10 +32,10 @@ func _ready() -> void:
 func _apply() -> void:
 	focus.x = clampf(focus.x, bounds.position.x, bounds.end.x)
 	focus.y = clampf(focus.y, bounds.position.y, bounds.end.y)
-	distance = clampf(distance, MIN_DISTANCE, MAX_DISTANCE)
+	view_size = clampf(view_size, MIN_VIEW, MAX_VIEW)
+	camera.size = view_size
 	var target := Vector3(focus.x, 0.0, focus.y)
-	camera.position = target + Vector3(0.0, sin(PITCH), cos(PITCH)) * distance
-	camera.look_at(target, Vector3.UP)
+	camera.transform = Transform3D(Iso.camera_basis(), target - Iso.view_dir() * BACK_OFF)
 
 
 func look_at_ground(p: Vector2) -> void:
@@ -72,16 +76,17 @@ func keep_under(anchor: Vector2, screen: Vector2) -> void:
 
 func zoom_at(factor: float, screen: Vector2) -> void:
 	var anchor: Variant = ground_point(screen)
-	distance *= factor
+	view_size *= factor
 	_apply()
 	if anchor != null:
 		keep_under(anchor, screen)
 
 
+## `dir` is a screen direction (x right, y down), as from arrow keys.
 func move_by(dir: Vector2, delta: float) -> void:
 	if dir == Vector2.ZERO:
 		return
-	focus += dir.normalized() * KEY_SPEED * delta * (distance / 24.0)
+	focus += Iso.screen_dir_to_ground(dir.normalized()) * KEY_SPEED * delta * (view_size / DEFAULT_VIEW)
 	_apply()
 
 

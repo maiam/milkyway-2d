@@ -200,7 +200,7 @@ func _touch(event: InputEvent) -> void:
 		var mid: Vector2 = (pts[0] + pts[1]) * 0.5
 		var dist: float = pts[0].distance_to(pts[1])
 		if _pinch_distance > 1.0 and dist > 1.0:
-			cam.distance *= _pinch_distance / dist
+			cam.view_size *= _pinch_distance / dist
 			cam._apply()
 		cam.keep_under(_pinch_anchor, mid)
 		_pinch_distance = dist
@@ -223,7 +223,7 @@ func _tap(screen: Vector2) -> void:
 	if placing:
 		_place_at(screen)
 		return
-	var p: Variant = cam.ground_point(screen)
+	var p: Variant = pick_point(screen)
 	if p == null:
 		return
 	var e := game.entity_at(p, 0.45)
@@ -237,6 +237,36 @@ func _tap(screen: Vector2) -> void:
 
 
 # --- Selection and orders --------------------------------------------------
+
+## Ground point for a click. Buildings and mines stand up above their
+## footprint in the isometric view, so a click on the upper part of one
+## picks it instead of the ground behind it.
+func pick_point(screen: Vector2) -> Variant:
+	var p: Variant = cam.ground_point(screen)
+	if p != null and game.entity_at(p, 0.3) != null:
+		return p
+	var best: Entity = null
+	var best_depth := INF
+	for e in game.entities:
+		if not e.alive or e.is_unit():
+			continue
+		if _screen_box(e).has_point(screen):
+			var depth := -(e.pos.x + e.pos.y)
+			if depth < best_depth:
+				best = e
+				best_depth = depth
+	return best.pos if best else p
+
+
+func _screen_box(e: Entity) -> Rect2:
+	var lo := Vector2(e.cell)
+	var hi := lo + Vector2(e.extent, e.extent)
+	var height := 1.6 if e.category == Entity.Kind.MINE else e.extent * 0.9
+	var box := Rect2(cam.camera.unproject_position(Vector3(lo.x, 0, lo.y)), Vector2.ZERO)
+	for c in [Vector3(hi.x, 0, lo.y), Vector3(hi.x, 0, hi.y), Vector3(lo.x, 0, hi.y), Vector3(e.pos.x, height, e.pos.y)]:
+		box = box.expand(cam.camera.unproject_position(c))
+	return box
+
 
 func select(units: Array[Entity], info: Entity = null) -> void:
 	for e in selection:
@@ -268,7 +298,7 @@ func select_army() -> void:
 
 
 func _click_select(screen: Vector2, additive: bool) -> void:
-	var p: Variant = cam.ground_point(screen)
+	var p: Variant = pick_point(screen)
 	if p == null:
 		return
 	var e := game.entity_at(p, 0.3)
@@ -299,7 +329,7 @@ func _box_select(rect: Rect2, additive: bool) -> void:
 func _command(screen: Vector2) -> void:
 	if selection.is_empty():
 		return
-	var p: Variant = cam.ground_point(screen)
+	var p: Variant = pick_point(screen)
 	if p == null:
 		return
 	var kind := game.command(selection, p)

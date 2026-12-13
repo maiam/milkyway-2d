@@ -1,11 +1,11 @@
 # Estado atual
 
 > Documento vivo. Atualize a cada PR que mude comportamento, estrutura ou dívidas.
-> Última revisão: 2026-12-13, sobre o commit `9967d28` (pedidos de arte para IA) e o lote 1 de arte.
+> Última revisão: 2026-12-13, branch `arte/lote-1-no-jogo` (lote 1 no jogo, [ADR 0005](adr/0005-lote-1-na-cena-3d.md)), sobre o commit `2549107`.
 
 ## Resumo
 
-O jogo agora é um projeto Godot 4.8 exportado para a web ([ADR 0003](adr/0003-implementacao-godot.md)). A partida roda de ponta a ponta: humanos contra homens-lagarto num mapa de 96 × 96 tiles em labirinto de árvores, rochas e veios de ouro, com câmera de RTS, busca de caminho, colisão, HUD visível, minimapa, pausa, vitória, derrota e reinício. Toda a arte é 3D procedural no estilo cartoon pedido em [ADR 0002](adr/0002-migracao-para-godot-e-mundo-grande.md). O código Phaser saiu do repositório (último commit com ele: `abcb70a`).
+O jogo agora é um projeto Godot 4.8 exportado para a web ([ADR 0003](adr/0003-implementacao-godot.md)). A partida roda de ponta a ponta: humanos contra homens-lagarto num mapa de 96 × 96 tiles em labirinto de árvores, rochas e veios de ouro, com câmera de RTS, busca de caminho, colisão, HUD visível, minimapa, pausa, vitória, derrota e reinício. A câmera é isométrica 2:1, e o cenário (grama, caminho, árvores, tocos, rochas, ouro) e o Posto do Alvorecer usam a arte pintada do lote 1 ([ADR 0005](adr/0005-lote-1-na-cena-3d.md)); unidades, forte, torre e efeitos continuam 3D procedural no estilo cartoon da [ADR 0002](adr/0002-migracao-para-godot-e-mundo-grande.md). O código Phaser saiu do repositório (último commit com ele: `abcb70a`).
 
 ## O que funciona
 
@@ -16,15 +16,16 @@ O jogo agora é um projeto Godot 4.8 exportado para a web ([ADR 0003](adr/0003-i
 | Economia | Funciona | Operários coletam madeira e ouro e entregam no posto. Ver [domains/economia.md](domains/economia.md) |
 | Unidades | Funciona | Mover, atacar, coletar, perseguir, ataque à distância. Ver [domains/unidades-e-combate.md](domains/unidades-e-combate.md) |
 | Construções | Funciona | Posto, forte e torre de vigia posicionada pelo jogador. Ver [domains/construcoes.md](domains/construcoes.md) |
-| Mapa e câmera | Funciona | Labirinto gerado, caminho por A*, câmera com pan, zoom, bordas e minimapa. Ver [domains/mapa-e-camera.md](domains/mapa-e-camera.md) |
+| Mapa e câmera | Funciona | Labirinto gerado, caminho por A*, câmera isométrica com pan, zoom, bordas e minimapa. Ver [domains/mapa-e-camera.md](domains/mapa-e-camera.md) |
 | Controles | Funciona | Mouse, teclado e toque (toque, arrastar, pinça). Ver [domains/interface-e-controles.md](domains/interface-e-controles.md) |
-| Arte | Funciona | Modelos, materiais toon e contorno gerados por código. Ver [domains/arte-e-assets.md](domains/arte-e-assets.md) |
+| Arte | Em transição | Cenário e posto em sprites pintados do lote 1; unidades, forte e torre em modelos procedurais com toon e contorno. Ver [domains/arte-e-assets.md](domains/arte-e-assets.md) |
 | Build web | Funciona | `tools/build_web.sh` e CI em `.github/workflows/web.yml`. Ver [OPERATIONS.md](OPERATIONS.md) |
-| Testes | Básico | `tests/smoke_test.gd`, 21 checagens das regras, roda sem tela |
+| Testes | Básico | `tests/smoke_test.gd`, 24 checagens (regras, mapa e vista isométrica), roda sem tela |
 
 ## O que não existe
 
-- Arte final 2D no jogo: o lote 1 (11 peças) foi gerado com IA e aprovado por Pedro, e os originais estão em `assets/originais/lote-1/`, fora do build. Nenhuma peça foi limpa e nenhuma entrou no jogo; a ferramenta foi o Gemini (Pedro escreveu "banana3"), e os termos de uso comercial ainda não foram conferidos.
+- Arte pintada para unidades, forte, torre, estados do ouro, posto ferido e bandeira. Dez peças do lote 1 estão no jogo; a folha do Operário é só referência. A ferramenta foi o Gemini (Pedro escreveu "banana3"), e os termos de uso comercial ainda não foram conferidos.
+- Cena `Node2D` da etapa 1 da [ADR 0004](adr/0004-visual-2d-isometrico.md): a vista isométrica de hoje é feita com a cena 3D ([ADR 0005](adr/0005-lote-1-na-cena-3d.md)).
 - Publicação: o workflow sabe publicar no GitHub Pages, mas só quando alguém roda à mão com "deploy" marcado. Nada foi publicado.
 - Herói ou líder humano (o Chefe lagarto não tem par).
 - IA lagarto com economia: os pescadores juntam madeira, mas o forte não gasta.
@@ -40,11 +41,16 @@ O jogo agora é um projeto Godot 4.8 exportado para a web ([ADR 0003](adr/0003-i
 5. **Acessibilidade.** Antes o HUD era só para leitor de tela; agora é só visual. Nenhum dos dois cobre os dois públicos.
 6. **Recurso inimigo sem uso.** O estoque dos lagartos sobe e não serve para nada ainda.
 7. **Originais de arte pesam no repositório.** Os 11 originais do lote 1 somam cerca de 33 MB. Não entram no build (`assets/originais/.gdignore`), mas todo clone baixa. Se os próximos lotes forem do mesmo tamanho, vale decidir entre Git LFS ou guardar os originais fora do repositório.
-8. **Regra de arte desatualizada.** `CLAUDE.md` e `CONVENTIONS.md` ainda dizem "arte só gerada por código ou feita para o projeto", e a ADR 0004 ainda está como proposta no texto, embora o plano de arte com IA já esteja em uso.
+8. **ADR 0004 ainda como proposta no texto**, embora o plano de arte com IA já esteja em uso. A regra de arte em `CLAUDE.md` e `CONVENTIONS.md` foi atualizada no PR do lote 1.
+9. **Dois estilos lado a lado.** Unidades, forte e torre em 3D cartoon ao lado do cenário pintado, até chegar a arte deles. As unidades também ficam pequenas perto do posto pintado.
+10. **ADR 0005 contraria a 0004 por um tempo.** A cena 3D continua, com câmera isométrica e sprites, em vez da cena `Node2D` da etapa 1. Caduca quando a etapa 1 sair.
+11. **Termos do Gemini não conferidos e arte já no jogo.** O plano pedia conferir antes; as peças entraram a pedido do Pedro num PR sem publicação. Não publicar nem vender antes de conferir.
+12. **Minimapa quadrado e vista em losango.** O minimapa continua com o norte para cima; a vista mostra o norte no alto à direita.
 
 ## Verificação feita nesta revisão
 
-- `godot --headless --import` sem erros de script; teste de fumaça `SMOKE OK` (21/21).
+- `godot --headless --import` sem erros de script; teste de fumaça `SMOKE OK` (24/24), no PR do lote 1.
+- Quadros do lote 1 no jogo renderizados sem tela (Xvfb + OpenGL 3): posto, florestas, rochas, ouro, chão e o forte lagarto, em três zooms.
 - Quadros renderizados sem tela (Xvfb + OpenGL 3) para conferir arte, mapa, seleção e HUD.
 - Export web aberto em Chromium sem tela (WebGL 2): carrega sem erros de página; em modo celular (900 × 420, toque) o HUD aparece e um toque na carta da torre entra no modo de posicionamento.
 - Workflow `Web build` no GitHub: verde no PR #8 e no push da `main` depois do merge (commit `ac13281`), com importação, teste de fumaça e export. A publicação foi pulada, como esperado.

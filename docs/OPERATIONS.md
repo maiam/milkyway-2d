@@ -42,10 +42,18 @@ Abra http://localhost:8000. Para testar no celular na mesma rede, use `--bind 0.
 ## Conferir a arte sem tela
 
 ```sh
-tools/preview.sh 20 MW_FOCUS=84,14 MW_DISTANCE=14
+tools/preview.sh 20 MW_FOCUS=84,14 MW_ZOOM=12
 ```
 
-Grava 20 quadros em `build/preview/`. Variáveis de ambiente opcionais, lidas por `Main._preview_from_env` só para isso: `MW_FOCUS=x,z` (ponto do mapa em tiles), `MW_DISTANCE` (zoom, de 8 a 38) e `MW_SELECT_ALL=1` (seleciona as unidades do jogador).
+Grava 20 quadros em `build/preview/`. Variáveis de ambiente opcionais, lidas por `Main._preview_from_env` só para isso: `MW_FOCUS=x,z` (ponto do mapa em tiles), `MW_ZOOM` (altura visível em tiles, de 5,5 a 26; antes era `MW_DISTANCE`) e `MW_SELECT_ALL=1` (seleciona as unidades do jogador).
+
+## Limpar a arte gerada com IA
+
+```bash
+python3 tools/clean_art.py
+```
+
+Lê os originais em `assets/originais/lote-1/` (que não mudam) e grava a versão do jogo em `assets/jogo/lote-1/`: fundo e marca-d'água fora, contorno `#2a1b2e`, recorte e tamanho final; chão sem emenda. Imprime o ponto do pé de cada sprite, que vai em `Sprites.CATALOG` (`scripts/sprites.gd`). Precisa de Python 3 com Pillow, numpy e scipy. Depois de rodar, abra o Godot (ou `godot --headless --import`) para reimportar. Os `.import` dos sprites pedem mipmaps que preservam a cobertura do alfa e nada de compressão de vídeo; os do chão pedem WebP com perda.
 
 ## CI e publicação
 

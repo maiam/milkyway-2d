@@ -2,8 +2,9 @@ class_name Art
 extends RefCounted
 ## Procedural art in the project's style: chunky "vinyl toy" proportions,
 ## rounded (beveled) shapes, per-part painted gradients, toon shading and
-## clean dark outlines. Every model is built from primitives in code, so the
-## game ships no third-party art. See docs/domains/arte-e-assets.md.
+## clean dark outlines, built from primitives in code. Units, the fort, the
+## tower and effects still use it; nature, gold and the human post are
+## painted sprites (scripts/sprites.gd). See docs/domains/arte-e-assets.md.
 
 const OUTLINE := Color("2a1b2e")
 const P := {
@@ -54,14 +55,6 @@ static func toon_material() -> ShaderMaterial:
 		mat.next_pass = outline
 		_materials[key] = mat
 	return _materials[key]
-
-
-static func ground_material() -> ShaderMaterial:
-	if not _materials.has("ground"):
-		var mat := ShaderMaterial.new()
-		mat.shader = load("res://shaders/ground.gdshader")
-		_materials["ground"] = mat
-	return _materials["ground"]
 
 
 static func shadow_material() -> ShaderMaterial:
@@ -250,109 +243,9 @@ static func _eyes(kit: Kit, y: float, z: float, spread: float, size: float, pupi
 		kit.ball(size * 0.5, at(side * spread, y, z + size * 0.75), pupil, Color(0, 0, 0, 0), 6)
 
 
-# --- Nature ----------------------------------------------------------------
-
-static func tree_mesh(species: int) -> ArrayMesh:
-	return _cached("tree_%d" % species, func() -> ArrayMesh:
-		var kit := Kit.new()
-		if species == 0:
-			kit.cyl(0.1, 0.15, 0.55, at(0, 0.27, 0), P.trunk, P.trunk_light, 7)
-			kit.cyl(0.0, 0.74, 0.85, at(0, 0.78, 0), P.pine, P.pine_light, 8)
-			kit.cyl(0.0, 0.58, 0.75, at(0, 1.22, 0), P.pine, P.pine_light, 8)
-			kit.cyl(0.0, 0.42, 0.62, at(0, 1.62, 0), P.pine, P.pine_light, 8)
-		else:
-			kit.cyl(0.11, 0.17, 0.85, at(0, 0.42, 0), P.trunk, P.trunk_light, 7)
-			kit.ball(0.6, at(0, 1.2, 0), P.leaf, P.leaf_light, 10)
-			kit.ball(0.42, at(0.33, 1.02, 0.14), P.leaf, P.leaf_light, 9)
-			kit.ball(0.44, at(-0.3, 1.08, -0.12), P.leaf, P.leaf_light, 9)
-			kit.ball(0.36, at(0.05, 1.62, 0.02), P.leaf, P.leaf_light, 9)
-		return kit.build())
-
-
-static func stump_mesh() -> ArrayMesh:
-	return _cached("stump", func() -> ArrayMesh:
-		var kit := Kit.new()
-		kit.cyl(0.19, 0.25, 0.24, at(0, 0.12, 0), P.trunk, P.trunk_light, 8)
-		kit.cyl(0.16, 0.16, 0.03, at(0, 0.245, 0), P.wood_cut, Color(0, 0, 0, 0), 8)
-		return kit.build())
-
-
-static func rock_mesh(variant: int) -> ArrayMesh:
-	return _cached("rock_%d" % variant, func() -> ArrayMesh:
-		var kit := Kit.new()
-		match variant:
-			0:
-				kit.rock(Vector3(1.15, 0.95, 1.05), 11, at(0, 0.3, 0), P.rock, P.rock_light)
-				kit.rock(Vector3(0.55, 0.5, 0.5), 23, at(0.38, 0.16, 0.3), P.rock, P.rock_light)
-			1:
-				kit.rock(Vector3(1.05, 1.3, 1.0), 37, at(0, 0.45, 0), P.rock, P.rock_light)
-			_:
-				kit.rock(Vector3(0.9, 0.75, 0.95), 51, at(-0.15, 0.25, 0), P.rock, P.rock_light)
-				kit.rock(Vector3(0.6, 0.65, 0.6), 67, at(0.32, 0.25, -0.2), P.rock, P.rock_light)
-				kit.rock(Vector3(0.42, 0.35, 0.42), 79, at(0.12, 0.12, 0.36), P.rock, P.rock_light)
-		return kit.build())
-
-
-static func mine_model() -> Node3D:
-	var root := Node3D.new()
-	var base := _cached("mine_base", func() -> ArrayMesh:
-		var kit := Kit.new()
-		kit.cyl(0.95, 1.0, 0.08, at(0, 0.04, 0), P.dirt, Color(0, 0, 0, 0), 14)
-		kit.rock(Vector3(1.3, 1.05, 1.1), 101, at(-0.2, 0.35, -0.25), P.mine_rock, P.mine_rock_light)
-		kit.rock(Vector3(0.8, 0.75, 0.8), 103, at(0.45, 0.25, -0.1), P.mine_rock, P.mine_rock_light)
-		kit.rock(Vector3(0.6, 0.5, 0.6), 107, at(-0.55, 0.18, 0.4), P.mine_rock, P.mine_rock_light)
-		return kit.build())
-	root.add_child(mesh_node(base, "Base"))
-	var nugget_sets := {
-		"Low": [Vector3(0.1, 0.55, 0.3), Vector3(-0.25, 0.75, 0.1), Vector3(0.45, 0.5, 0.25)],
-		"Rich": [Vector3(-0.5, 0.45, 0.45), Vector3(0.0, 0.95, -0.15), Vector3(0.6, 0.6, -0.15),
-			Vector3(-0.1, 0.3, 0.6)],
-	}
-	for set_name in nugget_sets:
-		var mesh := _cached("mine_" + set_name, func() -> ArrayMesh:
-			var kit := Kit.new()
-			var i := 0
-			for spot: Vector3 in nugget_sets[set_name]:
-				var size := 0.2 + 0.05 * (i % 3)
-				kit.prim(sphere(size, 6), at(spot.x, spot.y, spot.z, Vector3(0.4 * i, 0.7 * i, 0.2)),
-					P.gold, P.gold_light)
-				i += 1
-			return kit.build())
-		root.add_child(mesh_node(mesh, set_name))
-	return root
-
-
 # --- Buildings -------------------------------------------------------------
-
-static func keep_model() -> Node3D:
-	var root := Node3D.new()
-	var body := _cached("keep_body", func() -> ArrayMesh:
-		var kit := Kit.new()
-		kit.rbox(Vector3(2.8, 0.36, 2.8), at(0, 0.18, 0), P.stone, P.stone_light, 0.35)
-		kit.rbox(Vector3(1.8, 1.15, 1.55), at(0, 0.9, 0), P.stone, P.stone_light, 0.22)
-		kit.rbox(Vector3(0.55, 0.65, 0.12), at(0, 0.62, 0.78), P.trunk, P.trunk_light, 0.3)
-		for x in [-1.05, 1.05]:
-			for z in [-1.05, 1.05]:
-				kit.cyl(0.36, 0.4, 1.55, at(x, 0.95, z), P.stone, P.stone_light, 10)
-				kit.cyl(0.43, 0.43, 0.1, at(x, 1.72, z), P.trim, P.trim_light, 10)
-				kit.cyl(0.0, 0.5, 0.75, at(x, 2.15, z), P.blue, P.blue_light, 10)
-		kit.cyl(0.03, 0.03, 0.9, at(0, 2.55, 0), P.trunk, P.trunk_light, 6)
-		kit.rbox(Vector3(0.05, 0.28, 0.42), at(0, 2.82, 0.2), P.blue, P.blue_light, 0.4)
-		kit.ball(0.07, at(0, 3.02, 0), P.trim, P.trim_light, 8)
-		return kit.build())
-	root.add_child(mesh_node(body, "Body"))
-	var roof := _cached("keep_roof", func() -> ArrayMesh:
-		var kit := Kit.new()
-		var prism := PrismMesh.new()
-		prism.size = Vector3(2.0, 0.95, 1.75)
-		kit.prim(prism, at(0, 0.48, 0), P.blue, P.blue_light)
-		kit.rbox(Vector3(2.1, 0.12, 0.2), at(0, 0.02, 0.85), P.trim, P.trim_light, 0.4)
-		return kit.build())
-	var roof_node := mesh_node(roof, "Roof")
-	roof_node.position.y = 1.47
-	root.add_child(roof_node)
-	return root
-
+# Trees, rocks, gold and the human post are painted sprites now
+# (scripts/sprites.gd, ADR 0005). The rest below is still procedural.
 
 static func fort_model() -> Node3D:
 	var root := Node3D.new()
