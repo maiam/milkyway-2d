@@ -1,7 +1,7 @@
 # Plano: visual 2D isométrico
 
-> Documento vivo. Plano da [ADR 0004](../adr/0004-visual-2d-isometrico.md) (proposta).
-> Última revisão: 2026-12-13, sobre o commit `a87884e`.
+> Documento vivo. Plano da [ADR 0004](../adr/0004-visual-2d-isometrico.md) (parcialmente aceita: arte com IA em uso; troca da cena ainda proposta).
+> Última revisão: 2026-12-13, sobre o commit `fa0cf5d`.
 
 O jogo troca a cena 3D procedural por um mundo 2D isométrico com arte pintada, sem mexer nas regras. As capturas do Top Heroes que Pedro mandou são só referência de estilo: não entram no repositório e nada é traçado, recortado ou gerado a partir delas.
 
@@ -49,7 +49,7 @@ Escolha do Pedro (2026-12-13): **arte gerada com IA e limpa à mão**. O passo a
 - **Final:** cada personagem começa por uma folha com frente e costas em 3/4, gerada a partir do render provisório e aprovada antes do resto. Depois vêm as partes recortadas, o contorno refeito, as cores reduzidas à paleta por `tools/palette_lock` e a animação no Godot.
 - **Pedidos:** um modelo por grupo em [`assets/prompts/`](../../assets/prompts/README.md), com a lista de peças por lote e um pedido pronto para cada uma; nunca citar outro jogo, estúdio, personagem ou artista; nunca usar imagem de terceiros como entrada.
 - **Registro:** cada peça em [`assets/ORIGEM.md`](../../assets/ORIGEM.md) (ferramenta, modelo, data, plano, pedido, entradas, limpeza feita) e resumida em [domains/arte-e-assets.md](../domains/arte-e-assets.md).
-- **Ferramenta:** só com termos que permitam uso comercial e deixem o resultado com quem gerou. A escolha da ferramenta e de um plano pago é do Pedro.
+- **Ferramenta:** o Gemini, escolhido pelo Pedro, nos lotes 1 e 2. Como o jogo é educativo e de uso pessoal, os termos de uso comercial não precisam ser conferidos; se isso mudar, conferir antes. Trocar de ferramenta ou assinar um plano pago é decisão do Pedro.
 
 ## Etapas
 
@@ -62,6 +62,15 @@ Cada etapa é um PR, com merge só no sim do Pedro.
 5. **Construções.** Estados inteira, ferida, em ruínas; fantasma da torre.
 6. **Acabamento.** Números de dano, ícones saltando até a barra, piscada de dano, poeira, faíscas, tremida leve.
 7. **Interface e aparelho real.** Pele nova do HUD e rodada de desempenho em celular real e computador com mouse.
+
+### Andamento (2026-12-13)
+
+A ordem real saiu diferente da planejada:
+
+- **Etapa 1:** não feita. Pela [ADR 0005](../adr/0005-lote-1-na-cena-3d.md), a arte entrou na cena 3D com câmera isométrica e sprites. Fazer ou não a cena `Node2D` antes da arte das unidades está em decisão.
+- **Etapa 2:** em parte. Chão, bosque, ouro e Posto estão no jogo (lote 1, PR #14); falta o Operário animado.
+- **Etapa 3:** adiantada. O lote 2 (mais árvores e rochas, ouro nos três estados, enfeites e chãos) está no PR #19, à espera do merge. Transições continuam por shader.
+- **Etapas 4 a 7:** não começadas.
 
 ## O que muda no código
 
@@ -100,4 +109,5 @@ Sprites têm origem no ponto onde tocam o chão; construções usam o canto mais
 | Quem faz a arte final | IA com limpeza (escolha do Pedro, 2026-12-13) |
 | Assets de terceiros | Padrão: só fontes com licença aberta; o resto feito para o projeto |
 | Orientação da tela | Padrão: horizontal |
-| Ferramenta de IA e plano | Em aberto; escolha do Pedro, conferindo os termos de uso comercial |
+| Ferramenta de IA e plano | Gemini nos lotes 1 e 2; jogo de uso pessoal, sem conferência de termos comerciais (2026-12-13) |
+| Cena 2D (etapa 1) ou cena 3D com sprites | Em decisão |

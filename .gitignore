@@ -6,3 +6,6 @@ export_credentials.cfg
 # Tools
 __pycache__/
 .DS_Store
+
+# Captures in docs/ are not game assets
+docs/capturas/*.import

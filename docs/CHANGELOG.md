@@ -4,6 +4,13 @@ Mudanças por PR, da mais recente para a mais antiga. Formato inspirado em [Keep
 
 ## Não lançado
 
+### Revisão de docs: ADR 0004, ferramenta de IA e capturas
+
+- ADR 0004 passa a "parcialmente aceita": a arte com IA e limpeza está em uso desde o lote 1; a troca da cena 3D por `Node2D` continua proposta ([ADR 0004](adr/0004-visual-2d-isometrico.md), [índice](adr/README.md), [DECISIONS](DECISIONS.md), `CLAUDE.md`, [PROJECT_CONTEXT](PROJECT_CONTEXT.md), [domains/arte-e-assets.md](domains/arte-e-assets.md)).
+- Regra de licença da IA, plano e DECISIONS registram o Gemini como ferramenta dos lotes 1 e 2 e que os termos de uso comercial só precisam ser conferidos se o jogo deixar de ser de uso pessoal. Sai das perguntas em aberto; entram a escolha entre cena 2D e cena 3D com sprites e onde guardar os originais a partir do lote 3.
+- Plano ganha a seção "Andamento" com a ordem real das etapas.
+- `docs/capturas/.gdignore`: o Godot deixa de importar as capturas e de criar `.import` soltos; `.gitignore` também ignora `docs/capturas/*.import`.
+
 ### Originais do lote 2
 
 - 15 peças geradas pelo Pedro no Gemini e aprovadas por ele em 2026-12-13, sem limpeza, em `assets/originais/lote-2/` (fora do build pelo `.gdignore`): N-02, N-03, N-05, N-06, N-10, N-11, N-13, N-14, N-15, C-03, C-04, C-06, C-07, C-08, C-09.

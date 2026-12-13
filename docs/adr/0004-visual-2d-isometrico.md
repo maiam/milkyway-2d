@@ -1,6 +1,7 @@
 # ADR 0004: Visual 2D isométrico com arte pintada
 
-- **Status:** proposta (aguarda o sim do Pedro no merge deste PR)
+- **Status:** parcialmente aceita. A arte gerada com IA e limpa (seção "Arte gerada com IA" e a regra de licença) está em uso desde o lote 1, por escolha do Pedro. A troca da cena 3D por um mundo `Node2D` (itens 1 a 7 da decisão e as etapas do plano) continua proposta: a [ADR 0005](0005-lote-1-na-cena-3d.md) pôs os lotes 1 e 2 na cena 3D antes dela.
+- **Revisão do status:** 2026-12-13
 - **Data:** 2026-12-13
 - **Proposto por:** Claude, a pedido de Pedro
 - **Substituiria, quando aceita:** o item 2 (cena 3D) e o item 6 (arte 100% procedural) da [ADR 0003](0003-implementacao-godot.md), e a direção "stylized 3D cartoon" da [ADR 0002](0002-migracao-para-godot-e-mundo-grande.md) no que toca à forma de desenhar
@@ -41,7 +42,7 @@ Hoje (commit `a87884e`) a simulação já roda num plano 2D em tiles (`Vector2`)
 
 ### Regra de licença das ferramentas de IA
 
-- Só usar ferramenta cujos termos permitam uso comercial do que for gerado e deixem o resultado com quem gerou, no plano que o Pedro tiver. Conferir os termos antes da primeira peça e de novo quando mudarem.
+- Ferramenta: o Gemini, escolhido pelo Pedro, nos lotes 1 e 2. O jogo é educativo e de uso pessoal, sem fins comerciais (decisão do Pedro em 2026-12-13), então os termos de uso comercial não precisam ser conferidos. Se o jogo passar a ter fins comerciais, conferir antes se os termos da ferramenta permitem esse uso e deixam o resultado com quem gerou.
 - Entradas permitidas: arte do próprio projeto (renders, rascunhos, folhas aprovadas) e descrições em texto. Nunca usar imagens de terceiros como entrada ou referência, inclusive as capturas do Top Heroes.
 - Nunca citar nos pedidos nome de outro jogo, estúdio, personagem ou artista.
 - Cada peça final tem registro em `assets/ORIGEM.md`: ferramenta e modelo, data, plano usado, pedido, imagens de entrada e o que foi refeito na limpeza.
@@ -51,7 +52,7 @@ Hoje (commit `a87884e`) a simulação já roda num plano 2D em tiles (`Vector2`)
 
 - O visual fica mais perto do pedido e mais leve para a placa de vídeo; o peso passa para o download da arte (meta: abaixo de 10 MB além do motor).
 - O jogo passa a depender de arte feita fora do código. Cada peça precisa de origem e licença registradas em `assets/ORIGEM.md` e resumidas em [domains/arte-e-assets.md](../domains/arte-e-assets.md).
-- Quando esta ADR for aceita, a regra de arte em `CLAUDE.md` e `docs/CONVENTIONS.md` muda para: arte feita para o projeto, à mão ou com IA pelas regras acima, e fontes com licença aberta registradas.
+- A regra de arte em `CLAUDE.md` e `docs/CONVENTIONS.md` passou a ser: arte feita para o projeto, à mão ou com IA pelas regras acima, e fontes com licença aberta registradas (feito no PR #14).
 - Uma assinatura de ferramenta de IA pode ter custo; a escolha da ferramenta e do plano é do Pedro.
 - `scripts/art.gd` e `shaders/` deixam de rodar no jogo e ficam só como fonte da arte provisória, até saírem.
 - Câmera, entrada, efeitos, overlay e minimapa precisam ser reescritos para 2D; o teste de fumaça ganha checagens da projeção.
