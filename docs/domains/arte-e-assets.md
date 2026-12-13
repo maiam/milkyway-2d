@@ -1,7 +1,7 @@
 # Domínio: arte e assets
 
 > Fonte de verdade: `scripts/sprites.gd` (sprites pintados e pontos do pé), `assets/jogo/` (arte limpa), `tools/clean_art.py` (limpeza), `scripts/art.gd` (paleta e modelos procedurais), `shaders/`, `scripts/world_map.gd` (chão e MultiMesh), `scripts/effects.gd`.
-> Última revisão: 2026-12-13, sobre o commit `9400335` (pedidos do lote 2 com as lições do lote 1).
+> Última revisão: 2026-12-13, sobre o commit `5291d7c` (originais do lote 2).
 
 ## Direção
 
@@ -24,7 +24,7 @@ Como foi traduzido:
 
 Em 2026-12-13 Pedro pediu um plano para chegar a um visual 2D isométrico pintado, no estilo de jogos mobile como o Top Heroes (capturas só como referência, fora do repositório). A proposta está na [ADR 0004](../adr/0004-visual-2d-isometrico.md), com guia de estilo e lista de peças em [plans/visual-2d-isometrico.md](../plans/visual-2d-isometrico.md). Enquanto ela não for aceita e implementada, a arte do jogo continua a descrita abaixo.
 
-Os pedidos para a IA (estilo base, negativo, enquadramento por grupo e um pedido por peça, em seis lotes) estão em [`assets/prompts/`](../../assets/prompts/README.md). Cada peça gerada é registrada em [`assets/ORIGEM.md`](../../assets/ORIGEM.md). O lote 1 (11 peças) foi aprovado em 2026-12-13 e os originais estão em [`assets/originais/lote-1/`](../../assets/originais/README.md), sem mudança e fora do build (`.gdignore`). O que a revisão do lote 1 ensinou (contorno `#2a1b2e` uniforme, base plana, sem brilhos em estrela, fundo branco, imagem de referência por peça) já está nos pedidos, na seção "Lições do lote 1" de [`assets/prompts/README.md`](../../assets/prompts/README.md#lições-do-lote-1).
+Os pedidos para a IA (estilo base, negativo, enquadramento por grupo e um pedido por peça, em seis lotes) estão em [`assets/prompts/`](../../assets/prompts/README.md). Cada peça gerada é registrada em [`assets/ORIGEM.md`](../../assets/ORIGEM.md). O lote 1 (11 peças) foi aprovado em 2026-12-13 e os originais estão em [`assets/originais/lote-1/`](../../assets/originais/README.md), sem mudança e fora do build (`.gdignore`). O que a revisão do lote 1 ensinou (contorno `#2a1b2e` uniforme, base plana, sem brilhos em estrela, fundo branco, imagem de referência por peça) já está nos pedidos, na seção "Lições do lote 1" de [`assets/prompts/README.md`](../../assets/prompts/README.md#lições-do-lote-1). O lote 2 (15 peças) foi aprovado em 2026-12-13 e os originais estão em `assets/originais/lote-2/`, ainda sem limpeza e fora do jogo; o que cada peça precisa está em "Pendências de limpeza do lote 2" no `ORIGEM.md`.
 
 ## Lote 1 no jogo (passo intermediário)
 
@@ -47,7 +47,7 @@ Por pedido do Pedro ("Colocar o Lote 1 no jogo"), dez peças do lote 1 já estã
 ## Origem
 
 - Nenhum asset de terceiros. Nenhum personagem, nome ou marca de outro jogo.
-- Arte gerada com IA para o projeto, pelas regras da ADR 0004: originais em `assets/originais/`, registro em `assets/ORIGEM.md`. O lote 1 foi feito no Gemini ("banana3", como Pedro informou); o jogo é educativo e de uso pessoal, então a conferência de uso comercial não se aplica por ora.
+- Arte gerada com IA para o projeto, pelas regras da ADR 0004: originais em `assets/originais/`, registro em `assets/ORIGEM.md`. Os lotes 1 e 2 foram feitos no Gemini (no lote 1, "banana3", como Pedro informou); o jogo é educativo e de uso pessoal, então a conferência de uso comercial não se aplica por ora.
 - As imagens que Pedro mandou serviram de referência de estilo e classe e não estão no repositório.
 - A arte pixel art do Phaser (PNGs do Drive e `assets/draw.py`) saiu do repositório; continua no histórico até o commit `abcb70a`.
 

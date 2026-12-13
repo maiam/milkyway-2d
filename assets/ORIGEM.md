@@ -1,9 +1,9 @@
 # Origem da arte
 
 > Documento vivo. Regra na [ADR 0004](../docs/adr/0004-visual-2d-isometrico.md#regra-de-licença-das-ferramentas-de-ia). Pedidos em [prompts/](prompts/README.md). Originais em [originais/](originais/README.md).
-> Última revisão: 2026-12-13, lote 1 limpo por script e no jogo (branch `arte/lote-1-no-jogo`, [ADR 0005](../docs/adr/0005-lote-1-na-cena-3d.md)).
+> Última revisão: 2026-12-13, originais do lote 2 aprovados e registrados (branch `arte/lote-2-originais`); lote 1 limpo por script e no jogo ([ADR 0005](../docs/adr/0005-lote-1-na-cena-3d.md)).
 
-Uma linha por peça. O lote 1 foi aprovado por Pedro em 2026-12-13. Os originais ficam intactos em `originais/`; `tools/clean_art.py` gera a versão do jogo em `jogo/lote-1/`. Dez peças entraram no jogo no PR do lote 1, a pedido do Pedro ("Colocar o Lote 1 no jogo"); o Operário ficou de fora. Uma peça só entra no jogo depois da limpeza, com a coluna "Limpeza feita" preenchida.
+Uma linha por peça. O lote 1 foi aprovado por Pedro em 2026-12-13. Os originais ficam intactos em `originais/`; `tools/clean_art.py` gera a versão do jogo em `jogo/lote-1/`. Dez peças entraram no jogo no PR do lote 1, a pedido do Pedro ("Colocar o Lote 1 no jogo"); o Operário ficou de fora. Uma peça só entra no jogo depois da limpeza, com a coluna "Limpeza feita" preenchida. O lote 2 (15 peças de chão e natureza) foi aprovado por Pedro em 2026-12-13, peça por peça no chat; os originais estão em `originais/lote-2/` e nenhuma peça dele foi limpa nem entrou no jogo ainda.
 
 **Uso pessoal, não comercial.** Em 2026-12-13 Pedro definiu o jogo como educativo e de uso pessoal ("Não eh comercial. Eh jogo educativo pra uso pessoal"). Por isso a conferência de uso comercial dos termos do Gemini deixou de ser pendência. Se um dia o jogo for vendido ou tiver fins comerciais, conferir os termos antes.
 
@@ -12,6 +12,7 @@ Uma linha por peça. O lote 1 foi aprovado por Pedro em 2026-12-13. Os originais
 | Ferramenta e modelo | Plano | Termos conferidos em | Uso comercial e propriedade do resultado |
 | --- | --- | --- | --- |
 | Gemini (banana3, como informado por Pedro), lote 1 | Não informado | Não conferidos (uso pessoal, não comercial) | Não se aplica enquanto o jogo for educativo e de uso pessoal; conferir antes de qualquer uso comercial |
+| Gemini, lote 2 (modelo não informado; o lote 1 usou o banana3) | Não informado | Não conferidos (uso pessoal, não comercial) | Igual ao lote 1 |
 
 ## Peças
 
@@ -28,6 +29,21 @@ Uma linha por peça. O lote 1 foi aprovado por Pedro em 2026-12-13. Os originais
 | N-09 Rocha 2 | [N-09_rocha_2.png](originais/lote-1/N-09_rocha_2.png) | Gemini (banana3, como informado) | 2026-12-13 | Não informada | [natureza.md](prompts/natureza.md) N-09 (adiantada do lote 2; saiu como monte de rochas) | Não informadas | Script: fundo e marca fora, contorno `#2a1b2e`, borda de 5 px, 270 px → `jogo/lote-1/rocha_2.png`. Também é o veio vazio, maior | 2026-12-13 |
 | N-12 Ouro cheio | [N-12_ouro_cheio.png](originais/lote-1/N-12_ouro_cheio.png) | Gemini (banana3, como informado) | 2026-12-13 | Não informada | [natureza.md](prompts/natureza.md) N-12, ajustado no chat para seguir a pedra da N-09 | N-09 citada como referência de estilo; se a imagem foi anexada, não foi registrado | Script: marca fora (o fundo já era transparente), contorno escuro trocado por `#2a1b2e` (o marrom mais claro das pepitas ficou), borda de 6 px, 470 px → `jogo/lote-1/ouro_cheio.png`. Também é o veio com pouco ouro, menor e espelhado | 2026-12-13, 2ª versão |
 | E-01 Posto do Alvorecer | [E-01_posto_do_alvorecer.png](originais/lote-1/E-01_posto_do_alvorecer.png) | Gemini (banana3, como informado) | 2026-12-13 | Não informada | [construcoes.md](prompts/construcoes.md) E-01; mudanças da 2ª versão não registradas | Não informadas | Script: fundo e marca fora, contorno `#2a1b2e`, borda de 8 px, 768 px de largura para a base casar com 3 × 3 tiles → `jogo/lote-1/posto_do_alvorecer.png`. Sem bandeira | 2026-12-13, 2ª versão |
+| N-13 Ouro com pouco | [N-13_ouro_com_pouco.png](originais/lote-2/N-13_ouro_com_pouco.png) | Gemini (modelo não informado) | 2026-12-13 | Não informada | [natureza.md](prompts/natureza.md) N-13 | N-12 Ouro cheio (2ª versão), como imagem a editar (indicada no pedido) | Nenhuma ainda | 2026-12-13 |
+| N-14 Ouro vazio | [N-14_ouro_vazio.png](originais/lote-2/N-14_ouro_vazio.png) | Gemini (modelo não informado) | 2026-12-13 | Não informada | [natureza.md](prompts/natureza.md) N-14; a 1ª tentativa ainda tinha ouro, e uma edição dela tirou todo o amarelo | N-12 Ouro cheio (2ª versão); depois, a 1ª tentativa da N-14 (indicada no pedido) | Nenhuma ainda | 2026-12-13, edição da 1ª tentativa |
+| N-02 Pinheiro 2 | [N-02_pinheiro_2.png](originais/lote-2/N-02_pinheiro_2.png) | Gemini (modelo não informado) | 2026-12-13 | Não informada | [natureza.md](prompts/natureza.md) N-02 | N-01 Pinheiro 1 (indicada no pedido) | Nenhuma ainda | 2026-12-13 |
+| N-03 Pinheiro 3 | [N-03_pinheiro_3.jpg](originais/lote-2/N-03_pinheiro_3.jpg) | Gemini (modelo não informado) | 2026-12-13 | Não informada | [natureza.md](prompts/natureza.md) N-03 | N-01 Pinheiro 1 (indicada no pedido) | Nenhuma ainda | 2026-12-13 |
+| N-05 Copa redonda 2 | [N-05_copa_redonda_2.png](originais/lote-2/N-05_copa_redonda_2.png) | Gemini (modelo não informado) | 2026-12-13 | Não informada | [natureza.md](prompts/natureza.md) N-05 | N-04 Copa redonda 1 (indicada no pedido) | Nenhuma ainda | 2026-12-13 |
+| N-06 Copa redonda 3 | [N-06_copa_redonda_3.jpg](originais/lote-2/N-06_copa_redonda_3.jpg) | Gemini (modelo não informado) | 2026-12-13 | Não informada | [natureza.md](prompts/natureza.md) N-06 | N-04 Copa redonda 1 (indicada no pedido) | Nenhuma ainda | 2026-12-13 |
+| N-10 Rocha 3 | [N-10_rocha_3.png](originais/lote-2/N-10_rocha_3.png) | Gemini (modelo não informado) | 2026-12-13 | Não informada | [natureza.md](prompts/natureza.md) N-10 | N-09 Rocha 2 (indicada no pedido) | Nenhuma ainda | 2026-12-13 |
+| N-11 Rocha baixa | [N-11_rocha_baixa.png](originais/lote-2/N-11_rocha_baixa.png) | Gemini (modelo não informado) | 2026-12-13 | Não informada | [natureza.md](prompts/natureza.md) N-11 | N-09 Rocha 2 (indicada no pedido) | Nenhuma ainda | 2026-12-13 |
+| C-09 Chão de floresta | [C-09_chao_de_floresta.png](originais/lote-2/C-09_chao_de_floresta.png) | Gemini (modelo não informado) | 2026-12-13 | Não informada | [chao.md](prompts/chao.md) C-09 | C-01 Grama 1 (indicada no pedido) | Nenhuma ainda | 2026-12-13 |
+| C-06 Grama escura | [C-06_grama_escura.png](originais/lote-2/C-06_grama_escura.png) | Gemini (modelo não informado) | 2026-12-13 | Não informada | [chao.md](prompts/chao.md) C-06 | C-01 Grama 1 (indicada no pedido) | Nenhuma ainda | 2026-12-13 |
+| C-07 Praça humana | [C-07_praca_humana.png](originais/lote-2/C-07_praca_humana.png) | Gemini (modelo não informado) | 2026-12-13 | Não informada | [chao.md](prompts/chao.md) C-07 | C-05 Caminho (indicada no pedido) | Nenhuma ainda | 2026-12-13 |
+| C-08 Praça lagarta | [C-08_praca_lagarta.png](originais/lote-2/C-08_praca_lagarta.png) | Gemini (modelo não informado) | 2026-12-13 | Não informada | [chao.md](prompts/chao.md) C-08 | C-05 Caminho (indicada no pedido) | Nenhuma ainda | 2026-12-13 |
+| C-03 Grama 3 | [C-03_grama_3.png](originais/lote-2/C-03_grama_3.png) | Gemini (modelo não informado) | 2026-12-13 | Não informada | [chao.md](prompts/chao.md) C-03; a 2ª tentativa, numa conversa nova, pediu o mesmo verde da C-01, tufos menores e nada repetido | C-01 Grama 1 (indicada no pedido) | Nenhuma ainda | 2026-12-13, 2ª tentativa |
+| C-04 Grama 4 | [C-04_grama_4.png](originais/lote-2/C-04_grama_4.png) | Gemini (modelo não informado) | 2026-12-13 | Não informada | [chao.md](prompts/chao.md) C-04 | C-01 Grama 1 (indicada no pedido) | Nenhuma ainda | 2026-12-13 |
+| N-15 Enfeites | [N-15_enfeites.png](originais/lote-2/N-15_enfeites.png) | Gemini (modelo não informado) | 2026-12-13 | Não informada | [natureza.md](prompts/natureza.md) N-15; a 2ª versão é uma edição da 1ª para contorno `#2a1b2e` grosso em todas as peças e bases retas | N-07 Toco; depois, a 1ª versão da N-15 (indicada no pedido) | Nenhuma ainda | 2026-12-13, 2ª versão |
 
 - **Pedido:** o ID do arquivo em `prompts/` e qualquer palavra trocada.
 - **Imagens de entrada:** só arte do próprio projeto (folha aprovada, peça aprovada, render provisório), pelo ID ou caminho.
@@ -35,7 +51,7 @@ Uma linha por peça. O lote 1 foi aprovado por Pedro em 2026-12-13. Os originais
 
 ## No jogo
 
-Pontos do pé e tamanhos em `scripts/sprites.gd` (`Sprites.CATALOG`); como são desenhadas em [domains/arte-e-assets.md](../docs/domains/arte-e-assets.md). Ainda sem arte pintada: as sete unidades, o Forte dos lagartos, a Torre de vigia, os estados "pouco" e "vazio" do ouro (hoje variações do ouro cheio e da Rocha 2), o posto ferido e a bandeira do posto.
+Pontos do pé e tamanhos em `scripts/sprites.gd` (`Sprites.CATALOG`); como são desenhadas em [domains/arte-e-assets.md](../docs/domains/arte-e-assets.md). Ainda sem arte pintada: as sete unidades, o Forte dos lagartos, a Torre de vigia, os estados "pouco" e "vazio" do ouro (hoje variações do ouro cheio e da Rocha 2; os originais N-13 e N-14 chegaram no lote 2, ainda sem limpeza), o posto ferido e a bandeira do posto. Nenhuma peça do lote 2 está no jogo.
 
 ## Pendências de limpeza do lote 1
 
@@ -58,3 +74,27 @@ Notas da revisão de cada peça no chat em 2026-12-13, mais o que se vê nos arq
 | N-09 Rocha 2 | Monte de rochas com base no chão; a melhor para as paredes do labirinto. Remover a marca. |
 | N-12 Ouro cheio | 2ª versão: a 1ª foi descartada pela pedra quente demais. A pedra agora é cinza-azulada como as rochas. O contorno das pepitas ainda é marrom: escurecer na limpeza ou manter. |
 | E-01 Posto do Alvorecer | 2ª versão, com contorno mais grosso. A base de pedra em losango mostra a área ocupada e precisa casar com tiles inteiros de 128 × 64 (3 × 3). A bandeira sumiu nesta versão: entra como sprite animado separado no Godot. |
+
+## Pendências de limpeza do lote 2
+
+Notas da revisão de cada peça no chat em 2026-12-13. Nenhuma peça do lote 2 foi limpa ainda.
+
+**Em todas as texturas de chão:** a estrela de canto da ferramenta aparece em quase todas e sai na limpeza. Quase todas repetem o mesmo bloco por dentro a cada metade da imagem (cerca de 1020 px em 2048), como a C-01; a C-04 e a C-07 não repetem. Testes de emenda em 3 × 3 foram feitos na revisão e não estão no repositório.
+
+| ID | O que fazer |
+| --- | --- |
+| N-13 Ouro com pouco | Mesma silhueta da N-12. Conferir o contorno das pepitas, como na N-12. |
+| N-14 Ouro vazio | Sem amarelo nenhum. Nada específico além do padrão. |
+| N-02 Pinheiro 2 | Contorno do tronco e das raízes marrom: trocar por `#2a1b2e`. Mais largo que a N-01 (largura/altura 0,73 contra 0,61). |
+| N-03 Pinheiro 3 | Contorno das raízes marrom, como a N-02. Só existe em JPEG de 832 × 1248. |
+| N-05 Copa redonda 2 | Contorno verde em cerca de 2/3 da copa, como na N-04: trocar por `#2a1b2e`. O tronco ficou um pouco mais longo que "curto". |
+| N-06 Copa redonda 3 | Contorno verde na copa, como a N-04 e a N-05. Margem lateral apertada, sem corte. Só existe em JPEG de 832 × 1248. |
+| N-10 Rocha 3 | Mesma pedra da N-09. Base em dois lóbulos, assenta no chão. |
+| N-11 Rocha baixa | Topo claro grande, por isso fica um pouco mais clara no conjunto. |
+| C-09 Chão de floresta | Emenda boa; faixas escuras horizontais leves aparecem na repetição. |
+| C-06 Grama escura | Mesmo desenho de manchas da C-09 (provável conversa do Gemini reaproveitada): alternar as duas no jogo pode mostrar o padrão. |
+| C-07 Praça humana | Um pouco mais amarelada que a pedra clara da base do E-01: ajustar se destoar no jogo. |
+| C-08 Praça lagarta | Mesmo desenho de manchas da C-05, mas mais escura e com palha. A emenda de cima com a de baixo deixa uma linha clara leve no 3 × 3: suavizar. |
+| C-03 Grama 3 | Cor quase igual à C-01; tufos pequenos e espalhados. |
+| C-04 Grama 4 | Sem repetição interna; os trevos são o que mais se nota quando ela se repete no mapa. |
+| N-15 Enfeites | Folha com dez peças (três flores, dois tufos de grama, dois pares de cogumelos, dois grupos de pedrinhas, lascas): separar cada uma. Contorno já em ameixa escuro. |

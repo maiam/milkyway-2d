@@ -4,7 +4,13 @@ Mudanças por PR, da mais recente para a mais antiga. Formato inspirado em [Keep
 
 ## Não lançado
 
-### Pedidos de arte para o lote 2
+### Originais do lote 2
+
+- 15 peças geradas pelo Pedro no Gemini e aprovadas por ele em 2026-12-13, sem limpeza, em `assets/originais/lote-2/` (fora do build pelo `.gdignore`): N-02, N-03, N-05, N-06, N-10, N-11, N-13, N-14, N-15, C-03, C-04, C-06, C-07, C-08, C-09.
+- `assets/ORIGEM.md`: uma linha por peça do lote 2, ferramenta do lote 2 e "Pendências de limpeza do lote 2".
+- Corrige a situação da decisão dos pedidos do lote 2 para vigente ([DECISIONS](DECISIONS.md)) e o número do PR abaixo.
+
+### Pedidos de arte para o lote 2 (PR #17, `5291d7c`)
 
 - Estilo base passa a pedir `thick uniform dark plum outline (#2a1b2e) on every outer edge` e só realces pintados, sem estrelas; negativo ganha `sparkles, star shapes, ... brown outlines, colored outlines, thin outlines`.
 - Fundo branco liso em todos os enquadramentos (era cinza-claro), e dica de uso do Gemini por conversa.
