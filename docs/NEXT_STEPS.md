@@ -7,7 +7,6 @@
 
 - **Visual 2D isométrico (proposto).** Se Pedro aceitar a [ADR 0004](adr/0004-visual-2d-isometrico.md), seguir as sete etapas de [plans/visual-2d-isometrico.md](plans/visual-2d-isometrico.md), começando pela base 2D com arte provisória. A etapa 2 (fatia de estilo) espera a aprovação dele antes da produção de arte.
 - **Lote 1 no jogo antes da etapa 1 ([ADR 0005](adr/0005-lote-1-na-cena-3d.md), aceita).** Pedro aceitou o passo intermediário no merge do PR #14; a ADR caduca quando a etapa 1 da ADR 0004 sair.
-- **Conferir os termos do Gemini.** O lote 1 foi feito no Gemini ("banana3", como Pedro informou). Falta confirmar nos termos do Google, para o plano usado, se o uso comercial é permitido e de quem é o resultado, e anotar em [`assets/ORIGEM.md`](../assets/ORIGEM.md). O plano pedia isso antes de a arte entrar no jogo; as peças entraram a pedido do Pedro, num PR sem publicação. Nada deve ser publicado ou vendido antes.
 - **Arte que falta para o que já está no jogo.** Ouro pela metade e vazio, posto ferido e bandeira do posto, e um tamanho maior para as unidades quando a arte delas chegar.
 - **Ajustar os pedidos antes do lote 2.** Pôr a cor do contorno (`#2a1b2e`) no estilo base e "thick uniform outline" no enquadramento das construções, porque o contorno variou de peça para peça no lote 1. Transições entre terrenos continuam por shader no Godot, sem peça de arte, a menos que fiquem ruins no jogo.
 

@@ -4,6 +4,10 @@ Mudanças por PR, da mais recente para a mais antiga. Formato inspirado em [Keep
 
 ## Não lançado
 
+### Finalidade do jogo
+
+- Registra que o jogo é educativo, de uso pessoal e sem fins comerciais, por decisão do Pedro. A conferência de uso comercial dos termos do Gemini sai das pendências ([PROJECT_CONTEXT](PROJECT_CONTEXT.md), [DECISIONS](DECISIONS.md), `assets/ORIGEM.md`).
+
 ### Lote 1 no jogo (PR #14, `dde7dd1`)
 
 - Câmera ortográfica isométrica 2:1 no lugar da perspectiva a 50°: um tile vira o losango de 128 × 64 px do plano no zoom 1 (`scripts/iso.gd`). Zoom de 5,5 a 26 tiles de altura; setas e bordas andam na direção da tela.
