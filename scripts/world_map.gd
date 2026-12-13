@@ -10,6 +10,19 @@ signal cell_changed(cell: Vector2i)
 enum Cell { OPEN, TREE, ROCK, BUILDING, GOLD, STUMP }
 
 const CHUNK := 16
+## Ground shader texture -> file under assets/jogo/ (cleaned by
+## tools/clean_art.py). See shaders/ground.gdshader.
+const GROUND_TEXTURES := {
+	"grass_a": "lote-1/grama_1.jpg",
+	"grass_b": "lote-1/grama_2.jpg",
+	"grass_c": "lote-2/grama_3.jpg",
+	"grass_d": "lote-2/grama_4.jpg",
+	"grass_dark": "lote-2/grama_escura.jpg",
+	"forest_floor": "lote-2/chao_de_floresta.jpg",
+	"path": "lote-1/caminho.jpg",
+	"human_plaza": "lote-2/praca_humana.jpg",
+	"lizard_plaza": "lote-2/praca_lagarta.jpg",
+}
 
 var size := Rules.MAP_SIZE
 var cells := PackedByteArray()
@@ -17,6 +30,7 @@ var tree_stock := {} # Vector2i -> int
 var tree_species := {} # Vector2i -> int
 var rock_variant := {} # Vector2i -> int
 var mine_spots: Array[Vector2i] = [] # top-left cells of 2x2 mines
+var decorations := {} # Vector2i -> sprite id (flowers, tufts...), visual only
 var player_base := Vector2i(11, 84)
 var enemy_base := Vector2i(84, 11)
 var astar := AStarGrid2D.new()
@@ -35,6 +49,7 @@ func generate(seed_text: String = Rules.MAP_SEED) -> void:
 	tree_species.clear()
 	rock_variant.clear()
 	mine_spots.clear()
+	decorations.clear()
 	_carve_maze()
 	_clear_disc(player_base, 8.5)
 	_clear_disc(enemy_base, 8.5)
@@ -53,6 +68,7 @@ func generate(seed_text: String = Rules.MAP_SEED) -> void:
 					tree_species[c] = 0 if _rng.randf() < 0.55 else 1
 				Cell.ROCK:
 					rock_variant[c] = _rng.randi_range(0, 2)
+	_place_decorations()
 	_build_astar()
 	_rebuild_visuals()
 
@@ -234,6 +250,63 @@ func _fill_unreachable() -> void:
 
 func _near_base(c: Vector2i, radius: float) -> bool:
 	return c.distance_to(player_base) < radius or c.distance_to(enemy_base) < radius
+
+
+## Small painted decorations (N-15) on open ground, chosen once from the
+## generated map: mushrooms and wood chips at the forest edge, pebbles by
+## the rocks, flowers and grass tufts in the open rooms. They never block
+## and stay off the base plazas. Uses cell hashes, not the map's RNG, so the
+## map itself is the same as before they existed.
+func _place_decorations() -> void:
+	var center := Vector2(size, size) * 0.5
+	for y in range(2, size - 2):
+		for x in range(2, size - 2):
+			var c := Vector2i(x, y)
+			if get_cell(c) != Cell.OPEN:
+				continue
+			if Vector2(c).distance_to(player_base) < 6.5 or Vector2(c).distance_to(enemy_base) < 6.5 \
+					or Vector2(c).distance_to(center) < 4.5:
+				continue
+			var trees := 0
+			var rocks := 0
+			for dy in range(-1, 2):
+				for dx in range(-1, 2):
+					match get_cell(c + Vector2i(dx, dy)):
+						Cell.TREE:
+							trees += 1
+						Cell.ROCK:
+							rocks += 1
+			var roll := (hash(Vector3i(x, y, 7)) & 1023) / 1024.0
+			var pick := (hash(Vector3i(x, y, 11)) & 1023) / 1024.0
+			var id := ""
+			if trees > 0 and roll < Rules.DECOR_EDGE_CHANCE:
+				id = _pick(pick, ["mushrooms_big", "mushrooms_small", "tuft_tall", "tuft_short", "wood_chips", "flowers_white"])
+			elif rocks > 0 and roll < Rules.DECOR_EDGE_CHANCE:
+				id = _pick(pick, ["pebbles_1", "pebbles_2", "pebbles_1", "tuft_short"])
+			elif trees == 0 and rocks == 0 and roll < Rules.DECOR_OPEN_CHANCE:
+				id = _pick(pick, ["flowers_white", "flowers_yellow", "flowers_pink", "tuft_tall", "tuft_short"])
+			if id != "":
+				decorations[c] = id
+
+
+static func _pick(t: float, ids: Array) -> String:
+	return ids[mini(int(t * ids.size()), ids.size() - 1)]
+
+
+## Painted drawing for a tree cell: the species picks pine or round tree,
+## a hash of the cell picks one of its three drawings.
+func tree_sprite(c: Vector2i) -> String:
+	var list: Array[String] = Sprites.PINES if tree_species.get(c, 0) == 0 else Sprites.ROUND_TREES
+	return list[hash(Vector3i(c.x, c.y, 3)) % list.size()]
+
+
+## Painted drawing for a rock cell. The rock pile (rock_2) stays the most
+## common, since it reads best as a labyrinth wall.
+func rock_sprite(c: Vector2i) -> String:
+	var roll := hash(Vector3i(c.x, c.y, 5)) % 10
+	if rock_variant.get(c, 0) == 1:
+		return "rock_1" if roll < 6 else "rock_low"
+	return "rock_2" if roll < 7 else "rock_3"
 
 
 # --- Grid access -----------------------------------------------------------
@@ -497,15 +570,21 @@ func _build_chunk(key: Vector2i) -> void:
 			var shadow := 0.0
 			match get_cell(c):
 				Cell.TREE:
-					id = "pine" if tree_species.get(c, 0) == 0 else "round_tree"
+					id = tree_sprite(c)
 					shadow = 1.0
 				Cell.ROCK:
-					id = "rock_1" if rock_variant.get(c, 0) == 1 else "rock_2"
+					id = rock_sprite(c)
 					scale = 0.95 + ((h >> 24) & 127) / 127.0 * 0.15
 					shadow = 1.1
 				Cell.STUMP:
 					id = "stump"
 					shadow = 0.7
+				Cell.OPEN:
+					if not decorations.has(c):
+						continue
+					id = decorations[c]
+					jitter *= 2.0
+					scale = 0.85 + ((h >> 24) & 127) / 127.0 * 0.3
 				_:
 					continue
 			if not buckets.has(id):
@@ -513,7 +592,8 @@ func _build_chunk(key: Vector2i) -> void:
 			var pos := Vector3(x + 0.5 + jitter.x, 0.0, y + 0.5 + jitter.y)
 			var tint := 0.92 + (((h >> 4) & 63) / 63.0) * 0.12
 			buckets[id].append([Transform3D(Sprites.basis(flip, scale), pos), tint])
-			shadows.append(Transform3D(Basis.from_scale(Vector3.ONE * shadow * scale), pos + Vector3(0, 0.01, 0)))
+			if shadow > 0.0:
+				shadows.append(Transform3D(Basis.from_scale(Vector3.ONE * shadow * scale), pos + Vector3(0, 0.01, 0)))
 	for id in buckets:
 		var items: Array = buckets[id]
 		# Far to near, so the soft edges of nearer sprites blend over farther ones.
@@ -574,18 +654,18 @@ func _build_ground() -> MeshInstance3D:
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://shaders/ground.gdshader")
 	mat.set_shader_parameter("terrain", ImageTexture.create_from_image(terrain_image()))
+	mat.set_shader_parameter("terrain_b", ImageTexture.create_from_image(terrain_image_b()))
 	mat.set_shader_parameter("map_size", float(size))
 	mat.set_shader_parameter("shift", shift)
-	mat.set_shader_parameter("grass_a", load("res://assets/jogo/lote-1/grama_1.jpg"))
-	mat.set_shader_parameter("grass_b", load("res://assets/jogo/lote-1/grama_2.jpg"))
-	mat.set_shader_parameter("path", load("res://assets/jogo/lote-1/caminho.jpg"))
+	for param in GROUND_TEXTURES:
+		mat.set_shader_parameter(param, load("res://assets/jogo/" + GROUND_TEXTURES[param]))
 	node.material_override = mat
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return node
 
 
-## Terrain kinds per cell for the ground shader: R path (player base and the
-## central plaza), G forest floor, B rock floor, A lizard plaza.
+## Terrain kinds per cell for the ground shader: R path (central plaza),
+## G forest floor, B rock floor, A lizard plaza.
 func terrain_image() -> Image:
 	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
 	var center := Vector2(size, size) * 0.5
@@ -598,10 +678,31 @@ func terrain_image() -> Image:
 					px.g = 1.0
 				Cell.ROCK:
 					px.b = 1.0
-			if Vector2(c).distance_to(player_base) < 5.5 or Vector2(c).distance_to(center) < 4.0:
+			if Vector2(c).distance_to(center) < 4.0:
 				px.r = 1.0
 			if Vector2(c).distance_to(enemy_base) < 5.5:
 				px.a = 1.0
+			img.set_pixel(x, y, px)
+	return img
+
+
+## Second terrain image: R human plaza (flagstone around the Posto),
+## G how close the cell is to forest or rock (dark grass), 1 next to it.
+func terrain_image_b() -> Image:
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	for y in size:
+		for x in size:
+			var c := Vector2i(x, y)
+			var px := Color(0, 0, 0, 1)
+			if Vector2(c).distance_to(player_base) < 5.5:
+				px.r = 1.0
+			if get_cell(c) in [Cell.OPEN, Cell.GOLD, Cell.BUILDING]:
+				var best := 9.0
+				for dy in range(-2, 3):
+					for dx in range(-2, 3):
+						if get_cell(c + Vector2i(dx, dy)) in [Cell.TREE, Cell.STUMP, Cell.ROCK]:
+							best = minf(best, Vector2(dx, dy).length())
+				px.g = clampf(1.0 - (best - 1.0) / 1.9, 0.0, 1.0)
 			img.set_pixel(x, y, px)
 	return img
 

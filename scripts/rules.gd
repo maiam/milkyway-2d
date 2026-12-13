@@ -15,6 +15,8 @@ const MAP_SEED := "alvorecer"
 const MAZE_CELL := 8 # tiles per maze room
 const MAZE_LOOP_CHANCE := 0.22 # extra connections so there is more than one route
 const ROCK_THRESHOLD := 0.28 # noise level above which a wall tile is rock instead of forest
+const DECOR_EDGE_CHANCE := 0.16 # open tiles next to forest or rock that get a decoration (visual only)
+const DECOR_OPEN_CHANCE := 0.06 # open tiles in the middle of a room that get flowers or a tuft
 
 # --- Sides -----------------------------------------------------------------
 const PLAYER := "humans"

@@ -1,23 +1,39 @@
-// Ground: painted grass and path textures (assets/jogo/lote-1) blended per
+// Ground: painted textures (assets/jogo/lote-1 and lote-2) blended per
 // terrain kind with a noise-warped mask, so there are no transition tiles.
+// Four grasses mix in large soft patches; dark grass rings forest and rock;
+// forest floor lies under the groves; cream flagstone around the Posto,
+// trampled mud around the lizard fort, dirt path on the central plaza.
 // The plane is drawn below y = 0 (Iso.GROUND_DROP); `shift` moves the
 // texture back so the map lines up with y = 0 on screen. See ADR 0005.
 shader_type spatial;
 render_mode unshaded, cull_back;
 
+// R central path, G forest, B rock, A lizard plaza.
 uniform sampler2D terrain : filter_linear, repeat_disable;
+// R human plaza, G edge of forest or rock (dark grass).
+uniform sampler2D terrain_b : filter_linear, repeat_disable;
 uniform sampler2D grass_a : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D grass_b : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D grass_c : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D grass_d : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D grass_dark : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D forest_floor : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D path : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D human_plaza : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D lizard_plaza : source_color, filter_linear_mipmap, repeat_enable;
 uniform float map_size = 96.0;
 uniform float shift = 0.0;
 // Tiles covered by one copy of each texture.
 uniform float grass_a_tiles = 5.5;
 uniform float grass_b_tiles = 3.5;
+uniform float grass_c_tiles = 6.0;
+uniform float grass_d_tiles = 7.0;
+uniform float grass_dark_tiles = 5.0;
+uniform float forest_tiles = 4.0;
 uniform float path_tiles = 5.5;
-uniform vec3 forest_tint = vec3(0.56, 0.72, 0.52);
-uniform vec3 rock_tint = vec3(0.66, 0.72, 0.68);
-uniform vec3 lizard_tint = vec3(0.86, 0.8, 0.62);
+uniform float human_plaza_tiles = 3.0;
+uniform float lizard_plaza_tiles = 4.5;
+uniform vec3 rock_tint = vec3(0.78, 0.84, 0.86);
 uniform vec3 outside = vec3(0.1, 0.2, 0.12);
 
 varying vec2 map_xz;
@@ -37,6 +53,10 @@ float value_noise(vec2 p) {
 	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
 
+float band(float v, float edge) {
+	return smoothstep(0.5 - edge, 0.5 + edge, v);
+}
+
 void vertex() {
 	map_xz = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz + vec2(shift);
 }
@@ -45,23 +65,31 @@ void fragment() {
 	vec2 p = map_xz;
 	float n1 = value_noise(p * 0.35);
 	float n2 = value_noise(p * 1.3 + 17.0);
-	// Two grasses mixed in large soft patches break up the repetition.
+	float n3 = value_noise(p * 0.22 + 91.0);
+	float n4 = value_noise(p * 0.13 + 33.0);
+	// Four grasses in large soft patches, each copy turned or offset
+	// differently, so no one texture repeats in a grid.
 	vec3 ga = texture(grass_a, p / grass_a_tiles).rgb;
 	vec3 gb = texture(grass_b, p.yx / grass_b_tiles + 0.37).rgb;
-	vec3 color = mix(ga, gb, smoothstep(0.35, 0.65, n1));
+	vec3 gc = texture(grass_c, vec2(-p.x, p.y) / grass_c_tiles + 0.21).rgb;
+	vec3 gd = texture(grass_d, vec2(p.y, -p.x) / grass_d_tiles + 0.63).rgb;
+	vec3 color = mix(mix(ga, gb, smoothstep(0.35, 0.65, n1)), mix(gc, gd, smoothstep(0.4, 0.6, n3)), smoothstep(0.3, 0.7, n4));
 	// Wobbly edges between terrain kinds.
 	vec2 warp = (vec2(n2, value_noise(p * 1.3 + 51.0)) - 0.5) * 0.9;
-	vec4 kind = texture(terrain, (p + warp) / map_size);
+	vec2 uv = (p + warp) / map_size;
+	vec4 kind = texture(terrain, uv);
+	vec4 kind_b = texture(terrain_b, uv);
 	float edge = 0.08 + n2 * 0.1;
-	float forest = smoothstep(0.5 - edge, 0.5 + edge, kind.g);
-	float rock = smoothstep(0.5 - edge, 0.5 + edge, kind.b);
-	float plaza = smoothstep(0.5 - edge, 0.5 + edge, kind.r);
-	float lizard = smoothstep(0.5 - edge, 0.5 + edge, kind.a);
-	color = mix(color, color * forest_tint, forest);
-	color = mix(color, color * rock_tint, rock);
-	vec3 dirt = texture(path, p / path_tiles).rgb;
-	color = mix(color, dirt, plaza);
-	color = mix(color, dirt * lizard_tint, lizard);
+	float forest = band(kind.g, edge);
+	float rock = band(kind.b, edge);
+	float near = smoothstep(0.1, 0.6, kind_b.g);
+	vec3 dark = texture(grass_dark, p.yx / grass_dark_tiles + 0.11).rgb;
+	color = mix(color, dark, near * (0.55 + 0.45 * n2));
+	color = mix(color, texture(forest_floor, p / forest_tiles).rgb, forest);
+	color = mix(color, dark * rock_tint, rock);
+	color = mix(color, texture(path, p / path_tiles).rgb, band(kind.r, edge));
+	color = mix(color, texture(human_plaza, p / human_plaza_tiles).rgb, band(kind_b.r, edge * 0.6));
+	color = mix(color, texture(lizard_plaza, p / lizard_plaza_tiles).rgb, band(kind.a, edge));
 	// Outside the map: dark forest.
 	vec2 inside = step(vec2(0.0), p) * step(p, vec2(map_size));
 	color = mix(outside, color, inside.x * inside.y);

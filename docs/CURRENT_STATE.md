@@ -1,11 +1,11 @@
 # Estado atual
 
 > Documento vivo. Atualize a cada PR que mude comportamento, estrutura ou dívidas.
-> Última revisão: 2026-12-13, sobre o commit `fa0cf5d` (revisão de docs: status da ADR 0004, ferramenta de IA, capturas; jogo sem mudança desde o PR #14).
+> Última revisão: 2026-12-13, sobre o commit `4b31515` (lote 2 no jogo, PR #19; revisão de docs: status da ADR 0004, ferramenta de IA, capturas).
 
 ## Resumo
 
-O jogo agora é um projeto Godot 4.8 exportado para a web ([ADR 0003](adr/0003-implementacao-godot.md)). A partida roda de ponta a ponta: humanos contra homens-lagarto num mapa de 96 × 96 tiles em labirinto de árvores, rochas e veios de ouro, com câmera de RTS, busca de caminho, colisão, HUD visível, minimapa, pausa, vitória, derrota e reinício. A câmera é isométrica 2:1, e o cenário (grama, caminho, árvores, tocos, rochas, ouro) e o Posto do Alvorecer usam a arte pintada do lote 1 ([ADR 0005](adr/0005-lote-1-na-cena-3d.md)); unidades, forte, torre e efeitos continuam 3D procedural no estilo cartoon da [ADR 0002](adr/0002-migracao-para-godot-e-mundo-grande.md). O código Phaser saiu do repositório (último commit com ele: `abcb70a`).
+O jogo agora é um projeto Godot 4.8 exportado para a web ([ADR 0003](adr/0003-implementacao-godot.md)). A partida roda de ponta a ponta: humanos contra homens-lagarto num mapa de 96 × 96 tiles em labirinto de árvores, rochas e veios de ouro, com câmera de RTS, busca de caminho, colisão, HUD visível, minimapa, pausa, vitória, derrota e reinício. A câmera é isométrica 2:1, e o cenário (chão, árvores, tocos, rochas, ouro nos três estados, enfeites) e o Posto do Alvorecer usam a arte pintada dos lotes 1 e 2 ([ADR 0005](adr/0005-lote-1-na-cena-3d.md)); unidades, forte, torre e efeitos continuam 3D procedural no estilo cartoon da [ADR 0002](adr/0002-migracao-para-godot-e-mundo-grande.md). O código Phaser saiu do repositório (último commit com ele: `abcb70a`).
 
 ## O que funciona
 
@@ -18,13 +18,13 @@ O jogo agora é um projeto Godot 4.8 exportado para a web ([ADR 0003](adr/0003-i
 | Construções | Funciona | Posto, forte e torre de vigia posicionada pelo jogador. Ver [domains/construcoes.md](domains/construcoes.md) |
 | Mapa e câmera | Funciona | Labirinto gerado, caminho por A*, câmera isométrica com pan, zoom, bordas e minimapa. Ver [domains/mapa-e-camera.md](domains/mapa-e-camera.md) |
 | Controles | Funciona | Mouse, teclado e toque (toque, arrastar, pinça). Ver [domains/interface-e-controles.md](domains/interface-e-controles.md) |
-| Arte | Em transição | Cenário e posto em sprites pintados do lote 1; unidades, forte e torre em modelos procedurais com toon e contorno. Ver [domains/arte-e-assets.md](domains/arte-e-assets.md) |
+| Arte | Em transição | Cenário e posto em sprites pintados dos lotes 1 e 2; unidades, forte e torre em modelos procedurais com toon e contorno. Ver [domains/arte-e-assets.md](domains/arte-e-assets.md) |
 | Build web | Funciona | `tools/build_web.sh` e CI em `.github/workflows/web.yml`. Ver [OPERATIONS.md](OPERATIONS.md) |
-| Testes | Básico | `tests/smoke_test.gd`, 24 checagens (regras, mapa e vista isométrica), roda sem tela |
+| Testes | Básico | `tests/smoke_test.gd`, 26 checagens (regras, mapa, enfeites, vista isométrica e estados do ouro), roda sem tela |
 
 ## O que não existe
 
-- Arte pintada para unidades, forte, torre, estados do ouro, posto ferido e bandeira. Dez peças do lote 1 estão no jogo; a folha do Operário é só referência. As 15 peças do lote 2 (chão, árvores, rochas, ouro com pouco e vazio, enfeites) foram geradas pelo Pedro e aprovadas em 2026-12-13; os originais estão em `assets/originais/lote-2/`, sem limpeza e fora do jogo. A ferramenta foi o Gemini (Pedro escreveu "banana3"), e o jogo é educativo e de uso pessoal, sem fins comerciais.
+- Arte pintada para unidades, forte, torre, posto ferido e bandeira. Dez peças do lote 1 e as 15 do lote 2 estão no jogo; a folha do Operário é só referência. A ferramenta foi o Gemini (Pedro escreveu "banana3"), e o jogo é educativo e de uso pessoal, sem fins comerciais.
 - Cena `Node2D` da etapa 1 da [ADR 0004](adr/0004-visual-2d-isometrico.md): a vista isométrica de hoje é feita com a cena 3D ([ADR 0005](adr/0005-lote-1-na-cena-3d.md)).
 - Publicação: o workflow sabe publicar no GitHub Pages, mas só quando alguém roda à mão com "deploy" marcado. Nada foi publicado.
 - Herói ou líder humano (o Chefe lagarto não tem par).
@@ -40,17 +40,20 @@ O jogo agora é um projeto Godot 4.8 exportado para a web ([ADR 0003](adr/0003-i
 4. **Build web grande.** Cerca de 32 MB (motor em WebAssembly). O primeiro carregamento no celular pode demorar.
 5. **Acessibilidade.** Antes o HUD era só para leitor de tela; agora é só visual. Nenhum dos dois cobre os dois públicos.
 6. **Recurso inimigo sem uso.** O estoque dos lagartos sobe e não serve para nada ainda.
-7. **Originais de arte pesam no repositório.** Os 11 originais do lote 1 somam cerca de 33 MB. Não entram no build (`assets/originais/.gdignore`), mas todo clone baixa. Se os próximos lotes forem do mesmo tamanho, vale decidir entre Git LFS ou guardar os originais fora do repositório.
+7. **Originais de arte pesam no repositório.** Os originais dos lotes 1 e 2 somam cerca de 72 MB. Não entram no build (`assets/originais/.gdignore`), mas todo clone baixa. Decidir antes do lote 3 entre continuar no Git, Git LFS ou guardar os originais fora do repositório.
 8. **ADR 0004 parcialmente aceita.** A arte com IA e limpeza está em uso; a troca da cena 3D por `Node2D` continua proposta. O plano em etapas saiu de ordem (seção "Andamento" em [plans/visual-2d-isometrico.md](plans/visual-2d-isometrico.md)).
-9. **Dois estilos lado a lado.** Unidades, forte e torre em 3D cartoon ao lado do cenário pintado, até chegar a arte deles. As unidades também ficam pequenas perto do posto pintado.
+9. **Dois estilos lado a lado.** Unidades, forte e torre em 3D cartoon ao lado do cenário pintado, até chegar a arte deles. As unidades também ficam pequenas perto do posto pintado, e o forte 3D destoa mais agora que a terra em volta dele é pintada.
 10. **ADR 0005 contraria a 0004 por um tempo.** A cena 3D continua, com câmera isométrica e sprites, em vez da cena `Node2D` da etapa 1. Caduca quando a etapa 1 sair.
 11. **Termos do Gemini não conferidos.** Não é pendência enquanto o jogo for educativo e de uso pessoal (decisão do Pedro em 2026-12-13). Vira pendência se o jogo passar a ter fins comerciais.
 12. **Minimapa quadrado e vista em losango.** O minimapa continua com o norte para cima; a vista mostra o norte no alto à direita.
+13. **Praça do posto e base do posto em tons diferentes.** A praça humana (C-07) é mais clara e quente que a pedra cinza-azulada da base do posto. Não destoou nas capturas; ajustar a cor no script se incomodar no jogo.
 
 ## Verificação feita nesta revisão
 
-- Revisão de docs (2026-12-13, commit `fa0cf5d`): `godot --headless --import` sem erros de script e `SMOKE OK` (24/24) com o Godot 4.8 sem tela; com `docs/capturas/.gdignore`, o Godot não cria mais `.import` para as capturas.
-- `godot --headless --import` sem erros de script; teste de fumaça `SMOKE OK` (24/24), no PR do lote 1.
+- `godot --headless --import` sem erros de script; teste de fumaça `SMOKE OK` (26/26), no PR do lote 2.
+- Quadros do lote 2 no jogo renderizados sem tela (Xvfb + OpenGL 3): praça do posto, forte lagarto, floresta mista e vista de longe ([capturas](capturas/)).
+- Lote 1 regerado pelo script do lote 2: todas as peças idênticas byte a byte, menos a N-04, de propósito (contorno da copa).
+- Revisão de docs (2026-12-13, sobre `fa0cf5d`): `godot --headless --import` sem erros de script e `SMOKE OK` (24/24) com o Godot 4.8 sem tela; com `docs/capturas/.gdignore`, o Godot não cria mais `.import` para as capturas.
 - Quadros do lote 1 no jogo renderizados sem tela (Xvfb + OpenGL 3): posto, florestas, rochas, ouro, chão e o forte lagarto, em três zooms.
 - Quadros renderizados sem tela (Xvfb + OpenGL 3) para conferir arte, mapa, seleção e HUD.
 - Export web aberto em Chromium sem tela (WebGL 2): carrega sem erros de página; em modo celular (900 × 420, toque) o HUD aparece e um toque na carta da torre entra no modo de posicionamento.

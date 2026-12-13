@@ -1,7 +1,7 @@
 # Plano: visual 2D isométrico
 
 > Documento vivo. Plano da [ADR 0004](../adr/0004-visual-2d-isometrico.md) (parcialmente aceita: arte com IA em uso; troca da cena ainda proposta).
-> Última revisão: 2026-12-13, sobre o commit `fa0cf5d`.
+> Última revisão: 2026-12-13, sobre o commit `4b31515`.
 
 O jogo troca a cena 3D procedural por um mundo 2D isométrico com arte pintada, sem mexer nas regras. As capturas do Top Heroes que Pedro mandou são só referência de estilo: não entram no repositório e nada é traçado, recortado ou gerado a partir delas.
 
@@ -69,7 +69,7 @@ A ordem real saiu diferente da planejada:
 
 - **Etapa 1:** não feita. Pela [ADR 0005](../adr/0005-lote-1-na-cena-3d.md), a arte entrou na cena 3D com câmera isométrica e sprites. Fazer ou não a cena `Node2D` antes da arte das unidades está em decisão.
 - **Etapa 2:** em parte. Chão, bosque, ouro e Posto estão no jogo (lote 1, PR #14); falta o Operário animado.
-- **Etapa 3:** adiantada. O lote 2 (mais árvores e rochas, ouro nos três estados, enfeites e chãos) está no PR #19, à espera do merge. Transições continuam por shader.
+- **Etapa 3:** adiantada. O lote 2 (mais árvores e rochas, ouro nos três estados, enfeites e chãos) entrou no jogo no PR #19 (`4b31515`). Transições continuam por shader.
 - **Etapas 4 a 7:** não começadas.
 
 ## O que muda no código
