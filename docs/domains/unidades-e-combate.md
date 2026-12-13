@@ -1,7 +1,7 @@
 # Domínio: unidades e combate
 
 > Fonte de verdade: `UNITS` e `MELEE_REACH` em `scripts/rules.gd`; `command`, `_think`, `_auto_target`, `_attack`, `_hit`, `_follow` e `_separate` em `scripts/match.gd`; seleção em `scripts/player_input.gd`.
-> Última revisão: 2026-12-13, sobre a branch `godot-mapa-grande`.
+> Última revisão: 2026-12-13, sobre o commit `ac13281` (PR #8).
 
 ## Tipos de unidade
 

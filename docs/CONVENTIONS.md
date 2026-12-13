@@ -1,7 +1,7 @@
 # Convenções
 
 > Documento vivo. Registra os padrões que o código segue e os que valem daqui para frente.
-> Última revisão: 2026-12-13, sobre a branch `godot-mapa-grande`.
+> Última revisão: 2026-12-13, sobre o commit `ac13281` (PR #8).
 
 ## Idioma
 

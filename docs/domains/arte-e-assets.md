@@ -1,7 +1,7 @@
 # Domínio: arte e assets
 
 > Fonte de verdade: `scripts/art.gd` (paleta, modelos, materiais), `shaders/`, `scripts/world_map.gd` (chão e MultiMesh), `scripts/effects.gd`.
-> Última revisão: 2026-12-13, sobre a branch `godot-mapa-grande`.
+> Última revisão: 2026-12-13, sobre o commit `ac13281` (PR #8).
 
 ## Direção
 

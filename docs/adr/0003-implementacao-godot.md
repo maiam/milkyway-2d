@@ -2,7 +2,7 @@
 
 - **Status:** aceita
 - **Data:** 2026-12-13
-- **Decidido por:** Claude, na implementação da [ADR 0002](0002-migracao-para-godot-e-mundo-grande.md), aguardando revisão de Pedro no PR
+- **Decidido por:** Claude, na implementação da [ADR 0002](0002-migracao-para-godot-e-mundo-grande.md), aprovada por Pedro no merge do PR #8
 - **Resolve:** os "Pontos a definir na implementação" da ADR 0002
 
 ## Contexto

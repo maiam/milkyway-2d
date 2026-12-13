@@ -1,6 +1,6 @@
 # ADR 0002: Migração para Godot, mundo grande e nova direção de arte
 
-- **Status:** aceita; implementada na branch `godot-mapa-grande` (ver [ADR 0003](0003-implementacao-godot.md))
+- **Status:** aceita; implementada no PR #8 (commit `ac13281`) (ver [ADR 0003](0003-implementacao-godot.md))
 - **Data:** 2026-12-13
 - **Decidido por:** Pedro
 - **Substitui:** a migração para Vite + TypeScript + câmera do Phaser proposta em [ADR 0001](0001-arquitetura-atual.md) e no NEXT_STEPS anterior

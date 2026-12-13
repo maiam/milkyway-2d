@@ -4,7 +4,13 @@ Mudanças por PR, da mais recente para a mais antiga. Formato inspirado em [Keep
 
 ## Não lançado
 
-### Migração para Godot (branch `godot-mapa-grande`)
+### Documentação
+
+- Atualiza a documentação viva depois do merge do PR #8: referências à branch viram o commit `ac13281`, ADR 0003 marcada como aprovada e o build web na `main` registrado como verificado no CI.
+
+## 2026-12-13
+
+### PR #8: Migra o jogo para Godot com mapa grande em labirinto e humanos contra homens-lagarto
 
 - O jogo passa a ser um projeto Godot 4.8 em GDScript, com export web sem threads ([ADR 0003](adr/0003-implementacao-godot.md)).
 - Mapa de 96 × 96 tiles gerado por semente, em labirinto de árvores, rochas e 11 veios de ouro; cortar árvores abre caminhos.
@@ -17,8 +23,6 @@ Mudanças por PR, da mais recente para a mais antiga. Formato inspirado em [Keep
 - Teste de fumaça das regras (`tests/smoke_test.gd`), `tools/build_web.sh`, `tools/preview.sh` e CI do build web (publicação só manual).
 - Removidos `game.js`, `index.html`, `style.css`, `package.json`, `package-lock.json` e `assets/` do Phaser (histórico até `abcb70a`).
 - Documentação viva atualizada para a versão Godot; ADR 0002 marcada como implementada, ADR 0001 como substituída.
-
-## 2026-12-13
 
 ### PR #7: Documentação viva
 

@@ -1,7 +1,7 @@
 # Domínio: economia e recursos
 
 > Fonte de verdade: `START_RESOURCES`, `CARGO`, `TREE_STOCK`, `GOLD_STOCK`, `CHOP_TIME`, `DELIVER_COOLDOWN`, `COSTS` em `scripts/rules.gd`; `buy`, `_gather`, `_work` e `_deliver` em `scripts/match.gd`; `harvest_tree` e `nearest_tree` em `scripts/world_map.gd`.
-> Última revisão: 2026-12-13, sobre a branch `godot-mapa-grande`.
+> Última revisão: 2026-12-13, sobre o commit `ac13281` (PR #8).
 
 ## Recursos
 

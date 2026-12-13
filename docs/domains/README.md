@@ -1,6 +1,6 @@
 # Domínios do jogo
 
-Cada página descreve as regras de um domínio como estão no código (Godot, branch `godot-mapa-grande`) e aponta onde elas vivem. O código é a fonte de verdade dos números (`scripts/rules.gd`); ao mudar uma regra, atualize a página no mesmo PR. Cada página tem uma seção "Mudanças em relação ao Phaser" para o que mudou de propósito na migração.
+Cada página descreve as regras de um domínio como estão no código (Godot, desde o PR #8, commit `ac13281`) e aponta onde elas vivem. O código é a fonte de verdade dos números (`scripts/rules.gd`); ao mudar uma regra, atualize a página no mesmo PR. Cada página tem uma seção "Mudanças em relação ao Phaser" para o que mudou de propósito na migração.
 
 | Domínio | Página | Assuntos |
 | --- | --- | --- |

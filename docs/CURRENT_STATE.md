@@ -1,7 +1,7 @@
 # Estado atual
 
 > Documento vivo. Atualize a cada PR que mude comportamento, estrutura ou dívidas.
-> Última revisão: 2026-12-13, sobre a branch `godot-mapa-grande` (migração para Godot).
+> Última revisão: 2026-12-13, sobre o commit `ac13281` (PR #8, migração para Godot).
 
 ## Resumo
 
@@ -44,4 +44,5 @@ O jogo agora é um projeto Godot 4.8 exportado para a web ([ADR 0003](adr/0003-i
 - `godot --headless --import` sem erros de script; teste de fumaça `SMOKE OK` (21/21).
 - Quadros renderizados sem tela (Xvfb + OpenGL 3) para conferir arte, mapa, seleção e HUD.
 - Export web aberto em Chromium sem tela (WebGL 2): carrega sem erros de página; em modo celular (900 × 420, toque) o HUD aparece e um toque na carta da torre entra no modo de posicionamento.
-- Não verificado: celular real, partida completa com mouse real, execução do workflow no GitHub.
+- Workflow `Web build` no GitHub: verde no PR #8 e no push da `main` depois do merge (commit `ac13281`), com importação, teste de fumaça e export. A publicação foi pulada, como esperado.
+- Não verificado: celular real, partida completa com mouse real.
