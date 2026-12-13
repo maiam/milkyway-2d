@@ -28,7 +28,7 @@ scripts/
   main.gd         Main         monta tudo e liga os sinais
 shaders/        toon, outline, ground (texturas e terrenos), sprite, blob_shadow
 assets/jogo/    arte limpa que entra no build (gerada por tools/clean_art.py)
-assets/originais/ originais da IA, fora do build (.gdignore)
+assets/originais/ originais da IA dos lotes 1 e 2, fora do build (.gdignore); do lote 3 em diante no Drive (ADR 0006)
 tests/smoke_test.gd         teste de fumaça das regras (roda sem tela)
 tools/build_web.sh          importa, testa e exporta
 tools/preview.sh            grava quadros em PNG sem tela (Xvfb), para conferir a arte

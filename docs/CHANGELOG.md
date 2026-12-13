@@ -4,6 +4,12 @@ Mudanças por PR, da mais recente para a mais antiga. Formato inspirado em [Keep
 
 ## Não lançado
 
+### Originais de arte fora do Git a partir do lote 3
+
+- [ADR 0006](adr/0006-originais-de-arte-fora-do-git.md): por escolha do Pedro, os originais do lote 3 em diante ficam no Google Drive dele (`milkyway-2d/originais-arte/lote-N/`); os lotes 1 e 2 continuam no repositório. O registro de cada peça segue em `assets/ORIGEM.md`, com o caminho no Drive pelo nome e sem link.
+- `.gitignore` deixa fora do Git `assets/originais/lote-*/`, menos os lotes 1 e 2, para que os originais baixados do Drive para a limpeza não entrem por engano.
+- Convenção registrada em `assets/ORIGEM.md`, `assets/originais/README.md`, `CLAUDE.md`, [CONVENTIONS](CONVENTIONS.md), [OPERATIONS](OPERATIONS.md), [ARCHITECTURE](ARCHITECTURE.md), [domains/arte-e-assets.md](domains/arte-e-assets.md), [DECISIONS](DECISIONS.md), [CURRENT_STATE](CURRENT_STATE.md) e [NEXT_STEPS](NEXT_STEPS.md).
+
 ### Revisão de docs: ADR 0004, ferramenta de IA e capturas
 
 - ADR 0004 passa a "parcialmente aceita": a arte com IA e limpeza está em uso desde o lote 1; a troca da cena 3D por `Node2D` continua proposta ([ADR 0004](adr/0004-visual-2d-isometrico.md), [índice](adr/README.md), [DECISIONS](DECISIONS.md), `CLAUDE.md`, [PROJECT_CONTEXT](PROJECT_CONTEXT.md), [domains/arte-e-assets.md](domains/arte-e-assets.md)).

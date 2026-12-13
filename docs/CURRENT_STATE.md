@@ -1,7 +1,7 @@
 # Estado atual
 
 > Documento vivo. Atualize a cada PR que mude comportamento, estrutura ou dívidas.
-> Última revisão: 2026-12-13, sobre o commit `4b31515` (lote 2 no jogo, PR #19; revisão de docs: status da ADR 0004, ferramenta de IA, capturas).
+> Última revisão: 2026-12-13, sobre o commit `3aafa9d` (originais de arte do lote 3 em diante no Drive).
 
 ## Resumo
 
@@ -40,7 +40,7 @@ O jogo agora é um projeto Godot 4.8 exportado para a web ([ADR 0003](adr/0003-i
 4. **Build web grande.** Cerca de 32 MB (motor em WebAssembly). O primeiro carregamento no celular pode demorar.
 5. **Acessibilidade.** Antes o HUD era só para leitor de tela; agora é só visual. Nenhum dos dois cobre os dois públicos.
 6. **Recurso inimigo sem uso.** O estoque dos lagartos sobe e não serve para nada ainda.
-7. **Originais de arte pesam no repositório.** Os originais dos lotes 1 e 2 somam cerca de 72 MB. Não entram no build (`assets/originais/.gdignore`), mas todo clone baixa. Decidir antes do lote 3 entre continuar no Git, Git LFS ou guardar os originais fora do repositório.
+7. **Originais de arte dos lotes 1 e 2 no repositório.** Somam cerca de 72 MB; não entram no build (`assets/originais/.gdignore`), mas todo clone baixa. Ficam como estão: do lote 3 em diante os originais vão para o Drive do Pedro e o repositório para de crescer ([ADR 0006](adr/0006-originais-de-arte-fora-do-git.md)). `tools/clean_art.py` ainda falha se faltar um original na máquina; precisa de ajuste no PR do lote 3.
 8. **ADR 0004 parcialmente aceita.** A arte com IA e limpeza está em uso; a troca da cena 3D por `Node2D` continua proposta. O plano em etapas saiu de ordem (seção "Andamento" em [plans/visual-2d-isometrico.md](plans/visual-2d-isometrico.md)).
 9. **Dois estilos lado a lado.** Unidades, forte e torre em 3D cartoon ao lado do cenário pintado, até chegar a arte deles. As unidades também ficam pequenas perto do posto pintado, e o forte 3D destoa mais agora que a terra em volta dele é pintada.
 10. **ADR 0005 contraria a 0004 por um tempo.** A cena 3D continua, com câmera isométrica e sprites, em vez da cena `Node2D` da etapa 1. Caduca quando a etapa 1 sair.

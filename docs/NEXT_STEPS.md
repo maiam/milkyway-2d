@@ -1,14 +1,14 @@
 # Próximos passos
 
 > Documento vivo. Reordene e risque itens conforme forem feitos ou decididos.
-> Última revisão: 2026-12-13, sobre o commit `4b31515` (lote 2 no jogo; revisão de docs da ADR 0004 e da ferramenta de IA).
+> Última revisão: 2026-12-13, sobre o commit `3aafa9d` (originais de arte do lote 3 em diante no Drive).
 
 ## Em decisão
 
 - **Cena 2D ou cena 3D com sprites.** A arte com IA da [ADR 0004](adr/0004-visual-2d-isometrico.md) já está em uso; falta decidir se a etapa 1 (cena `Node2D`) vem antes da arte das unidades ou se o jogo segue na cena 3D com sprites da [ADR 0005](adr/0005-lote-1-na-cena-3d.md). Jogar uma partida no celular ajuda a decidir o tamanho das unidades. Andamento das etapas em [plans/visual-2d-isometrico.md](plans/visual-2d-isometrico.md#andamento-2026-12-13).
 - **Lote 1 no jogo antes da etapa 1 ([ADR 0005](adr/0005-lote-1-na-cena-3d.md), aceita).** Pedro aceitou o passo intermediário no merge do PR #14; a ADR caduca quando a etapa 1 da ADR 0004 sair.
 - **Arte que falta para o que já está no jogo.** Posto ferido, bandeira do posto, forte lagarto e torre de vigia, e um tamanho maior para as unidades quando a arte delas chegar.
-- **Originais no repositório.** Os dois lotes somam cerca de 72 MB de originais. Decidir antes do lote 3 se continuam no Git, vão para Git LFS ou ficam fora do repositório.
+- **Lote 3 com originais no Drive.** Pedro decidiu guardar os originais do lote 3 em diante no Drive, em `milkyway-2d/originais-arte/lote-N/` ([ADR 0006](adr/0006-originais-de-arte-fora-do-git.md)). No PR do lote 3, fazer `tools/clean_art.py` pular com aviso as peças cujo original não está na máquina (hoje ele processa todos os lotes e falha se faltar um).
 
 ## Ordem recomendada
 
@@ -33,6 +33,7 @@
 
 ## Feito
 
+- 2026-12-13: decidido onde ficam os originais de arte: lotes 1 e 2 no repositório, do lote 3 em diante no Drive do Pedro, registrados em `assets/ORIGEM.md` ([ADR 0006](adr/0006-originais-de-arte-fora-do-git.md)).
 - 2026-12-13: docs alinhados ao que está em uso: ADR 0004 parcialmente aceita, Gemini registrado como ferramenta dos lotes 1 e 2, andamento real das etapas no plano e capturas fora da importação do Godot.
 - 2026-12-13: lote 2 limpo por script e no jogo: três estados do ouro, mais árvores e rochas, enfeites espalhados e seis chãos novos (PR #19, `4b31515`).
 - 2026-12-13: lote 2 gerado pelo Pedro no Gemini e aprovado peça por peça; 15 originais em `assets/originais/lote-2/` e registro em `assets/ORIGEM.md`.
