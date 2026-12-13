@@ -1,6 +1,6 @@
 # ADR 0002: Migração para Godot, mundo grande e nova direção de arte
 
-- **Status:** aceita; implementação pendente
+- **Status:** aceita; implementada na branch `godot-mapa-grande` (ver [ADR 0003](0003-implementacao-godot.md))
 - **Data:** 2026-12-13
 - **Decidido por:** Pedro
 - **Substitui:** a migração para Vite + TypeScript + câmera do Phaser proposta em [ADR 0001](0001-arquitetura-atual.md) e no NEXT_STEPS anterior
@@ -36,6 +36,8 @@ O protótipo atual (Phaser, JavaScript puro, mapa único de 1152 × 640 px, câm
 - `CONVENTIONS.md`, `ARCHITECTURE.md`, `OPERATIONS.md` e as páginas de domínio precisam ser atualizados no PR que fizer a migração.
 
 ## Pontos a definir na implementação
+
+Resolvidos na [ADR 0003](0003-implementacao-godot.md). Texto original mantido abaixo como registro.
 
 Estes pontos não foram decididos por Pedro e devem ser registrados (aqui ou em nova ADR) quando forem resolvidos:
 

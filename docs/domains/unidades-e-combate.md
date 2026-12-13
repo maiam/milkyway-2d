@@ -1,62 +1,53 @@
 # Domínio: unidades e combate
 
-> Fonte de verdade: `stats`, `animatedUnits` e os métodos `command`, `move`, `fight`, `nearestEnemy` e `update` em `game.js`.
-> Última revisão: 2026-12-13, sobre o commit `abd1489`.
+> Fonte de verdade: `UNITS` e `MELEE_REACH` em `scripts/rules.gd`; `command`, `_think`, `_auto_target`, `_attack`, `_hit`, `_follow` e `_separate` em `scripts/match.gd`; seleção em `scripts/player_input.gd`.
+> Última revisão: 2026-12-13, sobre a branch `godot-mapa-grande`.
 
 ## Tipos de unidade
 
-| Unidade | `kind` | Lado | Vida | Raio | Velocidade (px/s) | Dano | Recarga | Ataca sozinho a até |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Peão | `worker` | jogador | 48 | 12 | 69 | 5 | 0,65 s | não ataca sozinho |
-| Guarda | `guard` | jogador | 90 | 13 | 78 | 20 | 0,65 s | 88 px |
-| Saqueador | `raider` | inimigo | 63 | 13 | 51 | 9 | 0,65 s | 130 px |
+Distâncias em tiles (1 tile = 32 px do Phaser). Quem e por que está em [faccoes-e-personagens.md](faccoes-e-personagens.md).
 
-Torre, posto e forte estão em [construcoes.md](construcoes.md). Velocidade, dano, recarga e alcance de aggro são literais no código, não estão em tabela (dívida 10 em [CURRENT_STATE.md](../CURRENT_STATE.md)).
+| Unidade | `kind` | Vida | Velocidade | Dano | Recarga | Alcance | Ataca sozinho a até | Origem |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Operário | `worker` | 48 | 2,16 | 5 | 0,65 s | corpo a corpo | não ataca sozinho | Peão do Phaser |
+| Cavaleiro | `knight` | 90 | 2,44 | 20 | 0,65 s | corpo a corpo | 2,75 | Guarda do Phaser |
+| Arqueiro | `archer` | 55 | 2,3 | 9 | 1,1 s | 4 | 4,5 | Novo |
+| Pescador lagarto | `lizard_fisher` | 48 | 2,0 | 5 | 0,65 s | corpo a corpo | não ataca sozinho | Novo |
+| Guerreiro lagarto | `lizard_warrior` | 63 | 1,59 | 9 | 0,65 s | corpo a corpo | 4,06 | Saqueador do Phaser |
+| Xamã lagarto | `lizard_shaman` | 50 | 1,7 | 7 | 1,2 s | 3,6 | 4,5 | Novo |
+| Chefe lagarto | `lizard_chief` | 220 | 1,6 | 16 | 1,0 s | corpo a corpo | 5 (não se afasta mais de 7 de casa) | Novo |
+
+Corpo a corpo alcança o raio da unidade mais 0,31 tile. Raio: 0,375 (operário, arqueiro, pescador, xamã), 0,41 (cavaleiro, guerreiro), 0,47 (chefe).
 
 ## Seleção
 
-- Clique em uma unidade ou construção do jogador seleciona só ela; com Shift, adiciona.
-- Arrastar um retângulo seleciona as unidades do jogador dentro dele (construções ficam de fora).
-- **A** seleciona todas as unidades do jogador.
-- Clique em terreno vazio, sem Shift, limpa a seleção.
-- O alvo de um clique é a entidade viva mais à frente (maior `y`) cuja caixa de clique contém o ponto (`hit` e `canHit`).
+- Clique seleciona uma unidade ou construção; Shift adiciona. Arrastar seleciona as unidades suas dentro do retângulo.
+- **A** ou o botão "Exército (A)" seleciona todas as suas unidades.
+- O anel de seleção usa a cor da facção.
 
 ## Ordens
 
-Botão direito (ou toque fora de uma unidade própria, com algo selecionado) sobre:
-
-| Alvo | Resultado |
+| Alvo da ordem | Resultado |
 | --- | --- |
-| Entidade inimiga | `attack` para todas as unidades selecionadas, inclusive peões |
-| Árvore ou veio | `gather` para os peões; as demais unidades só se movem até lá |
-| Terreno | `move` em formação de até 4 colunas (23 px entre colunas, 22 px entre linhas) |
-
-Um marcador animado mostra o ponto da ordem (vermelho se for ataque).
-
-## Movimento
-
-- Linha reta até o destino, sem colisão entre unidades nem busca de caminho.
-- O rio só pode ser cruzado pela ponte: quem atravessa vai primeiro até a margem na altura da ponte (`BRIDGE`, y = 337) e então segue em frente.
-- `validPoint` limita destinos ao mapa (x de 15 a 1137, y de 83 a 626) e empurra para a margem pontos dentro do rio fora da ponte.
+| Unidade ou construção inimiga | Todos os selecionados atacam, inclusive operários |
+| Veio de ouro | Operários coletam ouro; os demais vão até o ponto |
+| Árvore | Operários coletam madeira; os demais vão até o ponto |
+| Posto, com operário carregado | Operário entrega a carga |
+| Chão | Todos andam até o ponto em formação |
 
 ## Combate
 
-- Corpo a corpo: a unidade ataca quando está a até `raio do alvo + raio próprio + 10` do alvo; senão, anda até ele.
-- Cada golpe tira o dano fixo da tabela e faz o alvo piscar por 0,18 s.
-- Sem ordem, guardas e saqueadores atacam o inimigo mais próximo dentro do alcance de aggro. Peões ficam parados.
-- Saqueadores de onda (`rush`) marcham até o Posto do Alvorecer quando não há inimigo por perto.
-- Unidades com vida zero somem no mesmo quadro. Barras de vida aparecem quando a entidade está ferida ou selecionada.
+- Unidades com aggro atacam sozinhas o inimigo mais próximo dentro do alcance de aggro, quando estão paradas ou atacando uma construção. Unidades humanas andando sob ordem não desviam.
+- Arqueiro, xamã e torre disparam projéteis visíveis (flecha, magia, raio); o dano é aplicado na hora.
+- Os atacantes das ondas voltam para o posto quando o alvo morre.
+- O Chefe volta para casa quando passa de 7 tiles de onde começou.
 
-## Treino
+## Movimento
 
-Peão e guarda aparecem perto do posto, em uma grade de 4 × 3 posições a partir de (posto + 53, posto + 33), e já ficam selecionados. Custos em [economia.md](economia.md).
+Busca de caminho, colisão e formação estão em [mapa-e-camera.md](mapa-e-camera.md).
 
-## Animação
+## Mudanças em relação ao Phaser
 
-| Unidade | Estados | Quadros e fps |
-| --- | --- | --- |
-| Peão | `idle`, `walk`, `chop`, `carry`, `carry-gold` | idle 4 a 4 fps; demais 6 a 10 fps |
-| Guarda | `idle`, `walk`, `attack` | idle 4 a 4 fps; demais 6 a 10 fps; golpe dura 0,6 s |
-| Saqueador | quadros estáticos `raider-0..2` | 0 parado; 1 e 2 alternam ao andar |
-
-Detalhes dos arquivos em [arte-e-assets.md](arte-e-assets.md).
+- Velocidades e alcances convertidos de px para tiles; valores iguais aos do Phaser para operário, cavaleiro e guerreiro.
+- Unidades novas: arqueiro, pescador, xamã e chefe.
+- Colisão entre unidades e com o terreno (no Phaser só o rio bloqueava).

@@ -1,98 +1,73 @@
 # Arquitetura
 
 > Documento vivo. Atualize quando a estrutura de arquivos, o ciclo de jogo ou o fluxo de dados mudarem.
-> Última revisão: 2026-12-13, sobre o commit `abd1489`. Decisão registrada em [adr/0001-arquitetura-atual.md](adr/0001-arquitetura-atual.md).
->
-> Este documento descreve o protótipo Phaser que roda hoje. A migração para Godot já foi decidida ([ADR 0002](adr/0002-migracao-para-godot-e-mundo-grande.md)); quando ela acontecer, este documento passa a descrever a versão Godot.
+> Última revisão: 2026-12-13, sobre a branch `godot-mapa-grande`. Decisões em [ADR 0002](adr/0002-migracao-para-godot-e-mundo-grande.md) e [ADR 0003](adr/0003-implementacao-godot.md). O protótipo Phaser anterior está descrito na [ADR 0001](adr/0001-arquitetura-atual.md).
 
 ## Visão geral
 
+Projeto Godot 4.8 em GDScript, renderizador Compatibility, exportado para a web. Não há asset importado além do ícone: modelos, materiais e mapa são gerados por código na abertura.
+
 ```
-index.html  ── carrega ──> node_modules/phaser/dist/phaser.min.js  (Phaser global)
-     │                     style.css                              (layout, câmera em CSS)
-     └── <script type="module"> game.js
-                                  ├── constantes e tabelas de dados
-                                  ├── funções utilitárias
-                                  ├── bindFullscreen()
-                                  ├── class Valley extends Phaser.Scene  (única cena)
-                                  └── new Phaser.Game({type: CANVAS, canvas: #field, 1152×640})
-assets/  PNGs carregados no preload; draw.py gera a arte original
+project.godot            configuração (janela 1280×720, horizontal, gl_compatibility, física a 30 Hz)
+export_presets.cfg       preset "Web" → build/web/index.html, sem threads
+scenes/main.tscn         nó raiz com scripts/main.gd
+scripts/
+  rules.gd        Rules        regras e números de balanceamento (fonte de verdade)
+  art.gd          Art          paleta, materiais, construtor de malhas (Kit) e modelos de tudo
+  world_map.gd    WorldMap     geração do labirinto, grade, busca de caminho, colisão, visual do terreno
+  entity.gd       Entity       estado e visual de uma unidade, construção ou veio de ouro
+  match.gd        Match        simulação da partida: ordens, IA, coleta, combate, ondas, fim
+  rts_camera.gd   RtsCamera    câmera inclinada: pan, zoom, limites
+  player_input.gd PlayerInput  mouse, teclado e toque: seleção, ordens, posicionamento da torre
+  hud.gd          Hud          interface na tela (recursos, avisos, cartas, seleção, pausa e fim)
+  minimap.gd      Minimap      minimapa clicável
+  overlay.gd      Overlay      barras de vida e retângulo de seleção
+  effects.gd      Effects      marcadores, projéteis, poeira, queda de árvore, morte, fantasma da torre
+  main.gd         Main         monta tudo e liga os sinais
+shaders/        toon, outline, ground, blob_shadow
+tests/smoke_test.gd         teste de fumaça das regras (roda sem tela)
+tools/build_web.sh          importa, testa e exporta
+tools/preview.sh            grava quadros em PNG sem tela (Xvfb), para conferir a arte
+.github/workflows/web.yml   CI do build web; publicação só manual
 ```
 
-Não há backend, build, bundler nem dependências além do `phaser@3.90.0`. O servidor local é `python3 -m http.server 3000`.
+## Coordenadas
 
-## Arquivos
+- A lógica roda num plano 2D: `Vector2(x, y)` em tiles, onde `y` é o eixo Z do mundo 3D. `1 tile = 1 unidade`.
+- Valores portados do Phaser, que estavam em pixels, são convertidos com `Rules.PX = 1/32`.
+- `WorldMap.cell_center(cell)` e `Entity.pos` ligam grade e mundo. A altura (Y) é só visual.
 
-| Arquivo | Responsabilidade |
-| --- | --- |
-| `index.html` | Estrutura da página: canvas `#field`, botões de partida (`#restart`, `#pause`, `#fullscreen`), comandos (`#worker`, `#guard`, `#tower`), setas de câmera (`#pan-*`) e o bloco `.visually-hidden` com o HUD textual |
-| `style.css` | Ocupa a viewport, gira a página em retrato, aplica zoom e posição do mapa via variáveis CSS `--map-zoom` e `--map-position`, estiliza botões |
-| `game.js` | Todo o jogo: dados, entrada, simulação, IA, desenho de efeitos e atualização do HUD |
-| `assets/` | Sprites. Ver [domains/arte-e-assets.md](domains/arte-e-assets.md) |
-| `package.json` | Dependência do Phaser e o script `npm start` |
+## Fluxo de uma partida
 
-## Organização de `game.js`
+1. `Main._ready` cria `Match` (que cria o `WorldMap` no `_init`), câmera, luz, `PlayerInput`, `Hud`, `Overlay`, `Effects` e liga os sinais.
+2. `Match.start(seed)` gera o mapa, cria posto, forte, veios, unidades iniciais e põe os pescadores para coletar.
+3. `Match._physics_process` (30 Hz), se não estiver pausado nem encerrado: ondas por tempo (`_raids`), `_think` de cada unidade (aggro, ordem atual), torres, separação, colisão com a grade e limpeza dos mortos.
+4. `Match` avisa o resto por sinais: `notice` (texto para o jogador), `resources_changed`, `shot` (projétil), `entity_removed`, `tree_felled`, `ended(won)`.
+5. `PlayerInput` traduz entrada em chamadas a `Match.command`, `Match.buy` e `Match.place_tower`. O HUD também chama `buy` pelos botões.
 
-1. **Constantes do mundo** (linhas 1 a 10): `WIDTH`, `HEIGHT`, `BRIDGE`, `BANK_LEFT`, `BANK_RIGHT`, `mapZoom`.
-2. **Tabelas de dados** (linhas 12 a 48): lista de assets, animações (`workerAnimations`, `guardAnimations`, `animatedUnits`), custos (`cards`), nomes exibidos (`names`) e vida e raio (`stats`). Estas tabelas são a fonte de verdade dos números do jogo.
-3. **Utilitários** (linhas 49 a 110): `distance`, `clamp`, `isUnit`, `isResource`, `texture` (escolhe o sprite pelo estado), `pointerOn` (coordenadas com a tela girada), `describeButton`, `bindFullscreen`.
-4. **Cena `Valley`** (linhas 112 a 693):
-   - `preload` e `create`: carregam assets, desenham o terreno (`makeTerrain`), criam camadas de efeitos e seleção, chamam `reset` e `bindControls`.
-   - `reset`: estado inicial da partida (recursos, entidades, posições).
-   - `spawn`: cria uma entidade e sua imagem Phaser.
-   - Câmera: `mapView`, `centerMap`, `updateCameraButtons`.
-   - Entrada: `bindControls`, `bounds`, `hit`, `canHit`, `command`.
-   - Regras: `validPoint`, `canAfford`, `pay`, `buy`, `towerFits`, `cancelTower`, `placeTower`, `togglePause`, `announceMatchState`.
-   - Simulação: `move`, `nearestEnemy`, `fight`, `gather`, `update`.
-   - Desenho: `drawUnitAnimation`, `drawEffects`, `updateHud`.
-5. **Inicialização** (linhas 695 a 703): `new Phaser.Game` com renderizador CANVAS, `pixelArt: true` e sem áudio.
+## Mapa
 
-## Modelo de dados
+- `WorldMap.generate(seed)` produz uma grade de células `OPEN`, `TREE`, `STUMP`, `ROCK`, `BUILDING` e `GOLD`, com RNG próprio (`hash(seed)`), por isso é determinística.
+- Busca de caminho: `AStarGrid2D` atualizado a cada `set_cell` (árvore cortada vira toco e libera o caminho; construção ocupa células).
+- Visual: um `MultiMeshInstance3D` por tipo de objeto em cada pedaço de 16 × 16 tiles; pedaços alterados são reconstruídos. O chão é uma malha única com cor por vértice.
 
-Cada coisa no mapa é uma **entidade**: um objeto simples guardado em `this.entities`.
+## Arte
 
-| Campo | Significado |
-| --- | --- |
-| `kind` | `keep`, `enemy`, `tower`, `worker`, `guard`, `raider`, `tree`, `gold` |
-| `side` | `blue` (jogador), `red` (inimigo) ou `neutral` (recursos) |
-| `x`, `y` | Posição em pixels do mapa (o pé da entidade) |
-| `health`, `maxHealth`, `radius` | De `stats[kind]` |
-| `order` | `null` ou `{type: 'move' \| 'attack' \| 'gather', target}` |
-| `cooldown`, `flash`, `strike`, `swingUntil` | Tempo de recarga e efeitos visuais de ataque |
-| `stock` | Estoque de recurso (árvore 120, ouro 160); `undefined` para não recursos |
-| `cargo`, `material` | Carga que o peão carrega e de que tipo |
-| `animation`, `animationTime`, `pose` | Estado de animação das unidades animadas |
-| `rush` | Saqueador enviado em onda, que marcha até o posto |
-| `image` | O `Phaser.GameObjects.Image` correspondente |
+- `Art.Kit` junta primitivas (caixas arredondadas, esferas, cilindros, cones, rochas irregulares) numa só malha com cor por vértice e gradiente.
+- Materiais: `toon.gdshader` (sem iluminação do motor; faixa de luz, sombra fria, aro), `outline.gdshader` (casco invertido no `next_pass`), `ground.gdshader` e `blob_shadow.gdshader`.
+- No Compatibility, `INSTANCE_CUSTOM` em MultiMesh saiu preto nos testes; a tonalidade por instância usa `use_colors` e `COLOR`.
 
-O estado da partida fica na própria cena: `resources`, `selected`, `elapsed`, `nextRaid`, `paused`, `ended`, `placing`, `drag`, `marker`, `cursor`, `notice`, `keep`, `fort`, `mapPosition`.
+## Interface
 
-## Ciclo de jogo
-
-`update(_, ms)` roda a cada quadro, exceto pausado ou encerrado:
-
-1. `dt` limitado a 0,05 s; `elapsed` avança.
-2. Se chegou a hora, envia uma onda de saqueadores.
-3. Para cada entidade viva: recursos trocam de sprite pelo estoque; unidades executam a ordem (`move`, `gather`, `attack`) ou procuram inimigo próximo; torres atacam o inimigo mais próximo; a imagem é reposicionada com profundidade igual a `y`.
-4. Remove entidades mortas e limpa a seleção.
-5. Desenha seleção, barras de vida, golpes, marcador de ordem, retângulo de seleção e prévia da torre.
-6. Atualiza o HUD a cada 0,16 s.
-7. Verifica vitória ou derrota.
-
-## Coordenadas e câmera
-
-O mundo tem 1152 × 640 px e o canvas também. A "câmera" não é a do Phaser: o CSS amplia o canvas (`object-fit: cover` e `scale(1.5)`) e desloca o enquadramento com `--map-position`. Para converter o ponteiro em coordenadas do mapa, `bindControls` usa `pointerOn` (que corrige a rotação em retrato) e `mapView` (que reproduz a escala e o deslocamento do CSS). Qualquer mudança em `style.css` no `#field` precisa ser espelhada em `mapView`, e vice-versa. Ver [domains/mapa-e-camera.md](domains/mapa-e-camera.md).
+- `Hud` é um `CanvasLayer` com `Control`s montados por código. `Hud.blocks(pos)` diz se um ponto da tela está sobre a interface, para o `PlayerInput` ignorar.
+- `canvas_items` com `expand`: a interface acompanha o tamanho da janela; no celular, `scaling_3d_scale` cai para 0,7 para poupar GPU.
 
 ## Fontes de verdade
 
-| Assunto | Fonte de verdade |
+| Assunto | Onde |
 | --- | --- |
-| Números do jogo (custos, vida, raio) | Tabelas `cards` e `stats` em `game.js` |
-| Dano, alcance, recarga, velocidade | Literais em `fight`, `move`, `nearestEnemy` e `update` em `game.js` (dívida: ver [CURRENT_STATE.md](CURRENT_STATE.md)) |
-| Nomes exibidos | Tabela `names` em `game.js` |
-| Geometria do rio e da ponte | `BRIDGE`, `BANK_LEFT`, `BANK_RIGHT` e o traçado `shore` em `makeTerrain` |
-| Posições iniciais | `reset` em `game.js` |
-| Textos de rótulo e atalhos dos botões | `index.html` (precisam bater com `cards` e com `bindControls`) |
-| Arte original | `assets/draw.py`; arte do Drive: pastas citadas no README |
-
-Os documentos em [domains/](domains/) descrevem essas regras em português, mas o código manda. Ao mudar um número, atualize o documento do domínio no mesmo PR.
+| Números de balanceamento, nomes exibidos, custos, atalhos | `scripts/rules.gd` |
+| Forma do mapa | `scripts/world_map.gd` + `Rules.MAP_SEED` |
+| Aparência | `scripts/art.gd` e `shaders/` |
+| Textos de aviso | `scripts/match.gd` e `scripts/player_input.gd` (sinal `notice`) |
+| Textos da interface | `scripts/hud.gd` |

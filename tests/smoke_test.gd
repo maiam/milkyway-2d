@@ -1,0 +1,141 @@
+extends SceneTree
+## Headless smoke test of the match rules and the map.
+## Run: godot --headless --script res://tests/smoke_test.gd
+## Exits with code 1 when a check fails. See docs/OPERATIONS.md.
+
+const EXPECTED_CHECKS := 21
+
+var failures: Array[String] = []
+var checks := 0
+var game: Match
+
+
+func _initialize() -> void:
+	game = Match.new()
+	root.add_child(game)
+	game.start()
+	_check_map()
+	_check_gathering()
+	_check_buying_and_tower()
+	_check_raid_and_fight()
+	_check_victory()
+	if checks != EXPECTED_CHECKS:
+		failures.append("rodaram %d de %d verificações (erro de script no meio?)" % [checks, EXPECTED_CHECKS])
+	if failures.is_empty():
+		print("SMOKE OK")
+		quit(0)
+	else:
+		for f in failures:
+			printerr("FAIL: " + f)
+		quit(1)
+
+
+func check(ok: bool, what: String) -> void:
+	checks += 1
+	print(("ok   " if ok else "FAIL ") + what)
+	if not ok:
+		failures.append(what)
+
+
+func run(seconds: float) -> void:
+	var dt := 1.0 / 30.0
+	for i in int(seconds / dt):
+		game._physics_process(dt)
+		if game.over:
+			return
+
+
+func _count(kind: int) -> int:
+	var n := 0
+	for c in game.map.cells:
+		if c == kind:
+			n += 1
+	return n
+
+
+func _check_map() -> void:
+	var map := game.map
+	check(map.size == 96, "mapa tem 96x96 células")
+	check(_count(WorldMap.Cell.TREE) > 1500, "mapa tem floresta densa (%d árvores)" % _count(WorldMap.Cell.TREE))
+	check(_count(WorldMap.Cell.ROCK) > 300, "mapa tem rochas (%d)" % _count(WorldMap.Cell.ROCK))
+	check(game.mines.size() >= 6, "mapa tem minas de ouro espalhadas (%d)" % game.mines.size())
+	var path := map.path_to_rect(game.keep.pos + Vector2(3, 0), game.fort.rect())
+	check(not path.is_empty(), "existe caminho do posto ao forte pelo labirinto")
+	var again := WorldMap.new()
+	root.add_child(again)
+	again.generate()
+	var same := again.cells.size() == map.cells.size()
+	for i in map.cells.size():
+		var kind := map.cells[i]
+		if kind == WorldMap.Cell.BUILDING:
+			kind = WorldMap.Cell.OPEN
+		if same and again.cells[i] != kind:
+			same = false
+	check(same, "o mapa é sempre o mesmo para a mesma semente")
+	again.queue_free()
+
+
+func _first(kind: String, side := Rules.PLAYER) -> Entity:
+	for u in game.units_of(side):
+		if u.kind == kind:
+			return u
+	return null
+
+
+func _check_gathering() -> void:
+	var worker := _first("worker")
+	var wood_before: int = game.resources[Rules.PLAYER].wood
+	var tree := game.map.nearest_tree(worker.pos, 12)
+	check(tree != Vector2i(-1, -1), "há árvore perto do posto")
+	game.command([worker] as Array[Entity], WorldMap.cell_center(tree))
+	check(worker.order == "gather", "operário aceita ordem de cortar árvore")
+	var gold_worker: Entity = game.units_of(Rules.PLAYER).filter(func(u: Entity) -> bool: return u.kind == "worker")[1]
+	var mine: Entity = null
+	for m in game.mines:
+		if mine == null or m.pos.distance_to(game.keep.pos) < mine.pos.distance_to(game.keep.pos):
+			mine = m
+	var gold_before: int = game.resources[Rules.PLAYER].gold
+	game.command([gold_worker] as Array[Entity], mine.pos)
+	run(40.0)
+	check(game.resources[Rules.PLAYER].wood > wood_before, "madeira entra no estoque (%d -> %d)" % [wood_before, game.resources[Rules.PLAYER].wood])
+	check(game.resources[Rules.PLAYER].gold > gold_before, "ouro entra no estoque (%d -> %d)" % [gold_before, game.resources[Rules.PLAYER].gold])
+
+
+func _check_buying_and_tower() -> void:
+	game.resources[Rules.PLAYER] = {"wood": 500, "gold": 500}
+	for kind in ["worker", "knight", "archer"]:
+		check(game.buy(kind), "compra de %s" % Rules.display_name(kind))
+	var placed := false
+	for dy in range(-8, 9):
+		for dx in range(-8, 9):
+			var origin := game.map.player_base + Vector2i(dx, dy)
+			if not placed and game.tower_fits(origin):
+				placed = game.place_tower(origin)
+	check(placed, "torre cabe e é construída perto do posto")
+	check(not game.tower_fits(game.map.enemy_base), "torre não pode ser construída longe do posto")
+
+
+func _check_raid_and_fight() -> void:
+	if game.time < Rules.FIRST_RAID:
+		run(Rules.FIRST_RAID - game.time + 0.5)
+	var raiders := game.units_of(Rules.ENEMY).filter(func(u: Entity) -> bool: return u.raider)
+	check(raiders.size() >= Rules.RAID_SIZE, "ataque lagarto sai do forte aos %ds" % int(Rules.FIRST_RAID))
+	check(_first("lizard_chief", Rules.ENEMY) != null, "chefe lagarto guarda o forte")
+	check(_first("lizard_fisher", Rules.ENEMY) != null, "pescadores lagarto trabalham no forte")
+	var knight := _first("knight")
+	var lizard := game.spawn_unit("lizard_warrior", knight.pos + Vector2(1.2, 0))
+	var archer := _first("archer")
+	archer.pos = knight.pos + Vector2(-1.5, 0.5)
+	run(10.0)
+	check(not lizard.alive, "cavaleiro e arqueiro derrubam um guerreiro lagarto")
+
+
+func _check_victory() -> void:
+	var won := [false]
+	game.ended.connect(func(v: bool) -> void: won[0] = v)
+	var knight := _first("knight")
+	game.fort.health = 1.0
+	game._hit(knight, game.fort, 20)
+	check(game.over and won[0], "derrubar o forte vence a partida")
+	game.start()
+	check(not game.over and game.fort.alive, "recomeçar gera uma partida nova")

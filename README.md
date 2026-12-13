@@ -1,36 +1,32 @@
 # Milkyway 2D · Vale do Alvorecer
 
-Protótipo solo de estratégia em tempo real em Phaser 3. A missão é tomar o forte rival e defender o Posto do Alvorecer. A arte original usa PNGs RGBA e nearest-neighbor no mapa.
+Protótipo solo de estratégia em tempo real feito em Godot 4.8 e jogável no navegador. Os humanos do Posto do Alvorecer enfrentam os homens-lagarto num vale grande em labirinto de árvores, rochas e veios de ouro. A missão é derrubar o Forte dos lagartos antes que eles derrubem o seu posto.
+
+Toda a arte é 3D cartoon gerada por código (sem assets de terceiros).
 
 ## Documentação
 
-A documentação viva do projeto fica em [`docs/`](docs/PROJECT_CONTEXT.md): contexto, estado atual, arquitetura, convenções, próximos passos, decisões e regras de cada domínio do jogo. Comece por [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md). A migração para Godot já foi decidida e está registrada em [docs/adr/0002-migracao-para-godot-e-mundo-grande.md](docs/adr/0002-migracao-para-godot-e-mundo-grande.md).
+A documentação viva fica em [`docs/`](docs/PROJECT_CONTEXT.md): contexto, estado atual, arquitetura, convenções, próximos passos, decisões e regras de cada domínio do jogo. Comece por [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md).
 
 ## Executar
 
-Requer Node.js e Python 3.
+Requer o [Godot 4.8-stable](https://github.com/godotengine/godot/releases/tag/4.8-stable) (versão padrão).
+
+- **No editor:** importe `project.godot` e pressione F5.
+- **Build web:** com os templates de export do 4.8 instalados, rode `tools/build_web.sh` e sirva a pasta gerada:
 
 ```sh
-npm ci
-npm start
+tools/build_web.sh
+python3 -m http.server 8000 --directory build/web
 ```
 
-Abra http://localhost:3000.
+Abra http://localhost:8000. Detalhes, teste automático e CI em [docs/OPERATIONS.md](docs/OPERATIONS.md).
 
 ## Jogar
 
-- Clique em uma unidade, arraste para selecionar várias ou pressione **A** para selecionar todas as suas unidades móveis.
-- Use o botão direito para mover, atacar ou mandar um peão coletar madeira e ouro. Em uma tela de toque, toque no alvo ou terreno depois de selecionar uma unidade.
-- **Q** treina um peão, **W** treina um guarda e **E** inicia o posicionamento de uma torre. Clique em terreno livre na sua margem para construir. **Esc** cancela o posicionamento.
-- Use os botões ou as teclas de seta para mover a visão quando parte do mapa estiver fora da tela.
-- A ponte liga as duas margens. As torres atacam automaticamente e o forte rival envia grupos de saqueadores.
-- **Espaço** pausa ou retoma a partida. O jogo abre na horizontal e ocupa toda a área do navegador. Onde disponível, **Tela cheia** também oculta a interface do navegador.
-
-Os sprites estão em `assets/`. Para regenerar os PNGs, execute `python3 assets/draw.py` com Pillow instalado.
-
-
-Os sprites do peão em `assets/lenhador/` vêm da [pasta Peão no Drive](https://drive.google.com/drive/folders/15cY2W6lAAWajcUbXLlbruu6dDREiR9Aj). As folhas foram recortadas em quadros RGBA de 64 × 64 px e alinhadas pelo ponto de apoio dos pés.
-
-As artes dos recursos em `assets/recursos/` vêm das pastas [Árvores](https://drive.google.com/drive/folders/1-QHL2Ny6S5Gta1BLck2Brki-zS8MgsGA) e [Ouro](https://drive.google.com/drive/folders/1i8_UNdqiXVUiQ5uKYOh8QI1uabUGo4JL) do Drive. Bétulas e pinheiros deixam tocos após o corte. As jazidas ficam menores à medida que o ouro acaba.
-
-As animações do guarda em `assets/guerreiro/` usam as folhas do guerreiro azul da [pasta milkyway-2d no Drive](https://drive.google.com/drive/folders/1DAkZnj1Aczc9FxUSycASOfGaXuTcBn1u), com quadros de repouso, caminhada e ataque de espada.
+- **Selecionar:** clique numa unidade, arraste um retângulo ou pressione **A** para selecionar o exército. Shift adiciona à seleção.
+- **Ordens:** botão direito numa árvore ou veio de ouro manda operários coletar; num inimigo, ataca; no chão, move. No celular, toque no alvo depois de selecionar.
+- **Comprar:** **Q** operário, **W** cavaleiro, **R** arqueiro, **E** torre de vigia (clique em terreno livre perto do posto). As cartas na parte de baixo mostram custo e atalho.
+- **Câmera:** setas, bordas da tela, botão do meio ou arrastar no celular; roda do mouse ou pinça para zoom; clique no minimapa para ir até um ponto.
+- **Espaço** pausa. **Esc** cancela o posicionamento ou limpa a seleção. **Tela cheia** fica no canto superior direito.
+- A partir dos 38 segundos o forte manda ondas de guerreiros lagarto; da 3ª onda em diante vem um xamã junto. O Chefe lagarto guarda o forte.

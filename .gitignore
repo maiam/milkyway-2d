@@ -1,2 +1,8 @@
-node_modules/
+# Godot
+.godot/
+build/
+export_credentials.cfg
+
+# Tools
 __pycache__/
+.DS_Store

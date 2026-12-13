@@ -1,46 +1,39 @@
 # Domínio: partida e inimigo
 
-> Fonte de verdade: os métodos `reset`, `update`, `togglePause` e `announceMatchState` em `game.js`.
-> Última revisão: 2026-12-13, sobre o commit `abd1489`.
+> Fonte de verdade: `FIRST_RAID`, `RAID_INTERVAL`, `RAID_SIZE`, `SHAMAN_FROM_RAID` e `START_UNITS` em `scripts/rules.gd`; `start`, `_raids`, `_auto_target`, `_kill` e `_finish` em `scripts/match.gd`; pausa e fim em `scripts/hud.gd`.
+> Última revisão: 2026-12-13, sobre a branch `godot-mapa-grande`.
 
-## Objetivo
+## Início
 
-Destruir o Forte rival, além da ponte, sem perder o Posto do Alvorecer.
+- Humanos: Posto do Alvorecer, 3 operários e 1 cavaleiro, 100 de madeira e 65 de ouro.
+- Homens-lagarto: Forte dos lagartos, 3 guerreiros, 2 pescadores (já coletando madeira) e o Chefe lagarto.
+- Aviso inicial: "Selecione um operário e dê uma ordem sobre uma árvore ou um veio de ouro.".
+- O HUD mostra o objetivo: "Objetivo: derrube o Forte dos lagartos, a nordeste.".
 
-## Início (`reset`)
+## Ondas
 
-| Lado | Entidades |
-| --- | --- |
-| Jogador | Posto do Alvorecer; 3 peões e 1 guarda ao lado do posto |
-| Inimigo | Forte rival; 3 saqueadores parados perto do forte |
-| Neutro | 33 árvores e 6 veios de ouro |
+- A primeira sai aos 38 s; depois, a cada 31 s. O HUD mostra a contagem ("Próximo ataque lagarto em Ns").
+- Cada onda tem 2 guerreiros lagarto; da 3ª em diante, mais 1 xamã lagarto.
+- A onda sai do forte rumo ao posto, com o aviso "Os homens-lagarto saíram do forte rumo ao seu posto!".
+- No caminho, os atacantes desviam para unidades humanas que chegam perto e depois voltam para o posto.
 
-Recursos iniciais: 100 madeira e 65 ouro. O posto começa selecionado e a visão começa nele.
+## Defesa do forte
 
-## Comportamento do inimigo
+- Os guerreiros iniciais e o Chefe ficam no forte e atacam humanos que se aproximam.
+- O Chefe não persegue além de 7 tiles do lugar onde começou e volta para lá quando fica sem alvo.
 
-O inimigo não tem economia nem produção além das ondas.
+## Fim
 
-- Os 3 saqueadores iniciais defendem a área do forte: ficam parados e atacam qualquer unidade ou construção do jogador a até 130 px.
-- **Ondas:** a primeira sai aos 38 s de jogo; depois, uma a cada 31 s. Cada onda tem 2 saqueadores que nascem ao lado do forte e marcham até o Posto do Alvorecer, atacando o que encontrarem a até 130 px.
-- A dificuldade não aumenta com o tempo: as ondas têm sempre o mesmo tamanho e intervalo.
-- O forte não ataca.
+- Vitória quando o Forte dos lagartos cai: "O vale é seu!".
+- Derrota quando o Posto do Alvorecer cai: "O posto caiu".
+- A tela final tem o botão "Jogar de novo", que recomeça com o mesmo mapa.
 
-## Tempo
+## Pausa
 
-- `elapsed` conta o tempo de jogo; não avança pausado ou encerrado.
-- Cada quadro avança no máximo 0,05 s, então quedas de quadros deixam o jogo mais lento em vez de dar saltos.
+- **Espaço** ou o botão "Pausar" para a simulação e mostra "Partida pausada". "Continuar" ou Espaço volta.
+- "Recomeçar" reinicia a partida a qualquer momento.
 
-## Pausa e reinício
+## Mudanças em relação ao Phaser
 
-- Espaço ou o botão Pausar alternam a pausa. Pausado, nada se move e não se aceitam ordens nem compras.
-- O botão Recomeçar aparece pausado ou no fim e chama `reset`, que recria toda a partida.
-
-## Fim de partida
-
-| Condição | Resultado | Mensagem |
-| --- | --- | --- |
-| Vida do forte chega a 0 | Vitória | O vale é seu! |
-| Vida do posto chega a 0 | Derrota | O posto caiu |
-
-No fim, a simulação para, os comandos ficam desabilitados, o botão Pausar some e o Recomeçar aparece. A mensagem só vai para o leitor de tela (dívida 1 em [CURRENT_STATE.md](../CURRENT_STATE.md)).
+- Os tempos das ondas e o tamanho base (2) são os do Phaser. O xamã a partir da 3ª onda, os pescadores e o Chefe são novos.
+- O inimigo ainda não tem economia que use o que coleta (ver [NEXT_STEPS.md](../NEXT_STEPS.md)).
