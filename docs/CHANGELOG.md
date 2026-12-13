@@ -4,7 +4,7 @@ Mudanças por PR, da mais recente para a mais antiga. Formato inspirado em [Keep
 
 ## Não lançado
 
-### Lote 1 no jogo (branch `arte/lote-1-no-jogo`)
+### Lote 1 no jogo (PR #14, `dde7dd1`)
 
 - Câmera ortográfica isométrica 2:1 no lugar da perspectiva a 50°: um tile vira o losango de 128 × 64 px do plano no zoom 1 (`scripts/iso.gd`). Zoom de 5,5 a 26 tiles de altura; setas e bordas andam na direção da tela.
 - Árvores (pinheiro e copa redonda), tocos, rochas (duas peças), ouro e o Posto do Alvorecer viram sprites pintados do lote 1 (`scripts/sprites.gd`, `shaders/sprite.gdshader`), com espelho, tamanho e tom variados e sombra oval no chão.

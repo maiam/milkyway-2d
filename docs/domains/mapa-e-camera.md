@@ -1,7 +1,7 @@
 # Domínio: mapa e câmera
 
 > Fonte de verdade: `MAP_SIZE`, `MAP_SEED`, `MAZE_CELL`, `MAZE_LOOP_CHANCE` e `ROCK_THRESHOLD` em `scripts/rules.gd`; `scripts/world_map.gd`; `scripts/rts_camera.gd`; `scripts/iso.gd` (projeção isométrica); `scripts/minimap.gd`; `shaders/ground.gdshader` (chão).
-> Última revisão: 2026-12-13, branch `arte/lote-1-no-jogo` (lote 1 no jogo, [ADR 0005](../adr/0005-lote-1-na-cena-3d.md)).
+> Última revisão: 2026-12-13, commit `dde7dd1` na `main` (lote 1 no jogo, [ADR 0005](../adr/0005-lote-1-na-cena-3d.md)).
 
 ## Mapa
 

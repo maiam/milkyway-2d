@@ -1,7 +1,7 @@
 # Estado atual
 
 > Documento vivo. Atualize a cada PR que mude comportamento, estrutura ou dívidas.
-> Última revisão: 2026-12-13, branch `arte/lote-1-no-jogo` (lote 1 no jogo, [ADR 0005](adr/0005-lote-1-na-cena-3d.md)), sobre o commit `2549107`.
+> Última revisão: 2026-12-13, commit `dde7dd1` na `main` (lote 1 no jogo, PR #14, [ADR 0005](adr/0005-lote-1-na-cena-3d.md) aceita).
 
 ## Resumo
 
