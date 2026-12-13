@@ -6,7 +6,7 @@ Mudanças por PR, da mais recente para a mais antiga. Formato inspirado em [Keep
 
 ### Documentação
 
-- Propõe a troca do visual 3D procedural por 2D isométrico com arte pintada ([ADR 0004](adr/0004-visual-2d-isometrico.md), proposta) e registra o plano em sete etapas, com guia de estilo e lista de peças de arte ([plans/visual-2d-isometrico.md](plans/visual-2d-isometrico.md)).
+- Propõe a troca do visual 3D procedural por 2D isométrico com arte pintada ([ADR 0004](adr/0004-visual-2d-isometrico.md), proposta) e registra o plano em sete etapas, com guia de estilo e lista de peças de arte ([plans/visual-2d-isometrico.md](plans/visual-2d-isometrico.md)). Arte final gerada com IA e limpa à mão, por escolha do Pedro, com regras de consistência e de licença.
 - Atualiza a documentação viva depois do merge do PR #8: referências à branch viram o commit `ac13281`, ADR 0003 marcada como aprovada e o build web na `main` registrado como verificado no CI.
 
 ## 2026-12-13

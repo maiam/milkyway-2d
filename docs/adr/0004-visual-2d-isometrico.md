@@ -23,21 +23,42 @@ Hoje (commit `a87884e`) a simulação já roda num plano 2D em tiles (`Vector2`)
 6. **Etapas com portão.** Sete etapas em PRs separados (ver [plans/visual-2d-isometrico.md](../plans/visual-2d-isometrico.md)). A etapa 2 é uma área pronta com a arte final, e a produção em massa só começa com a aprovação do Pedro.
 7. **Sem duas apresentações.** A cena 3D sai no mesmo PR da etapa 1, como o Phaser saiu no PR #8.
 
-## Pontos que dependem do Pedro
+## Escolhas do Pedro
 
-- Quem faz a arte final (Blender renderizado em sprites, artista contratado, pintar à mão, IA com limpeza).
-- Se a regra "nada de asset de terceiros" continua, ou se pacotes e fontes com licença comercial registrada passam a valer.
-- Se a tela continua horizontal ou passa a vertical como o Top Heroes.
+- **Arte final: gerada com IA e limpa à mão.** Pedro escolheu "IA com limpeza" em 2026-12-13, entre Blender renderizado, artista contratado, pintar à mão e IA com limpeza. Como isso funciona está em "Arte gerada com IA" abaixo.
+- **Padrões até ele dizer outra coisa:** fontes com licença aberta podem entrar, registradas; o resto da arte é feito para o projeto (incluindo o que for gerado com IA pelas regras abaixo), sem pacotes de assets de terceiros. A tela continua horizontal.
+
+## Arte gerada com IA
+
+### Como manter o mesmo personagem em todas as vistas e quadros
+
+1. **Base do próprio projeto.** Os sprites provisórios da etapa 1, renderizados dos modelos procedurais, servem de base de pose, ângulo e silhueta para cada geração. Assim as duas vistas já nascem no mesmo ângulo e proporção.
+2. **Folha do personagem primeiro.** Para cada personagem, gerar e aprovar uma folha com frente e costas em 3/4 antes de qualquer outra peça. Essa folha vira a imagem de referência de todas as gerações seguintes daquele personagem.
+3. **Pedido fixo.** Um modelo de pedido (prompt) por grupo de peças, guardado em `assets/prompts/`, com a descrição do guia de estilo; só muda a parte que descreve a peça. Quando a ferramenta permitir, semente fixa.
+4. **Animação no Godot, não na IA.** A IA gera só as duas vistas paradas. A limpeza separa as partes (cabeça, tronco, braços, pernas, ferramenta) e pinta o que fica escondido nas juntas; o movimento é feito com `AnimationPlayer`. Nenhum quadro de animação é gerado um a um.
+5. **Limpeza padronizada.** Contorno refeito na cor `#2a1b2e` e na espessura do guia; cores reduzidas à paleta do jogo por um script (`tools/palette_lock`); fundo removido; ponto de apoio no pé.
+6. **Tiles do chão.** A IA dá a textura; o encaixe sem emenda e o recorte em losango são feitos à mão ou por script, porque a IA erra a repetição.
+
+### Regra de licença das ferramentas de IA
+
+- Só usar ferramenta cujos termos permitam uso comercial do que for gerado e deixem o resultado com quem gerou, no plano que o Pedro tiver. Conferir os termos antes da primeira peça e de novo quando mudarem.
+- Entradas permitidas: arte do próprio projeto (renders, rascunhos, folhas aprovadas) e descrições em texto. Nunca usar imagens de terceiros como entrada ou referência, inclusive as capturas do Top Heroes.
+- Nunca citar nos pedidos nome de outro jogo, estúdio, personagem ou artista.
+- Cada peça final tem registro em `assets/ORIGEM.md`: ferramenta e modelo, data, plano usado, pedido, imagens de entrada e o que foi refeito na limpeza.
+- Em alguns países, imagem feita só por IA pode não ter proteção de direito autoral. A limpeza à mão e o registro ajudam a mostrar a autoria, mas não substituem orientação jurídica se o jogo for vendido.
 
 ## Consequências
 
 - O visual fica mais perto do pedido e mais leve para a placa de vídeo; o peso passa para o download da arte (meta: abaixo de 10 MB além do motor).
-- O jogo passa a depender de arte feita fora do código. Cada peça precisa de origem e licença registradas em [domains/arte-e-assets.md](../domains/arte-e-assets.md).
+- O jogo passa a depender de arte feita fora do código. Cada peça precisa de origem e licença registradas em `assets/ORIGEM.md` e resumidas em [domains/arte-e-assets.md](../domains/arte-e-assets.md).
+- Quando esta ADR for aceita, a regra de arte em `CLAUDE.md` e `docs/CONVENTIONS.md` muda para: arte feita para o projeto, à mão ou com IA pelas regras acima, e fontes com licença aberta registradas.
+- Uma assinatura de ferramenta de IA pode ter custo; a escolha da ferramenta e do plano é do Pedro.
 - `scripts/art.gd` e `shaders/` deixam de rodar no jogo e ficam só como fonte da arte provisória, até saírem.
 - Câmera, entrada, efeitos, overlay e minimapa precisam ser reescritos para 2D; o teste de fumaça ganha checagens da projeção.
 
 ## Alternativas consideradas
 
+- **Para a arte final: Blender renderizado em sprites, artista contratado ou pintura à mão.** Pedro preferiu IA com limpeza.
 - **3D modelado no Blender, dentro do jogo, com shader cartoon e contorno.** Aproveita a base 3D atual, mas cada personagem dá mais trabalho e fica mais longe do acabamento pintado. Pedro escolheu o 2D.
 - **Manter a cena 3D com câmera ortográfica e sprites em `Sprite3D`.** Mistura os dois mundos e mantém o custo do 3D sem ganhar o acabamento 2D.
 - **Pintar tudo quadro a quadro.** Mais fiel ao estilo, mas multiplica o trabalho por animação e por vista.

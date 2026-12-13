@@ -43,10 +43,13 @@ Personagens pintados em partes e animados no Godot, em duas vistas (frente e cos
 
 ## Como produzir
 
+Escolha do Pedro (2026-12-13): **arte gerada com IA e limpa à mão**. O passo a passo de consistência e a regra de licença estão na [ADR 0004](../adr/0004-visual-2d-isometrico.md#arte-gerada-com-ia).
+
 - **Provisória (etapa 1):** `tools/render_sprites.gd` fotografa os modelos procedurais atuais na câmera isométrica e grava folhas de sprites.
-- **Final, opções:** (1) modelar no Blender e renderizar em sprites, com retoque pintado; (2) encomendar a um artista; (3) pintar à mão; (4) gerar com IA e limpar, conferindo os termos de uso comercial e sem citar outro jogo; (5) pacotes prontos com licença comercial, o que exige mudar a regra de assets de terceiros.
-- Sugestão: (1) para personagens, natureza e construções; (2) para retratos e cartas da interface. A escolha é do Pedro.
-- Toda peça tem origem e licença registradas em [domains/arte-e-assets.md](../domains/arte-e-assets.md).
+- **Final:** cada personagem começa por uma folha com frente e costas em 3/4, gerada a partir do render provisório e aprovada antes do resto. Depois vêm as partes recortadas, o contorno refeito, as cores reduzidas à paleta por `tools/palette_lock` e a animação no Godot.
+- **Pedidos:** um modelo por grupo em `assets/prompts/`; nunca citar outro jogo, estúdio, personagem ou artista; nunca usar imagem de terceiros como entrada.
+- **Registro:** cada peça em `assets/ORIGEM.md` (ferramenta, modelo, data, plano, pedido, entradas, limpeza feita) e resumida em [domains/arte-e-assets.md](../domains/arte-e-assets.md).
+- **Ferramenta:** só com termos que permitam uso comercial e deixem o resultado com quem gerou. A escolha da ferramenta e de um plano pago é do Pedro.
 
 ## Etapas
 
@@ -90,10 +93,11 @@ Sprites têm origem no ponto onde tocam o chão; construções usam o canto mais
 - Compressão de textura ligada no preset Web; mipmaps só onde o zoom afasta muito.
 - Etapa 1 mede quadros por segundo com 60 unidades na tela no Chromium do CI; etapa 7 confirma em celular real.
 
-## Decisões em aberto (do Pedro)
+## Decisões do Pedro
 
-| Decisão | Sugestão |
+| Decisão | Situação |
 | --- | --- |
-| Quem faz a arte final | Blender renderizado com retoque; artista para retratos e cartas |
-| Assets de terceiros | Liberar só fontes com licença aberta; o resto feito para o projeto |
-| Orientação da tela | Manter horizontal |
+| Quem faz a arte final | IA com limpeza (escolha do Pedro, 2026-12-13) |
+| Assets de terceiros | Padrão: só fontes com licença aberta; o resto feito para o projeto |
+| Orientação da tela | Padrão: horizontal |
+| Ferramenta de IA e plano | Em aberto; escolha do Pedro, conferindo os termos de uso comercial |

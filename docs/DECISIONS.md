@@ -16,7 +16,7 @@
 | 2026-12-13 | Migrar para Godot na web, mapa grande em labirinto, arte cartoon 3D | Pedro, [ADR 0002](adr/0002-migracao-para-godot-e-mundo-grande.md) | Implementada |
 | 2026-12-13 | Primeira fase: humanos contra homens-lagarto, personagens a partir das referências do Pedro | Pedro, [domains/faccoes-e-personagens.md](domains/faccoes-e-personagens.md) | Vigente |
 | 2026-12-13 | Godot 4.8, GDScript, cena 3D no Compatibility, web sem threads, mapa gerado, A* em grade, arte procedural, Phaser removido | [ADR 0003](adr/0003-implementacao-godot.md) | Aceita (Pedro aprovou o merge do PR #8) |
-| 2026-12-13 | Trocar a apresentação 3D por 2D isométrico com arte pintada, em sete etapas | Pedro ("Planejar em 2D"), [ADR 0004](adr/0004-visual-2d-isometrico.md) | Proposta |
+| 2026-12-13 | Trocar a apresentação 3D por 2D isométrico com arte pintada, em sete etapas | Pedro ("Planejar em 2D"; arte por "IA com limpeza"), [ADR 0004](adr/0004-visual-2d-isometrico.md) | Proposta |
 
 ## Perguntas respondidas
 
@@ -33,7 +33,6 @@ Um mundo maior: mapa grande no estilo Warcraft e StarCraft, em Godot, na web. Ve
 - Onde publicar a build web (GitHub Pages está pronto, mas só manual; itch.io é outra opção).
 - Herói ou líder humano equivalente ao Chefe lagarto (aguarda referência).
 - IA lagarto com economia ou ondas só por tempo.
-- Arte final do 2D isométrico: quem faz (Blender renderizado, artista, pintura à mão, IA com limpeza). Ver [ADR 0004](adr/0004-visual-2d-isometrico.md).
-- Assets de terceiros: manter a regra atual ou liberar pacotes e fontes com licença registrada.
-- Orientação da tela: manter horizontal ou passar a vertical.
+- Ferramenta de IA para a arte final e o plano dela (com termos que permitam uso comercial). Ver [ADR 0004](adr/0004-visual-2d-isometrico.md).
+- Assets de terceiros e orientação da tela: os padrões da ADR 0004 (só fontes abertas; horizontal) valem até Pedro dizer outra coisa.
 - Renomear o projeto, já que "2D" não descreve mais o jogo.
