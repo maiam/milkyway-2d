@@ -7,7 +7,7 @@ As descrições vêm de [domains/faccoes-e-personagens.md](../../docs/domains/fa
 ## Enquadramento
 
 ```text
-Character turnaround sheet: exactly two full-body views of the same single character, side by side, same size, same scale, same outfit. Left view: three-quarter front view, facing down and to the right toward the viewer. Right view: three-quarter back view, facing up and to the left away from the viewer. Both seen from slightly above, as in an isometric game. Chibi proportions: head about 40 percent of total height, short sturdy body, big hands and feet. Neutral idle standing pose, feet apart, arms held slightly away from the body, tool or weapon clearly separated from the body so each part can be cut out. Plain flat light gray background, nothing else in the image.
+Character turnaround sheet: exactly two full-body views of the same single character, side by side, same size, same scale, same outfit. Left view: three-quarter front view, facing down and to the right toward the viewer. Right view: three-quarter back view, facing up and to the left away from the viewer. Both seen from slightly above, as in an isometric game. Chibi proportions: head about 40 percent of total height, short sturdy body, big hands and feet. Neutral idle standing pose, feet apart, arms held slightly away from the body, tool or weapon clearly separated from the body so each part can be cut out. Plain pure white background, nothing else in the image.
 ```
 
 ## Peças

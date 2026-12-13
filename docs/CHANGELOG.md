@@ -4,6 +4,16 @@ Mudanças por PR, da mais recente para a mais antiga. Formato inspirado em [Keep
 
 ## Não lançado
 
+### Pedidos de arte para o lote 2
+
+- Estilo base passa a pedir `thick uniform dark plum outline (#2a1b2e) on every outer edge` e só realces pintados, sem estrelas; negativo ganha `sparkles, star shapes, ... brown outlines, colored outlines, thin outlines`.
+- Fundo branco liso em todos os enquadramentos (era cinza-claro), e dica de uso do Gemini por conversa.
+- Natureza: base plana apoiada no chão, raízes abertas nas árvores, escala pela área em tiles, coluna "Referência" com a peça do lote 1 a anexar. N-12 reescrita como a 2ª versão aprovada (pedra cinza-azulada, sem brilhos); N-13 e N-14 pedem a mesma pedra e o mesmo tamanho da N-12.
+- N-09 registrada como o monte de rochas que saiu no lote 1; N-11 passa a ser a rocha baixa que faltou.
+- Chão: tufos de grama ao acaso, coluna "Referência", praça humana com a pedra do Posto.
+- Construções: base de pedra em losango que casa com tiles inteiros, contorno tão grosso quanto o da natureza, bandeiras fora (sprite animado no Godot).
+- Seção "Lições do lote 1" e ordem do lote 2 em `assets/prompts/README.md`.
+
 ### Finalidade do jogo
 
 - Registra que o jogo é educativo, de uso pessoal e sem fins comerciais, por decisão do Pedro. A conferência de uso comercial dos termos do Gemini sai das pendências ([PROJECT_CONTEXT](PROJECT_CONTEXT.md), [DECISIONS](DECISIONS.md), `assets/ORIGEM.md`).
