@@ -1,7 +1,7 @@
 # Estado atual
 
 > Documento vivo. Atualize a cada PR que mude comportamento, estrutura ou dívidas.
-> Última revisão: 2026-12-13, sobre o commit `ac13281` (PR #8, migração para Godot).
+> Última revisão: 2026-12-13, sobre o commit `9967d28` (pedidos de arte para IA) e o lote 1 de arte.
 
 ## Resumo
 
@@ -24,7 +24,7 @@ O jogo agora é um projeto Godot 4.8 exportado para a web ([ADR 0003](adr/0003-i
 
 ## O que não existe
 
-- Arte final 2D: os pedidos para a IA estão prontos em `assets/prompts/`, mas nenhuma peça foi gerada e `assets/ORIGEM.md` está vazio. A ferramenta de IA ainda não foi escolhida.
+- Arte final 2D no jogo: o lote 1 (11 peças) foi gerado com IA e aprovado por Pedro, e os originais estão em `assets/originais/lote-1/`, fora do build. Nenhuma peça foi limpa e nenhuma entrou no jogo; a ferramenta de IA usada ainda não está registrada em `assets/ORIGEM.md`.
 - Publicação: o workflow sabe publicar no GitHub Pages, mas só quando alguém roda à mão com "deploy" marcado. Nada foi publicado.
 - Herói ou líder humano (o Chefe lagarto não tem par).
 - IA lagarto com economia: os pescadores juntam madeira, mas o forte não gasta.
@@ -39,6 +39,8 @@ O jogo agora é um projeto Godot 4.8 exportado para a web ([ADR 0003](adr/0003-i
 4. **Build web grande.** Cerca de 32 MB (motor em WebAssembly). O primeiro carregamento no celular pode demorar.
 5. **Acessibilidade.** Antes o HUD era só para leitor de tela; agora é só visual. Nenhum dos dois cobre os dois públicos.
 6. **Recurso inimigo sem uso.** O estoque dos lagartos sobe e não serve para nada ainda.
+7. **Originais de arte pesam no repositório.** Os 11 originais do lote 1 somam cerca de 33 MB. Não entram no build (`assets/originais/.gdignore`), mas todo clone baixa. Se os próximos lotes forem do mesmo tamanho, vale decidir entre Git LFS ou guardar os originais fora do repositório.
+8. **Regra de arte desatualizada.** `CLAUDE.md` e `CONVENTIONS.md` ainda dizem "arte só gerada por código ou feita para o projeto", e a ADR 0004 ainda está como proposta no texto, embora o plano de arte com IA já esteja em uso.
 
 ## Verificação feita nesta revisão
 
