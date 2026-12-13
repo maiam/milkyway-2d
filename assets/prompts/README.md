@@ -1,7 +1,7 @@
 # Pedidos de arte para IA
 
 > Documento vivo. Regras na [ADR 0004](../../docs/adr/0004-visual-2d-isometrico.md#arte-gerada-com-ia) e guia de estilo em [plans/visual-2d-isometrico.md](../../docs/plans/visual-2d-isometrico.md).
-> Última revisão: 2026-12-13, sobre o commit `c67681d`.
+> Última revisão: 2026-12-13, sobre o commit `9400335` (pedidos ajustados com as lições do lote 1, antes do lote 2).
 
 Cada pedido = **estilo base** + **enquadramento do grupo** + **assunto da peça**, nessa ordem, com o **negativo** no campo próprio da ferramenta. Os pedidos ficam em inglês porque as ferramentas de imagem respondem melhor assim; o resto fica em português.
 
@@ -20,15 +20,15 @@ Registro de cada peça gerada: [../ORIGEM.md](../ORIGEM.md).
 Igual em todas as peças. Não mude a redação de uma peça para outra: é ela que mantém o conjunto coerente.
 
 ```text
-Hand-painted 2D game art for a top-down isometric mobile strategy game. Stylized cartoon look with chunky vinyl toy proportions, exaggerated readable silhouettes, beveled rounded edges, hand-painted gradients with soft matte shading, clean thick dark plum-purple outlines with thinner inner lines, vibrant high-contrast color palette. Light comes from the top left: one soft light band and one cool purple-tinted shadow band on every shape. Crisp and readable at small size on a phone screen.
+Hand-painted 2D game art for a top-down isometric mobile strategy game. Stylized cartoon look with chunky vinyl toy proportions, exaggerated readable silhouettes, beveled rounded edges, hand-painted gradients with soft matte shading, thick uniform dark plum outline (#2a1b2e) on every outer edge, thinner inner lines in the same dark plum, vibrant high-contrast color palette. Light comes from the top left: one soft light band and one cool purple-tinted shadow band on every shape. Soft painted highlights only, no star or sparkle shapes. Crisp and readable at small size on a phone screen.
 ```
 
-A direção que Pedro escreveu na ADR 0002 começava por "Supercell art style". O pedido não cita o estúdio porque a ADR 0004 proíbe citar outro jogo, estúdio, personagem ou artista; as outras partes da frase dele estão no texto acima.
+Desde o lote 2 o estilo base pede o contorno escuro uniforme com a cor `#2a1b2e` escrita e proíbe brilhos em forma de estrela, pelas lições do lote 1 (abaixo). A direção que Pedro escreveu na ADR 0002 começava por "Supercell art style". O pedido não cita o estúdio porque a ADR 0004 proíbe citar outro jogo, estúdio, personagem ou artista; as outras partes da frase dele estão no texto acima.
 
 ## Negativo
 
 ```text
-photorealistic, realistic proportions, anime, manga, pixel art, voxel, low poly, 3D render, glossy plastic, heavy specular highlights, noisy texture, film grain, blurry, motion blur, depth of field, text, letters, numbers, labels, watermark, signature, logo, user interface, frame, border, extra limbs, extra fingers, cropped, cut off, perspective distortion, fisheye
+photorealistic, realistic proportions, anime, manga, pixel art, voxel, low poly, 3D render, glossy plastic, heavy specular highlights, noisy texture, film grain, blurry, motion blur, depth of field, text, letters, numbers, labels, watermark, signature, logo, user interface, frame, border, extra limbs, extra fingers, cropped, cut off, perspective distortion, fisheye, sparkles, star shapes, twinkles, lens flare, glow, brown outlines, colored outlines, thin outlines
 ```
 
 ## Sintaxe por tipo de ferramenta
@@ -39,7 +39,9 @@ photorealistic, realistic proportions, anime, manga, pixel art, voxel, low poly,
 | Por parâmetros no fim do texto | `--no` seguido das palavras, separadas por vírgula | `--ar 3:2`, `--seed 1234` | Parâmetro de referência de imagem da versão em uso |
 | Por conversa (gera imagem num chat) | Não tem campo: termine o pedido com `Avoid: ` e o negativo | Peça a proporção em palavras ("wide 3:2 image") | Anexe a imagem aprovada e diga "same style as the attached image" |
 
-Fundo: se a ferramenta tiver opção de fundo transparente, use. Se não, o enquadramento pede fundo liso cinza-claro (efeitos: fundo preto), que sai na limpeza.
+Fundo: se a ferramenta tiver opção de fundo transparente, use. Se não, o enquadramento pede fundo branco liso (efeitos: fundo preto), que sai na limpeza. No lote 1 o Gemini entregou fundo branco limpo quando pedido e cinza com textura quando não; branco saiu melhor na limpeza.
+
+No Gemini, que gera por conversa: cole o pedido montado (estilo base, enquadramento, assunto e `Avoid:` com o negativo) e anexe a imagem de referência indicada na peça. Uma conversa por grupo de peças ajuda a manter o estilo.
 
 ## Como manter tudo coerente
 
@@ -50,6 +52,21 @@ Fundo: se a ferramenta tiver opção de fundo transparente, use. Se não, o enqu
 5. **Quatro tentativas, uma escolhida.** Gere algumas opções e escolha a que mais segue o guia; não misture partes de tentativas diferentes sem anotar.
 6. **Arte provisória como base de pose.** Quando a etapa 1 existir, os sprites renderizados por `tools/render_sprites.gd` podem entrar como imagem de pose e ângulo. Até lá, o pedido só de texto já serve.
 7. **Nunca como entrada:** capturas de outros jogos e imagens de referência de terceiros, inclusive as que Pedro mandou no chat.
+
+## Lições do lote 1
+
+O que a revisão das peças do lote 1 ensinou, já aplicado nos textos deste diretório:
+
+| O que aconteceu | O que o pedido passou a dizer |
+| --- | --- |
+| A cor e a espessura do contorno variaram; as construções vieram mais finas e as pepitas de ouro com contorno marrom | Estilo base: `thick uniform dark plum outline (#2a1b2e) on every outer edge`; negativo com `brown outlines, colored outlines, thin outlines` |
+| A Rocha 1 saiu com o fundo arredondado e parece flutuar | Enquadramento da natureza: base plana apoiada no chão |
+| Brilhos em estrela nas pepitas se confundem com a marca-d'água da ferramenta | Estilo base: só realces pintados, sem estrelas; N-12 sem `sparkle glints` |
+| Fundo cinza com textura e marca-d'água dão mais limpeza | Fundo branco liso; negativo já tinha `watermark` |
+| A pedra quente do primeiro ouro destoou das rochas | Pedra sempre cinza-azulada fria, igual às rochas (N-12 reescrita como a 2ª versão aprovada) |
+| A base de pedra em losango do Posto mostrou bem a área ocupada; a bandeira sumiu | Enquadramento das construções: base em losango que casa com tiles inteiros; bandeira à parte, como sprite animado |
+| Tufos de grama em fileiras denunciam a repetição | Gramas: tufos espalhados ao acaso |
+| As unidades ficaram pequenas perto do Posto no jogo | O tamanho das unidades se resolve no jogo; os pedidos dizem a escala pela área em tiles |
 
 ## Tamanhos
 
@@ -69,10 +86,12 @@ A IA não acerta o tamanho em pixels: gere grande e reduza na limpeza.
 
 ## Ordem de produção
 
+A ordem dentro do lote 2 começa pelo que o jogo hoje imita com outras peças (ouro pela metade e vazio), depois o que forma o labirinto (árvores e rochas), depois o chão e por fim os enfeites.
+
 | Lote | Para quê | Peças |
 | --- | --- | --- |
-| 1 | Fatia de estilo (etapa 2, portão) | P-01 Operário, C-01 grama, C-05 caminho, N-01 pinheiro, N-04 copa redonda, N-07 toco, N-08 rocha, N-12 ouro cheio, E-01 Posto |
-| 2 | Terreno e natureza (etapa 3) | C-02 a C-04, C-06 a C-09, N-02, N-03, N-05, N-06, N-09 a N-11, N-13, N-14, N-15 enfeites |
+| 1 | Fatia de estilo (etapa 2, portão), feito | P-01 Operário, C-01 grama, C-05 caminho, N-01 pinheiro, N-04 copa redonda, N-07 toco, N-08 rocha, N-12 ouro cheio, E-01 Posto; adiantadas C-02 e N-09 |
+| 2 | Terreno e natureza (etapa 3) | N-13, N-14, N-02, N-03, N-05, N-06, N-10, N-11, C-09, C-06, C-07, C-08, C-03, C-04, N-15 enfeites (C-02 e N-09 já vieram no lote 1) |
 | 3 | Personagens (etapa 4) | P-02 a P-07 |
 | 4 | Construções (etapa 5) | E-02 a E-09 |
 | 5 | Acabamento (etapa 6) | X-01 a X-05 |

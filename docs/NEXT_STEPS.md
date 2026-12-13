@@ -1,14 +1,14 @@
 # Próximos passos
 
 > Documento vivo. Reordene e risque itens conforme forem feitos ou decididos.
-> Última revisão: 2026-12-13, commit `dde7dd1` na `main` (lote 1 no jogo, PR #14).
+> Última revisão: 2026-12-13, sobre o commit `9400335` (pedidos do lote 2 prontos).
 
 ## Em decisão
 
 - **Visual 2D isométrico (proposto).** Se Pedro aceitar a [ADR 0004](adr/0004-visual-2d-isometrico.md), seguir as sete etapas de [plans/visual-2d-isometrico.md](plans/visual-2d-isometrico.md), começando pela base 2D com arte provisória. A etapa 2 (fatia de estilo) espera a aprovação dele antes da produção de arte.
 - **Lote 1 no jogo antes da etapa 1 ([ADR 0005](adr/0005-lote-1-na-cena-3d.md), aceita).** Pedro aceitou o passo intermediário no merge do PR #14; a ADR caduca quando a etapa 1 da ADR 0004 sair.
 - **Arte que falta para o que já está no jogo.** Ouro pela metade e vazio, posto ferido e bandeira do posto, e um tamanho maior para as unidades quando a arte delas chegar.
-- **Ajustar os pedidos antes do lote 2.** Pôr a cor do contorno (`#2a1b2e`) no estilo base e "thick uniform outline" no enquadramento das construções, porque o contorno variou de peça para peça no lote 1. Transições entre terrenos continuam por shader no Godot, sem peça de arte, a menos que fiquem ruins no jogo.
+- **Gerar o lote 2 (Pedro, no Gemini).** 15 peças de chão e natureza, na ordem de [assets/prompts/README.md](../assets/prompts/README.md#ordem-de-produção), cada uma com a imagem do lote 1 indicada na coluna "Referência". Começar pelo ouro com pouco e vazio, que o jogo hoje imita com outras peças. Depois: revisão no chat, originais em `assets/originais/lote-2/`, registro em `assets/ORIGEM.md`, limpeza e entrada no jogo. Transições entre terrenos continuam por shader no Godot, sem peça de arte, a menos que fiquem ruins no jogo.
 
 ## Ordem recomendada
 
@@ -33,6 +33,7 @@
 
 ## Feito
 
+- 2026-12-13: pedidos de IA ajustados com as lições do lote 1 antes do lote 2 (contorno `#2a1b2e` uniforme no estilo base, base plana, sem brilhos em estrela, fundo branco, referência por peça, N-11 virou a rocha baixa).
 - 2026-12-13: lote 1 limpo por script (`tools/clean_art.py`) e no jogo com câmera isométrica 2:1 ([ADR 0005](adr/0005-lote-1-na-cena-3d.md)); PR #14 na `main` (`dde7dd1`), build web verde.
 
 - 2026-12-13: documentação viva e registro da decisão de migrar para Godot (PR #7).

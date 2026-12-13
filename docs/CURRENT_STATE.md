@@ -1,7 +1,7 @@
 # Estado atual
 
 > Documento vivo. Atualize a cada PR que mude comportamento, estrutura ou dívidas.
-> Última revisão: 2026-12-13, commit `dde7dd1` na `main` (lote 1 no jogo, PR #14, [ADR 0005](adr/0005-lote-1-na-cena-3d.md) aceita).
+> Última revisão: 2026-12-13, sobre o commit `9400335` (pedidos do lote 2 prontos; jogo sem mudança desde o PR #14).
 
 ## Resumo
 
@@ -24,7 +24,7 @@ O jogo agora é um projeto Godot 4.8 exportado para a web ([ADR 0003](adr/0003-i
 
 ## O que não existe
 
-- Arte pintada para unidades, forte, torre, estados do ouro, posto ferido e bandeira. Dez peças do lote 1 estão no jogo; a folha do Operário é só referência. A ferramenta foi o Gemini (Pedro escreveu "banana3"), e o jogo é educativo e de uso pessoal, sem fins comerciais.
+- Arte pintada para unidades, forte, torre, estados do ouro, posto ferido e bandeira. Dez peças do lote 1 estão no jogo; a folha do Operário é só referência. Os pedidos do lote 2 (15 peças de chão e natureza) estão prontos em `assets/prompts/`, ajustados com as lições do lote 1; a geração é do Pedro. A ferramenta foi o Gemini (Pedro escreveu "banana3"), e o jogo é educativo e de uso pessoal, sem fins comerciais.
 - Cena `Node2D` da etapa 1 da [ADR 0004](adr/0004-visual-2d-isometrico.md): a vista isométrica de hoje é feita com a cena 3D ([ADR 0005](adr/0005-lote-1-na-cena-3d.md)).
 - Publicação: o workflow sabe publicar no GitHub Pages, mas só quando alguém roda à mão com "deploy" marcado. Nada foi publicado.
 - Herói ou líder humano (o Chefe lagarto não tem par).

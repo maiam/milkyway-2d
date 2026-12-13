@@ -23,7 +23,7 @@ Ficam no Godot, sem pedido: anel de seleção, sombra no chão, marcador de orde
 ## Interface (lote 6)
 
 ```text
-Single isolated game user interface element, front view, flat on screen, centered, fully visible with empty margin. Chunky bevelled toy-like shape matching a cartoon mobile strategy game. No text, no letters, no numbers. Plain flat light gray background, nothing else in the image.
+Single isolated game user interface element, front view, flat on screen, centered, fully visible with empty margin. Chunky bevelled toy-like shape matching a cartoon mobile strategy game. No text, no letters, no numbers. Plain pure white background, nothing else in the image.
 ```
 
 | ID | Peça | Assunto |
