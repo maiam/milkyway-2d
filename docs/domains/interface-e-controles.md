@@ -1,7 +1,7 @@
 # Domínio: interface e controles
 
 > Fonte de verdade: `scripts/hud.gd` (interface), `scripts/player_input.gd` (entrada), `scripts/minimap.gd`, `scripts/overlay.gd`; atalhos em `HOTKEYS` de `scripts/rules.gd`.
-> Última revisão: 2026-12-13, sobre o commit `ac13281` (PR #8).
+> Última revisão: 2026-12-13, branch `arte/lote-1-no-jogo` (vista isométrica).
 
 ## Interface na tela
 
@@ -32,6 +32,8 @@ Sem seleção, o painel diz "Nada selecionado. Clique ou toque num operário.".
 | Câmera | Setas, borda da tela, botão do meio arrastando; roda do mouse para zoom; clique no minimapa |
 | Pausa | **Espaço** |
 | Limpar seleção | **Esc** (fora do posicionamento) ou clique no chão vazio |
+
+Na vista isométrica, o posto e os veios de ouro ficam de pé acima do terreno; clicar na parte de cima deles também conta como clicar neles (`PlayerInput.pick_point`). As setas e as bordas da tela movem a vista na direção da tela.
 
 ## Toque
 

@@ -1,7 +1,7 @@
 # Domínio: mapa e câmera
 
-> Fonte de verdade: `MAP_SIZE`, `MAP_SEED`, `MAZE_CELL`, `MAZE_LOOP_CHANCE` e `ROCK_THRESHOLD` em `scripts/rules.gd`; `scripts/world_map.gd`; `scripts/rts_camera.gd`; `scripts/minimap.gd`.
-> Última revisão: 2026-12-13, sobre o commit `ac13281` (PR #8).
+> Fonte de verdade: `MAP_SIZE`, `MAP_SEED`, `MAZE_CELL`, `MAZE_LOOP_CHANCE` e `ROCK_THRESHOLD` em `scripts/rules.gd`; `scripts/world_map.gd`; `scripts/rts_camera.gd`; `scripts/iso.gd` (projeção isométrica); `scripts/minimap.gd`; `shaders/ground.gdshader` (chão).
+> Última revisão: 2026-12-13, branch `arte/lote-1-no-jogo` (lote 1 no jogo, [ADR 0005](../adr/0005-lote-1-na-cena-3d.md)).
 
 ## Mapa
 
@@ -22,14 +22,21 @@
 
 ## Câmera
 
-- Câmera em perspectiva inclinada a 50°, distância de 8 a 38 (começa em 24), centrada no posto.
+- Câmera ortográfica isométrica 2:1 ([ADR 0005](../adr/0005-lote-1-na-cena-3d.md)): inclinada 30° e girada 45°, olhando do sudeste para o noroeste do mapa. O tile (x, z) cai na tela em ((x − z) × 64, (x + z) × 32) px no zoom 1, a conta de `scripts/iso.gd`. O norte do mapa fica no alto à direita da tela.
+- Zoom pela altura visível do mundo, de 5,5 a 26 tiles (começa em 13). Por volta de 8, numa tela de 720 px de altura, os sprites aparecem no tamanho em que foram pintados.
+- Setas e bordas movem a vista na direção da tela; para cima e para baixo andam o dobro de chão, porque cada pixel na vertical cobre o dobro do terreno.
 - Pan: setas, bordas da tela com o mouse (só depois de o mouse se mexer na janela, e desliga quando ele sai), botão do meio arrastando, ou arrastar com um dedo no celular.
 - Zoom: roda do mouse (em direção ao ponteiro) ou pinça.
 - A câmera fica dentro dos limites do mapa.
 
+## Chão
+
+- Um plano com as texturas do lote 1 (grama 1, grama 2 e caminho), misturadas por uma imagem de 96 × 96 com o tipo de cada tile: caminho em volta do posto e na praça central, chão escuro sob floresta e rocha, terra amarelada em volta do forte lagarto. Ruído deixa as bordas irregulares, então não há peças de transição.
+- O plano fica 4 unidades abaixo de y = 0 e o shader desloca a textura de volta (`Iso.ground_shift`), para não cortar a parte de baixo dos sprites. Fora do mapa o chão fica verde-escuro.
+
 ## Minimapa
 
-- No canto inferior esquerdo: terreno, construções, veios, unidades (azul para humanos, vermelho para lagartos) e o contorno da área visível.
+- No canto inferior esquerdo: terreno, construções, veios, unidades (azul para humanos, vermelho para lagartos) e o contorno da área visível, que agora é um losango. O minimapa continua quadrado (norte para cima), diferente da vista; o minimapa em losango é da etapa 7 da ADR 0004.
 - Clique, arraste ou toque no minimapa move a câmera para o ponto.
 - Árvores cortadas aparecem no minimapa.
 

@@ -2,7 +2,7 @@ class_name WorldMap
 extends Node3D
 ## The big map: a deterministic labyrinth of forest and rock with open
 ## rooms, gold mines and two base clearings. Owns the tile grid, the A*
-## grid, tile collision and the instanced nature meshes.
+## grid, tile collision, the instanced nature sprites and the ground.
 ## See docs/domains/mapa-e-camera.md.
 
 signal cell_changed(cell: Vector2i)
@@ -485,38 +485,44 @@ func _build_chunk(key: Vector2i) -> void:
 	var node := Node3D.new()
 	node.name = "Chunk_%d_%d" % [key.x, key.y]
 	var buckets := {}
+	var shadows: Array = []
 	for y in range(key.y * CHUNK, mini((key.y + 1) * CHUNK, size)):
 		for x in range(key.x * CHUNK, mini((key.x + 1) * CHUNK, size)):
 			var c := Vector2i(x, y)
 			var h := hash(c)
 			var jitter := Vector2(((h & 255) / 255.0 - 0.5) * 0.3, (((h >> 8) & 255) / 255.0 - 0.5) * 0.3)
-			var spin := ((h >> 16) & 255) / 255.0 * TAU
-			var scale := 0.85 + ((h >> 24) & 127) / 127.0 * 0.35
-			var mesh_key := ""
+			var flip := ((h >> 16) & 1) == 1
+			var scale := 0.9 + ((h >> 24) & 127) / 127.0 * 0.2
+			var id := ""
+			var shadow := 0.0
 			match get_cell(c):
 				Cell.TREE:
-					mesh_key = "tree_%d" % tree_species.get(c, 0)
+					id = "pine" if tree_species.get(c, 0) == 0 else "round_tree"
+					shadow = 1.0
 				Cell.ROCK:
-					mesh_key = "rock_%d" % rock_variant.get(c, 0)
-					scale = 1.0 + ((h >> 24) & 127) / 127.0 * 0.2
+					id = "rock_1" if rock_variant.get(c, 0) == 1 else "rock_2"
+					scale = 0.95 + ((h >> 24) & 127) / 127.0 * 0.15
+					shadow = 1.1
 				Cell.STUMP:
-					mesh_key = "stump"
+					id = "stump"
+					shadow = 0.7
 				_:
 					continue
-			if not buckets.has(mesh_key):
-				buckets[mesh_key] = []
-			var basis := Basis(Vector3.UP, spin).scaled(Vector3.ONE * scale)
+			if not buckets.has(id):
+				buckets[id] = []
 			var pos := Vector3(x + 0.5 + jitter.x, 0.0, y + 0.5 + jitter.y)
-			var tint := 0.88 + (((h >> 4) & 63) / 63.0) * 0.24
-			buckets[mesh_key].append([Transform3D(basis, pos), tint])
-	for mesh_key in buckets:
-		var items: Array = buckets[mesh_key]
+			var tint := 0.92 + (((h >> 4) & 63) / 63.0) * 0.12
+			buckets[id].append([Transform3D(Sprites.basis(flip, scale), pos), tint])
+			shadows.append(Transform3D(Basis.from_scale(Vector3.ONE * shadow * scale), pos + Vector3(0, 0.01, 0)))
+	for id in buckets:
+		var items: Array = buckets[id]
+		# Far to near, so the soft edges of nearer sprites blend over farther ones.
+		items.sort_custom(func(a: Array, b: Array) -> bool:
+			return a[0].origin.x + a[0].origin.z < b[0].origin.x + b[0].origin.z)
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		# Instance colors tint each tree or rock a little. They also keep
-		# the Compatibility renderer from multiplying vertex colors by zero.
 		mm.use_colors = true
-		mm.mesh = _mesh_for(mesh_key)
+		mm.mesh = Sprites.quad(id)
 		mm.instance_count = items.size()
 		for i in items.size():
 			mm.set_instance_transform(i, items[i][0])
@@ -524,78 +530,80 @@ func _build_chunk(key: Vector2i) -> void:
 			mm.set_instance_color(i, Color(tint, tint, tint))
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
-		mmi.material_override = Art.toon_material()
+		mmi.material_override = Sprites.material_for(id, true)
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(mmi)
+	if not shadows.is_empty():
+		node.add_child(_shadow_multimesh(shadows))
 	add_child(node)
 	_chunks[key] = node
 
 
-func _mesh_for(mesh_key: String) -> Mesh:
-	if mesh_key == "stump":
-		return Art.stump_mesh()
-	if mesh_key.begins_with("tree_"):
-		return Art.tree_mesh(int(mesh_key.substr(5)))
-	return Art.rock_mesh(int(mesh_key.substr(5)))
+## Soft ovals on the ground under trees and rocks, so they sit on the map.
+func _shadow_multimesh(items: Array) -> MultiMeshInstance3D:
+	var quad := QuadMesh.new()
+	quad.size = Vector2(1.15, 1.15)
+	quad.orientation = PlaneMesh.FACE_Y
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = quad
+	mm.instance_count = items.size()
+	for i in items.size():
+		mm.set_instance_transform(i, items[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "Shadows"
+	mmi.multimesh = mm
+	mmi.material_override = Art.shadow_material()
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mmi
 
 
-## One vertex-colored grid: grass in rooms, darker floor under forest and
-## rock, warm dirt around the bases and the central plaza.
+## One big textured plane: grass in the rooms, path around the bases and the
+## central plaza, darker floor under forest and rock. The terrain kinds go to
+## the shader as a small data image; the shader blends them with noise, so
+## there are no transition tiles (plan, section on the ground).
+## The plane sits Iso.GROUND_DROP below y = 0, see Iso.
 func _build_ground() -> MeshInstance3D:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var colors := PackedColorArray()
-	colors.resize((size + 1) * (size + 1))
-	for y in size + 1:
-		for x in size + 1:
-			var acc := Color(0, 0, 0)
-			var n := 0
-			for dy in [-1, 0]:
-				for dx in [-1, 0]:
-					acc += _ground_color(Vector2i(x + dx, y + dy))
-					n += 1
-			colors[y * (size + 1) + x] = acc / n
-	for y in size:
-		for x in size:
-			var quad := [Vector2i(x, y), Vector2i(x + 1, y), Vector2i(x + 1, y + 1), Vector2i(x, y + 1)]
-			for idx in [0, 1, 2, 0, 2, 3]:
-				var v: Vector2i = quad[idx]
-				st.set_color(colors[v.y * (size + 1) + v.x])
-				st.set_normal(Vector3.UP)
-				st.add_vertex(Vector3(v.x, 0, v.y))
-	var node := MeshInstance3D.new()
-	node.name = "Ground"
-	node.mesh = st.commit()
-	node.material_override = Art.ground_material()
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# A wide skirt so the camera never sees past the map edge.
-	var skirt := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(size * 3, size * 3)
-	skirt.mesh = plane
-	skirt.position = Vector3(size * 0.5, -0.03, size * 0.5)
-	skirt.material_override = Art.flat_material(Art.P.forest_floor.darkened(0.25))
-	node.add_child(skirt)
+	var node := MeshInstance3D.new()
+	node.name = "Ground"
+	node.mesh = plane
+	var shift := Iso.ground_shift()
+	node.position = Vector3(size * 0.5 - shift, -Iso.GROUND_DROP, size * 0.5 - shift)
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/ground.gdshader")
+	mat.set_shader_parameter("terrain", ImageTexture.create_from_image(terrain_image()))
+	mat.set_shader_parameter("map_size", float(size))
+	mat.set_shader_parameter("shift", shift)
+	mat.set_shader_parameter("grass_a", load("res://assets/jogo/lote-1/grama_1.jpg"))
+	mat.set_shader_parameter("grass_b", load("res://assets/jogo/lote-1/grama_2.jpg"))
+	mat.set_shader_parameter("path", load("res://assets/jogo/lote-1/caminho.jpg"))
+	node.material_override = mat
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return node
 
 
-func _ground_color(c: Vector2i) -> Color:
-	var center := Vector2i(size / 2, size / 2)
-	match get_cell(c):
-		Cell.TREE, Cell.STUMP:
-			return Art.P.forest_floor
-		Cell.ROCK:
-			return Art.P.rock_floor
-	var d_player := Vector2(c).distance_to(player_base)
-	var d_enemy := Vector2(c).distance_to(enemy_base)
-	if d_player < 5.5:
-		return Art.P.dirt
-	if d_enemy < 5.5:
-		return Art.P.plaza_lizard
-	if Vector2(c).distance_to(center) < 4.0:
-		return Art.P.plaza
-	var h := hash(c) & 255
-	return Art.P.grass.lerp(Art.P.grass_light, (h / 255.0) * 0.6)
+## Terrain kinds per cell for the ground shader: R path (player base and the
+## central plaza), G forest floor, B rock floor, A lizard plaza.
+func terrain_image() -> Image:
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var center := Vector2(size, size) * 0.5
+	for y in size:
+		for x in size:
+			var c := Vector2i(x, y)
+			var px := Color(0, 0, 0, 0)
+			match get_cell(c):
+				Cell.TREE, Cell.STUMP:
+					px.g = 1.0
+				Cell.ROCK:
+					px.b = 1.0
+			if Vector2(c).distance_to(player_base) < 5.5 or Vector2(c).distance_to(center) < 4.0:
+				px.r = 1.0
+			if Vector2(c).distance_to(enemy_base) < 5.5:
+				px.a = 1.0
+			img.set_pixel(x, y, px)
+	return img
 
 
 # --- Minimap ---------------------------------------------------------------

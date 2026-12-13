@@ -3,6 +3,7 @@ extends Node3D
 ## Short-lived feedback: order markers, projectiles, falling trees, puffs
 ## and the tower placement ghost.
 
+var map: WorldMap
 var _ghost: Node3D
 var _ghost_ok := true
 
@@ -67,19 +68,25 @@ func puff(p: Vector2, color: Color, size := 0.5) -> void:
 		tw.chain().tween_callback(ball.queue_free)
 
 
+## The felled tree's sprite tips over in the screen plane and shrinks away.
 func tree_fall(c: Vector2i) -> void:
-	var node := Art.mesh_node(Art.tree_mesh(hash(c) & 1))
-	node.position = Vector3(c.x + 0.5, 0, c.y + 0.5)
-	add_child(node)
-	var axis := Vector3(cos(hash(c) * 0.01), 0, sin(hash(c) * 0.01)).normalized()
+	var species: int = map.tree_species.get(c, 0) if map else 0
+	var holder := Node3D.new()
+	holder.position = Vector3(c.x + 0.5, 0, c.y + 0.5)
+	add_child(holder)
+	var sprite := Sprites.node("pine" if species == 0 else "round_tree")
+	holder.add_child(sprite)
+	var start := sprite.basis
+	var axis := Iso.view_dir()
+	var side := 1.0 if (hash(c) & 1) == 0 else -1.0
 	var tw := create_tween()
 	tw.tween_method(func(t: float) -> void:
-		node.basis = Basis(axis, t * PI * 0.5)
-		node.scale = Vector3.ONE * (1.0 - maxf(0.0, t - 0.7) * 3.0), 0.0, 1.0, 0.7) \
+		var shrink := 1.0 - maxf(0.0, t - 0.7) * 3.0
+		sprite.basis = Basis(axis, side * t * PI * 0.45) * start * Basis.from_scale(Vector3.ONE * shrink), 0.0, 1.0, 0.7) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_callback(func() -> void:
 		puff(Vector2(c.x + 0.5, c.y + 0.5), Color("a8d86a"), 0.6)
-		node.queue_free())
+		holder.queue_free())
 
 
 func death(e: Entity) -> void:

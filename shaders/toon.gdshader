@@ -5,7 +5,7 @@
 shader_type spatial;
 render_mode unshaded, cull_back, depth_draw_opaque;
 
-uniform vec3 sun_direction = vec3(-0.45, 0.85, 0.4);
+uniform vec3 sun_direction = vec3(-0.55, 0.85, -0.05);
 uniform vec3 shadow_tint : source_color = vec3(0.62, 0.64, 0.92);
 uniform float gradient_strength = 0.24;
 uniform float gradient_height = 1.6;

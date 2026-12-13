@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Records a few frames of the game to PNG files, for checking the art
 # without a screen (uses Xvfb). Usage:
-#   tools/preview.sh [frames] [MW_FOCUS=x,z] [MW_DISTANCE=12] [MW_SELECT_ALL=1]
+#   tools/preview.sh [frames] [MW_FOCUS=x,z] [MW_ZOOM=10] [MW_SELECT_ALL=1]
 # Frames land in build/preview/. See docs/OPERATIONS.md.
 set -euo pipefail
 cd "$(dirname "$0")/.."

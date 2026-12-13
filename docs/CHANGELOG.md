@@ -4,6 +4,19 @@ Mudanças por PR, da mais recente para a mais antiga. Formato inspirado em [Keep
 
 ## Não lançado
 
+### Lote 1 no jogo (branch `arte/lote-1-no-jogo`)
+
+- Câmera ortográfica isométrica 2:1 no lugar da perspectiva a 50°: um tile vira o losango de 128 × 64 px do plano no zoom 1 (`scripts/iso.gd`). Zoom de 5,5 a 26 tiles de altura; setas e bordas andam na direção da tela.
+- Árvores (pinheiro e copa redonda), tocos, rochas (duas peças), ouro e o Posto do Alvorecer viram sprites pintados do lote 1 (`scripts/sprites.gd`, `shaders/sprite.gdshader`), com espelho, tamanho e tom variados e sombra oval no chão.
+- Chão com as texturas de grama 1, grama 2 e caminho, misturadas por terreno com bordas irregulares (`shaders/ground.gdshader`).
+- `tools/clean_art.py` gera `assets/jogo/lote-1/` a partir dos originais, que não mudam; a limpeza de cada peça está em `assets/ORIGEM.md`.
+- Clicar na parte de cima do posto ou de um veio de ouro também os seleciona ou dá a ordem.
+- Luz do shader toon vem do alto à esquerda da tela, como nos sprites.
+- Unidades, forte, torre e efeitos continuam 3D procedural. A folha do Operário não entra.
+- `tools/preview.sh` usa `MW_ZOOM` no lugar de `MW_DISTANCE`.
+- Teste de fumaça com 24 checagens (3 novas da vista isométrica e dos sprites).
+- [ADR 0005](adr/0005-lote-1-na-cena-3d.md) registra o passo intermediário antes da etapa 1 da ADR 0004.
+
 ### Arte
 
 - `assets/ORIGEM.md` registra a ferramenta do lote 1: Gemini ("banana3", como Pedro informou). Os termos de uso comercial ficam a confirmar.

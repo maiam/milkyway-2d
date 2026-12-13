@@ -1,7 +1,7 @@
 # Domínio: arte e assets
 
-> Fonte de verdade: `scripts/art.gd` (paleta, modelos, materiais), `shaders/`, `scripts/world_map.gd` (chão e MultiMesh), `scripts/effects.gd`.
-> Última revisão: 2026-12-13, sobre o commit `9967d28` e o lote 1 de arte.
+> Fonte de verdade: `scripts/sprites.gd` (sprites pintados e pontos do pé), `assets/jogo/` (arte limpa), `tools/clean_art.py` (limpeza), `scripts/art.gd` (paleta e modelos procedurais), `shaders/`, `scripts/world_map.gd` (chão e MultiMesh), `scripts/effects.gd`.
+> Última revisão: 2026-12-13, branch `arte/lote-1-no-jogo` (lote 1 no jogo, [ADR 0005](../adr/0005-lote-1-na-cena-3d.md)).
 
 ## Direção
 
@@ -24,14 +24,23 @@ Como foi traduzido:
 
 Em 2026-12-13 Pedro pediu um plano para chegar a um visual 2D isométrico pintado, no estilo de jogos mobile como o Top Heroes (capturas só como referência, fora do repositório). A proposta está na [ADR 0004](../adr/0004-visual-2d-isometrico.md), com guia de estilo e lista de peças em [plans/visual-2d-isometrico.md](../plans/visual-2d-isometrico.md). Enquanto ela não for aceita e implementada, a arte do jogo continua a descrita abaixo.
 
-Os pedidos para a IA (estilo base, negativo, enquadramento por grupo e um pedido por peça, em seis lotes) estão em [`assets/prompts/`](../../assets/prompts/README.md). Cada peça gerada é registrada em [`assets/ORIGEM.md`](../../assets/ORIGEM.md). O lote 1 (11 peças) foi aprovado em 2026-12-13 e os originais estão em [`assets/originais/lote-1/`](../../assets/originais/README.md), sem limpeza e fora do build (`.gdignore`). Nenhuma peça 2D está no jogo ainda.
+Os pedidos para a IA (estilo base, negativo, enquadramento por grupo e um pedido por peça, em seis lotes) estão em [`assets/prompts/`](../../assets/prompts/README.md). Cada peça gerada é registrada em [`assets/ORIGEM.md`](../../assets/ORIGEM.md). O lote 1 (11 peças) foi aprovado em 2026-12-13 e os originais estão em [`assets/originais/lote-1/`](../../assets/originais/README.md), sem mudança e fora do build (`.gdignore`).
 
-## Inventário (tudo gerado por código)
+## Lote 1 no jogo (passo intermediário)
 
-- **Natureza:** árvore em duas espécies (copa redonda e pinheiro), toco, rocha em três variações, veio de ouro com estados cheio, pouco e vazio.
-- **Construções:** Posto do Alvorecer (telhados azuis), Forte dos lagartos (paliçada, telhado vermelho, caveira de osso), Torre de vigia.
+Por pedido do Pedro ("Colocar o Lote 1 no jogo"), dez peças do lote 1 já estão no jogo, antes da etapa 1 da ADR 0004 ([ADR 0005](../adr/0005-lote-1-na-cena-3d.md)):
+
+- **Como entram:** `tools/clean_art.py` lê os originais e grava `assets/jogo/lote-1/`. Sprites com fundo e marca-d'água removidos, contorno escuro trocado por `#2a1b2e` e uma borda externa de espessura fixa, no dobro do tamanho do zoom 1 (um tile tem 256 px de largura). Chão sem emenda, com a luz desigual corrigida. O ponto do pé de cada sprite fica em `Sprites.CATALOG`.
+- **Onde aparecem:** pinheiro e copa redonda nas florestas, toco nas árvores cortadas, as duas rochas nas paredes de pedra, ouro nos veios, Posto do Alvorecer no lugar do modelo 3D, grama e caminho no chão.
+- **Como são desenhados:** quadros virados para a câmera isométrica, com corte de alfa e mipmaps que preservam a cobertura, em MultiMesh por pedaço de 16 × 16 tiles. Cada árvore ou rocha ganha espelho, tamanho e tom um pouco diferentes, e uma sombra oval no chão.
+- **Ainda procedural:** as sete unidades, o Forte dos lagartos, a Torre de vigia (e o fantasma dela), os estados "pouco" e "vazio" do ouro (o ouro menor e espelhado, e a Rocha 2 maior), o posto ferido, a bandeira do posto e todos os efeitos. A folha do Operário (P-01) não entra: ela é referência de estilo para a folha final.
+- **Luz:** o shader toon dos modelos 3D passou a receber luz do alto à esquerda da tela, como os sprites.
+
+## Inventário do que ainda é gerado por código
+
+- **Construções:** Forte dos lagartos (paliçada, telhado vermelho, caveira de osso), Torre de vigia.
 - **Personagens:** sete modelos, descritos em [faccoes-e-personagens.md](faccoes-e-personagens.md).
-- **Animação procedural:** balanço ao andar (o lagarto rebola), golpe de ferramenta ou arma, achatamento ao levar dano, telhado inclinado em construção ferida, queda de árvore, poeira, morte.
+- **Animação procedural:** balanço ao andar (o lagarto rebola), golpe de ferramenta ou arma, achatamento ao levar dano (também nos sprites), telhado inclinado em construção 3D ferida, queda de árvore (o sprite tomba no plano da tela), poeira, morte.
 - **Efeitos:** flecha, magia do xamã, disparo da torre, marcador de ordem, fantasma da torre.
 - **Ícone:** `icon.svg`.
 
@@ -48,5 +57,6 @@ Os pedidos para a IA (estilo base, negativo, enquadramento por grupo e um pedido
 
 ## Desempenho
 
-- Árvores e rochas usam MultiMesh por pedaço de 16 × 16 tiles, com cor por instância.
+- Árvores, tocos e rochas usam MultiMesh de sprites por pedaço de 16 × 16 tiles, com cor por instância, e um MultiMesh de sombras.
+- As texturas do lote 1 somam cerca de 1,5 MB importadas (sprites sem perda, chão em WebP com perda).
 - Sem luzes dinâmicas nem sombras de luz: o shader toon calcula a luz a partir de uma direção fixa.

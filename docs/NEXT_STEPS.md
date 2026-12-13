@@ -1,13 +1,14 @@
 # Próximos passos
 
 > Documento vivo. Reordene e risque itens conforme forem feitos ou decididos.
-> Última revisão: 2026-12-13, sobre o commit `9967d28` e o lote 1 de arte.
+> Última revisão: 2026-12-13, branch `arte/lote-1-no-jogo` (lote 1 no jogo).
 
 ## Em decisão
 
 - **Visual 2D isométrico (proposto).** Se Pedro aceitar a [ADR 0004](adr/0004-visual-2d-isometrico.md), seguir as sete etapas de [plans/visual-2d-isometrico.md](plans/visual-2d-isometrico.md), começando pela base 2D com arte provisória. A etapa 2 (fatia de estilo) espera a aprovação dele antes da produção de arte.
-- **Conferir os termos do Gemini.** O lote 1 foi feito no Gemini ("banana3", como Pedro informou). Falta confirmar nos termos do Google, para o plano usado, se o uso comercial é permitido e de quem é o resultado, e anotar em [`assets/ORIGEM.md`](../assets/ORIGEM.md). Sem isso, nenhuma peça deve entrar no jogo.
-- **Limpar o lote 1.** Seguir as pendências por peça em [`assets/ORIGEM.md`](../assets/ORIGEM.md#pendências-de-limpeza-do-lote-1) e o passo a passo de [`assets/prompts/`](../assets/prompts/README.md#limpeza-de-cada-peça). Pode correr em paralelo com a etapa 1.
+- **Lote 1 no jogo antes da etapa 1 ([ADR 0005](adr/0005-lote-1-na-cena-3d.md), proposta).** Pedro decide no merge se aceita o passo intermediário (cena 3D com câmera isométrica e sprites) ou prefere fazer a etapa 1 primeiro.
+- **Conferir os termos do Gemini.** O lote 1 foi feito no Gemini ("banana3", como Pedro informou). Falta confirmar nos termos do Google, para o plano usado, se o uso comercial é permitido e de quem é o resultado, e anotar em [`assets/ORIGEM.md`](../assets/ORIGEM.md). O plano pedia isso antes de a arte entrar no jogo; as peças entraram a pedido do Pedro, num PR sem publicação. Nada deve ser publicado ou vendido antes.
+- **Arte que falta para o que já está no jogo.** Ouro pela metade e vazio, posto ferido e bandeira do posto, e um tamanho maior para as unidades quando a arte delas chegar.
 - **Ajustar os pedidos antes do lote 2.** Pôr a cor do contorno (`#2a1b2e`) no estilo base e "thick uniform outline" no enquadramento das construções, porque o contorno variou de peça para peça no lote 1. Transições entre terrenos continuam por shader no Godot, sem peça de arte, a menos que fiquem ruins no jogo.
 
 ## Ordem recomendada
@@ -32,6 +33,8 @@
 - ~~Tornar visível o HUD do `index.html` e remover PNGs órfãos~~: o código Phaser saiu na migração.
 
 ## Feito
+
+- 2026-12-13: lote 1 limpo por script (`tools/clean_art.py`) e no jogo com câmera isométrica 2:1 ([ADR 0005](adr/0005-lote-1-na-cena-3d.md)); PR aguardando o sim do Pedro.
 
 - 2026-12-13: documentação viva e registro da decisão de migrar para Godot (PR #7).
 - 2026-12-13: lote 1 de arte gerado com IA e aprovado por Pedro; originais e registro de origem no repositório.

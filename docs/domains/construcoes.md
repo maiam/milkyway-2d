@@ -12,7 +12,7 @@
 | Torre de vigia | `tower` | Humanos | 170 | 2 × 2 | Dano 23 a cada 0,95 s, alcance de cerca de 5 tiles, mira a unidade inimiga mais próxima |
 | Veio de ouro | `gold` | Neutro | não tem | 2 × 2 | Recurso; bloqueia passagem enquanto existir |
 
-Vida, dano, recarga e alcance da torre vêm do Phaser. Construções danificadas inclinam o telhado.
+Vida, dano, recarga e alcance da torre vêm do Phaser. Construções 3D danificadas inclinam o telhado. O Posto do Alvorecer agora é um sprite pintado (lote 1, [ADR 0005](../adr/0005-lote-1-na-cena-3d.md)) e só se achata um pouco ao levar dano; ainda não tem estado de ferido nem bandeira.
 
 ## Posicionamento da torre
 
