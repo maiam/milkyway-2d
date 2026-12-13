@@ -1,7 +1,11 @@
 # Próximos passos
 
 > Documento vivo. Reordene e risque itens conforme forem feitos ou decididos.
-> Última revisão: 2026-12-13, sobre o commit `ac13281` (PR #8).
+> Última revisão: 2026-12-13, sobre o commit `a87884e` (ADR 0004 proposta).
+
+## Em decisão
+
+- **Visual 2D isométrico (proposto).** Se Pedro aceitar a [ADR 0004](adr/0004-visual-2d-isometrico.md), seguir as sete etapas de [plans/visual-2d-isometrico.md](plans/visual-2d-isometrico.md), começando pela base 2D com arte provisória. A etapa 2 (fatia de estilo) espera a aprovação dele antes da produção de arte.
 
 ## Ordem recomendada
 
