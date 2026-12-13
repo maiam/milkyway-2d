@@ -4,6 +4,17 @@ Mudanças por PR, da mais recente para a mais antiga. Formato inspirado em [Keep
 
 ## Não lançado
 
+### Lote 2 no jogo
+
+- `tools/clean_art.py` limpa os 15 originais do lote 2 para `assets/jogo/lote-2/`, junto com o lote 1 (que sai idêntico, menos a N-04). Novidades do script: contorno marrom ou verde da borda das árvores trocado por `#2a1b2e`, variações na escala da peça de referência, a folha N-15 cortada em dez enfeites e um método de chão para texturas que já emendam (estrela de canto apagada, bordas suavizadas).
+- Árvores sorteiam entre três pinheiros (N-01 a N-03) e três copas redondas (N-04 a N-06); rochas entre N-08 a N-11. Sempre o mesmo sorteio para o mesmo mapa.
+- O veio de ouro troca o desenho no lugar: cheio (N-12), com pouco (N-13) e vazio (N-14). Saem o ouro menor espelhado e a Rocha 2 maior que faziam esse papel.
+- Enfeites da N-15 (flores, tufos, cogumelos, pedrinhas, lascas) em parte do chão livre, mais na beira da floresta e das rochas, fora das praças (`DECOR_EDGE_CHANCE` e `DECOR_OPEN_CHANCE` em `scripts/rules.gd`). Só visuais.
+- Chão com nove texturas: quatro gramas em manchas, grama escura em volta de floresta e rocha, chão de floresta sob as árvores, praça de pedra clara em volta do posto, terra pisada em volta do forte, caminho na praça central (`shaders/ground.gdshader`, `WorldMap.GROUND_TEXTURES`).
+- A queda de árvore usa a mesma espécie desenhada no tile.
+- Teste de fumaça com 26 checagens (enfeites só em chão livre e os três desenhos do ouro).
+- Capturas em `docs/capturas/lote-2-*.jpg`.
+
 ### Originais do lote 2
 
 - 15 peças geradas pelo Pedro no Gemini e aprovadas por ele em 2026-12-13, sem limpeza, em `assets/originais/lote-2/` (fora do build pelo `.gdignore`): N-02, N-03, N-05, N-06, N-10, N-11, N-13, N-14, N-15, C-03, C-04, C-06, C-07, C-08, C-09.

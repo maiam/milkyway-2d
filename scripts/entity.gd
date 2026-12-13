@@ -117,12 +117,12 @@ func setup_mine(origin: Vector2i) -> void:
 	stock = data.stock
 	radius = 1.0
 	pos = Vector2(origin) + Vector2.ONE
-	# Painted gold pile; a smaller pile when low; a rock heap when empty
-	# (there is no art for those two states yet, see assets/ORIGEM.md).
+	# Painted gold vein in three states with the same footprint (N-12,
+	# N-13, N-14): swapped in place as it is mined, see refresh_mine.
 	model = _sprite_model({
 		"Rich": Sprites.node("gold"),
-		"Low": Sprites.node("gold", true, 0.8),
-		"Empty": Sprites.node("rock_2", false, 1.5),
+		"Low": Sprites.node("gold_low"),
+		"Empty": Sprites.node("gold_empty"),
 	})
 	add_child(model)
 	body = model.get_node("Body")

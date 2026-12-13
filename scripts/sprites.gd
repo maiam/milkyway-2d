@@ -6,17 +6,44 @@ extends RefCounted
 ## isometric camera, so the depth buffer sorts them like the plan's painter
 ## order (nearer foot draws in front).
 
-const DIR := "res://assets/jogo/lote-1/"
-## id -> [file, foot point in pixels (x, y from the top-left)]
+const DIR := "res://assets/jogo/"
+## id -> [file under assets/jogo/, foot point in pixels (x, y from the
+## top-left)]. Foot points come from tools/clean_art.py's output.
 const CATALOG := {
-	"pine": ["pinheiro_1.png", Vector2(121, 377)],
-	"round_tree": ["copa_redonda_1.png", Vector2(146, 342)],
-	"stump": ["toco.png", Vector2(119, 135)],
-	"rock_1": ["rocha_1.png", Vector2(120, 190)],
-	"rock_2": ["rocha_2.png", Vector2(136, 209)],
-	"gold": ["ouro_cheio.png", Vector2(251, 330)],
-	"keep": ["posto_do_alvorecer.png", Vector2(393, 484)],
+	# Lote 1
+	"pine": ["lote-1/pinheiro_1.png", Vector2(121, 377)],
+	"round_tree": ["lote-1/copa_redonda_1.png", Vector2(146, 342)],
+	"stump": ["lote-1/toco.png", Vector2(119, 135)],
+	"rock_1": ["lote-1/rocha_1.png", Vector2(120, 190)],
+	"rock_2": ["lote-1/rocha_2.png", Vector2(136, 209)],
+	"gold": ["lote-1/ouro_cheio.png", Vector2(251, 330)],
+	"keep": ["lote-1/posto_do_alvorecer.png", Vector2(393, 484)],
+	# Lote 2
+	"pine_2": ["lote-2/pinheiro_2.png", Vector2(134, 352)],
+	"pine_3": ["lote-2/pinheiro_3.png", Vector2(107, 374)],
+	"round_tree_2": ["lote-2/copa_redonda_2.png", Vector2(108, 255)],
+	"round_tree_3": ["lote-2/copa_redonda_3.png", Vector2(161, 336)],
+	"rock_3": ["lote-2/rocha_3.png", Vector2(116, 229)],
+	"rock_low": ["lote-2/rocha_baixa.png", Vector2(135, 143)],
+	"gold_low": ["lote-2/ouro_com_pouco.png", Vector2(251, 326)],
+	"gold_empty": ["lote-2/ouro_vazio.png", Vector2(251, 326)],
+	# Lote 2, N-15 decorations (no collision, drawn on open ground)
+	"flowers_white": ["lote-2/flores_brancas.png", Vector2(46, 65)],
+	"flowers_yellow": ["lote-2/flores_amarelas.png", Vector2(44, 65)],
+	"flowers_pink": ["lote-2/flores_rosa.png", Vector2(45, 64)],
+	"tuft_tall": ["lote-2/tufo_alto.png", Vector2(40, 60)],
+	"tuft_short": ["lote-2/tufo_baixo.png", Vector2(42, 46)],
+	"mushrooms_big": ["lote-2/cogumelos_grandes.png", Vector2(42, 63)],
+	"mushrooms_small": ["lote-2/cogumelos_pequenos.png", Vector2(31, 49)],
+	"pebbles_1": ["lote-2/pedrinhas_1.png", Vector2(38, 41)],
+	"pebbles_2": ["lote-2/pedrinhas_2.png", Vector2(34, 39)],
+	"wood_chips": ["lote-2/lascas.png", Vector2(39, 41)],
 }
+
+## Drawings that can stand for one kind of map cell. WorldMap picks one per
+## cell by a hash of the cell, so the choice never changes the map itself.
+const PINES: Array[String] = ["pine", "pine_2", "pine_3"]
+const ROUND_TREES: Array[String] = ["round_tree", "round_tree_2", "round_tree_3"]
 
 static var _meshes := {}
 static var _material: ShaderMaterial

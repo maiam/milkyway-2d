@@ -3,7 +3,7 @@ extends SceneTree
 ## Run: godot --headless --script res://tests/smoke_test.gd
 ## Exits with code 1 when a check fails. See docs/OPERATIONS.md.
 
-const EXPECTED_CHECKS := 24
+const EXPECTED_CHECKS := 26
 
 var failures: Array[String] = []
 var checks := 0
@@ -74,6 +74,11 @@ func _check_map() -> void:
 			same = false
 	check(same, "o mapa é sempre o mesmo para a mesma semente")
 	again.queue_free()
+	var decor_ok := map.decorations.size() > 100
+	for c in map.decorations:
+		if map.get_cell(c) != WorldMap.Cell.OPEN or Vector2(c).distance_to(map.player_base) < 6.5:
+			decor_ok = false
+	check(decor_ok, "enfeites só em chão livre e fora da praça do posto (%d)" % map.decorations.size())
 
 
 func _first(kind: String, side := Rules.PLAYER) -> Entity:
@@ -96,7 +101,19 @@ func _check_iso_view() -> void:
 		var foot: Vector2 = Sprites.CATALOG[id][1]
 		if tex == null or not Rect2(Vector2.ZERO, tex.get_size()).has_point(foot):
 			sprites_ok = false
-	check(sprites_ok, "sprites do lote 1 carregam e o pé fica dentro da imagem")
+	check(sprites_ok, "sprites dos lotes 1 e 2 carregam e o pé fica dentro da imagem")
+	var mine: Entity = game.mines[0]
+	var shown: Array[String] = []
+	for amount in [mine.stock, Rules.GOLD_LOW, 0]:
+		var saved: int = mine.stock
+		mine.stock = amount
+		mine.refresh_mine()
+		for part in ["Rich", "Low", "Empty"]:
+			if mine.body.get_node(part).visible:
+				shown.append(part)
+		mine.stock = saved
+	mine.refresh_mine()
+	check(shown == ["Rich", "Low", "Empty"], "mina troca de desenho conforme o ouro acaba (%s)" % ", ".join(shown))
 
 
 func _check_gathering() -> void:

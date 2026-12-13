@@ -54,7 +54,7 @@ tools/clean_art.py          limpa os originais de arte para assets/jogo/
 
 - `WorldMap.generate(seed)` produz uma grade de células `OPEN`, `TREE`, `STUMP`, `ROCK`, `BUILDING` e `GOLD`, com RNG próprio (`hash(seed)`), por isso é determinística.
 - Busca de caminho: `AStarGrid2D` atualizado a cada `set_cell` (árvore cortada vira toco e libera o caminho; construção ocupa células).
-- Visual: um `MultiMeshInstance3D` de sprites por tipo de objeto em cada pedaço de 16 × 16 tiles, mais um de sombras; pedaços alterados são reconstruídos. O chão é um plano texturizado abaixo de y = 0, com uma imagem de 96 × 96 que diz o terreno de cada tile ([ADR 0005](adr/0005-lote-1-na-cena-3d.md)).
+- Visual: um `MultiMeshInstance3D` de sprites por tipo de objeto em cada pedaço de 16 × 16 tiles, mais um de sombras; pedaços alterados são reconstruídos. O chão é um plano texturizado abaixo de y = 0, com duas imagens de 96 × 96 que dizem o terreno de cada tile ([ADR 0005](adr/0005-lote-1-na-cena-3d.md)). Variações de árvore e rocha e os enfeites do chão (`WorldMap.decorations`, só visuais) saem de um hash do tile, não do gerador do mapa, então não mudam o labirinto.
 
 ## Arte
 
