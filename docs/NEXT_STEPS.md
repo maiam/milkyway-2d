@@ -1,12 +1,14 @@
 # Próximos passos
 
 > Documento vivo. Reordene e risque itens conforme forem feitos ou decididos.
-> Última revisão: 2026-12-13, sobre o commit `c67681d` (pedidos de arte para IA).
+> Última revisão: 2026-12-13, sobre o commit `9967d28` e o lote 1 de arte.
 
 ## Em decisão
 
 - **Visual 2D isométrico (proposto).** Se Pedro aceitar a [ADR 0004](adr/0004-visual-2d-isometrico.md), seguir as sete etapas de [plans/visual-2d-isometrico.md](plans/visual-2d-isometrico.md), começando pela base 2D com arte provisória. A etapa 2 (fatia de estilo) espera a aprovação dele antes da produção de arte.
-- **Gerar o lote 1 de arte.** Pedro escolhe a ferramenta de IA (termos de uso comercial conferidos) e gera as nove peças do lote 1 com os pedidos de [`assets/prompts/`](../assets/prompts/README.md), começando pela folha do Operário. Pode correr em paralelo com a etapa 1.
+- **Registrar a ferramenta de IA do lote 1.** Pedro informa a ferramenta, o modelo, o plano e se os termos permitem uso comercial, para completar [`assets/ORIGEM.md`](../assets/ORIGEM.md). Sem isso, nenhuma peça deve entrar no jogo.
+- **Limpar o lote 1.** Seguir as pendências por peça em [`assets/ORIGEM.md`](../assets/ORIGEM.md#pendências-de-limpeza-do-lote-1) e o passo a passo de [`assets/prompts/`](../assets/prompts/README.md#limpeza-de-cada-peça). Pode correr em paralelo com a etapa 1.
+- **Ajustar os pedidos antes do lote 2.** Pôr a cor do contorno (`#2a1b2e`) no estilo base e "thick uniform outline" no enquadramento das construções, porque o contorno variou de peça para peça no lote 1. Transições entre terrenos continuam por shader no Godot, sem peça de arte, a menos que fiquem ruins no jogo.
 
 ## Ordem recomendada
 
@@ -32,4 +34,5 @@
 ## Feito
 
 - 2026-12-13: documentação viva e registro da decisão de migrar para Godot (PR #7).
+- 2026-12-13: lote 1 de arte gerado com IA e aprovado por Pedro; originais e registro de origem no repositório.
 - 2026-12-13: migração para Godot (PR #8) com export web, mapa grande em labirinto, arte cartoon 3D procedural, humanos contra homens-lagarto, HUD visível e minimapa ([ADR 0003](adr/0003-implementacao-godot.md)).

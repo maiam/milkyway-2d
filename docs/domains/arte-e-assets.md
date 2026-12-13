@@ -1,7 +1,7 @@
 # Domínio: arte e assets
 
 > Fonte de verdade: `scripts/art.gd` (paleta, modelos, materiais), `shaders/`, `scripts/world_map.gd` (chão e MultiMesh), `scripts/effects.gd`.
-> Última revisão: 2026-12-13, sobre o commit `ac13281` (PR #8).
+> Última revisão: 2026-12-13, sobre o commit `9967d28` e o lote 1 de arte.
 
 ## Direção
 
@@ -24,7 +24,7 @@ Como foi traduzido:
 
 Em 2026-12-13 Pedro pediu um plano para chegar a um visual 2D isométrico pintado, no estilo de jogos mobile como o Top Heroes (capturas só como referência, fora do repositório). A proposta está na [ADR 0004](../adr/0004-visual-2d-isometrico.md), com guia de estilo e lista de peças em [plans/visual-2d-isometrico.md](../plans/visual-2d-isometrico.md). Enquanto ela não for aceita e implementada, a arte do jogo continua a descrita abaixo.
 
-Os pedidos para a IA (estilo base, negativo, enquadramento por grupo e um pedido por peça, em seis lotes) estão em [`assets/prompts/`](../../assets/prompts/README.md). Cada peça gerada é registrada em [`assets/ORIGEM.md`](../../assets/ORIGEM.md), ainda vazio: nenhuma peça final existe.
+Os pedidos para a IA (estilo base, negativo, enquadramento por grupo e um pedido por peça, em seis lotes) estão em [`assets/prompts/`](../../assets/prompts/README.md). Cada peça gerada é registrada em [`assets/ORIGEM.md`](../../assets/ORIGEM.md). O lote 1 (11 peças) foi aprovado em 2026-12-13 e os originais estão em [`assets/originais/lote-1/`](../../assets/originais/README.md), sem limpeza e fora do build (`.gdignore`). Nenhuma peça 2D está no jogo ainda.
 
 ## Inventário (tudo gerado por código)
 
@@ -38,6 +38,7 @@ Os pedidos para a IA (estilo base, negativo, enquadramento por grupo e um pedido
 ## Origem
 
 - Nenhum asset de terceiros. Nenhum personagem, nome ou marca de outro jogo.
+- Arte gerada com IA para o projeto, pelas regras da ADR 0004: originais em `assets/originais/`, registro em `assets/ORIGEM.md`. A ferramenta do lote 1 ainda não foi informada.
 - As imagens que Pedro mandou serviram de referência de estilo e classe e não estão no repositório.
 - A arte pixel art do Phaser (PNGs do Drive e `assets/draw.py`) saiu do repositório; continua no histórico até o commit `abcb70a`.
 
