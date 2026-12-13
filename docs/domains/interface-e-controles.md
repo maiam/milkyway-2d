@@ -1,7 +1,7 @@
 # Domínio: interface e controles
 
 > Fonte de verdade: `scripts/hud.gd` (interface), `scripts/player_input.gd` (entrada), `scripts/minimap.gd`, `scripts/overlay.gd`; atalhos em `HOTKEYS` de `scripts/rules.gd`.
-> Última revisão: 2026-12-13, branch `arte/lote-1-no-jogo` (vista isométrica).
+> Última revisão: 2026-12-13, commit `dde7dd1` na `main` (vista isométrica).
 
 ## Interface na tela
 

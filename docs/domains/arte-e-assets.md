@@ -1,7 +1,7 @@
 # Domínio: arte e assets
 
 > Fonte de verdade: `scripts/sprites.gd` (sprites pintados e pontos do pé), `assets/jogo/` (arte limpa), `tools/clean_art.py` (limpeza), `scripts/art.gd` (paleta e modelos procedurais), `shaders/`, `scripts/world_map.gd` (chão e MultiMesh), `scripts/effects.gd`.
-> Última revisão: 2026-12-13, branch `arte/lote-1-no-jogo` (lote 1 no jogo, [ADR 0005](../adr/0005-lote-1-na-cena-3d.md)).
+> Última revisão: 2026-12-13, commit `dde7dd1` na `main` (lote 1 no jogo, [ADR 0005](../adr/0005-lote-1-na-cena-3d.md)).
 
 ## Direção
 
