@@ -4,6 +4,11 @@ Mudanças por PR, da mais recente para a mais antiga. Formato inspirado em [Keep
 
 ## Não lançado
 
+### Plano de progressão de RTS (só docs)
+
+- [plans/progressao-rts.md](plans/progressao-rts.md) (novo): lacunas do jogo frente às convenções do gênero (Warcraft II/III e StarCraft I/II), ordem de dez mecânicas, prédios e unidades propostos com nomes originais para humanos e homens-lagarto, e lotes de arte 4 a 10.
+- NEXT_STEPS, DECISIONS, CURRENT_STATE e o plano visual apontam para o plano novo. Nenhum código mudou.
+
 ### Lote 3 no jogo (personagens)
 
 - As sete unidades trocam as figuras desenhadas por código pelas folhas pintadas: Operário (P-01), Arqueiro (P-03) e Cavaleiro (P-02); Guerreiro (P-05), Pescador (P-04, operário dos lagartos), Xamã (P-06) e Chefe lagarto (P-07, 1,3 vez maior).

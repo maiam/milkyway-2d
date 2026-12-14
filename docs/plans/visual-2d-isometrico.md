@@ -41,6 +41,8 @@ Personagens pintados em partes e animados no Godot, em duas vistas (frente e cos
 | Retorno de jogo | Números de dano, ícones saltando, +15 ao entregar | 3 |
 | Interface | Ícones de recurso, molduras, cartas, botões, barra de recursos, fonte | 12 a 15 |
 
+Prédios e unidades além destes (população, quartéis, melhorias, níveis de base, nível 2 e 3) estão propostos no [plano de progressão](progressao-rts.md#lotes-de-arte-em-ordem), lote a lote.
+
 ## Como produzir
 
 Escolha do Pedro (2026-12-13): **arte gerada com IA e limpa à mão**. O passo a passo de consistência e a regra de licença estão na [ADR 0004](../adr/0004-visual-2d-isometrico.md#arte-gerada-com-ia).
