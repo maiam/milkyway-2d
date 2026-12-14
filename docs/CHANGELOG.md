@@ -4,6 +4,13 @@ Mudanças por PR, da mais recente para a mais antiga. Formato inspirado em [Keep
 
 ## Não lançado
 
+### Praça do posto no celular
+
+- Corrigido: no iPhone a praça de pedra em volta do posto aparecia como uma mancha lilás lisa. O shader do chão lia 11 texturas, uma por sampler; o WebGL 2 do celular tem 16 unidades de textura e o renderizador Compatibility do Godot guarda as 8 de cima para ele, então a praça (10ª unidade) lia o mapa de normais padrão do Godot, que é lilás. No computador há 32 unidades e o erro não aparecia.
+- As nove texturas pintadas do chão agora vão ao shader como um só `Texture2DArray` (`WorldMap.GROUND_LAYERS` e `WorldMap.ground_layers()`, camadas `L_*` em `shaders/ground.gdshader`); o shader passou de 11 para 3 texturas próprias. A aparência no computador não mudou.
+- Teste de fumaça: 31 checagens (shader do chão com no máximo 7 texturas próprias; as nove camadas montadas, com a praça em pedra).
+- Docs: DECISIONS e NEXT_STEPS com os PRs #23 e #25 já na `main` e os originais do lote 3 já no Drive.
+
 ### Plano de progressão de RTS (só docs)
 
 - [plans/progressao-rts.md](plans/progressao-rts.md) (novo): lacunas do jogo frente às convenções do gênero (Warcraft II/III e StarCraft I/II), ordem de dez mecânicas, prédios e unidades propostos com nomes originais para humanos e homens-lagarto, e lotes de arte 4 a 10.

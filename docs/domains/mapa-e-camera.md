@@ -1,7 +1,7 @@
 # Domínio: mapa e câmera
 
 > Fonte de verdade: `MAP_SIZE`, `MAP_SEED`, `MAZE_CELL`, `MAZE_LOOP_CHANCE`, `ROCK_THRESHOLD`, `DECOR_EDGE_CHANCE` e `DECOR_OPEN_CHANCE` em `scripts/rules.gd`; `scripts/world_map.gd`; `scripts/rts_camera.gd`; `scripts/iso.gd` (projeção isométrica); `scripts/minimap.gd`; `shaders/ground.gdshader` (chão).
-> Última revisão: 2026-12-14, no PR da cena 2D isométrica ([ADR 0007](../adr/0007-cena-2d-isometrica.md)).
+> Última revisão: 2026-12-14, no PR da praça do posto no celular, sobre o commit `77c91b2`.
 
 ## Mapa
 
@@ -32,7 +32,7 @@
 
 ## Chão
 
-- Um `Polygon2D` do tamanho do mapa com nove texturas dos lotes 1 e 2, misturadas por duas imagens de 96 × 96 com o tipo de cada tile (`WorldMap.terrain_image` e `terrain_image_b`): quatro gramas em manchas grandes, grama escura numa faixa de até 2 tiles em volta de floresta e rocha, chão de floresta sob as árvores e tocos, grama escura acinzentada sob as rochas, praça de pedra clara em volta do posto, terra pisada em volta do forte lagarto e caminho de terra na praça central. Ruído deixa as bordas irregulares, então não há peças de transição. A lista de texturas fica em `WorldMap.GROUND_TEXTURES`.
+- Um `Polygon2D` do tamanho do mapa com nove texturas dos lotes 1 e 2, misturadas por duas imagens de 96 × 96 com o tipo de cada tile (`WorldMap.terrain_image` e `terrain_image_b`): quatro gramas em manchas grandes, grama escura numa faixa de até 2 tiles em volta de floresta e rocha, chão de floresta sob as árvores e tocos, grama escura acinzentada sob as rochas, praça de pedra clara em volta do posto, terra pisada em volta do forte lagarto e caminho de terra na praça central. Ruído deixa as bordas irregulares, então não há peças de transição. A lista de texturas fica em `WorldMap.GROUND_LAYERS`, na ordem das camadas `L_*` do shader; elas chegam ao shader como um só `Texture2DArray` (`WorldMap.ground_layers()`), porque no celular um shader 2D do Godot só tem 7 texturas próprias.
 - O shader `canvas_item` volta de cada pixel para o tile pela conta inversa do isométrico (`tile_w`, `tile_h`). O chão fica atrás de tudo (`z_index` −10), sombras e enfeites logo acima. Fora do mapa o chão fica verde-escuro.
 
 ## Minimapa

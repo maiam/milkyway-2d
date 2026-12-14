@@ -1,7 +1,7 @@
 # Estado atual
 
 > Documento vivo. Atualize a cada PR que mude comportamento, estrutura ou dívidas.
-> Última revisão: 2026-12-14, no PR do plano de progressão de RTS (só docs), sobre o commit `dbcd979`.
+> Última revisão: 2026-12-14, no PR da praça do posto no celular, sobre o commit `77c91b2`.
 
 ## Resumo
 
@@ -20,7 +20,7 @@ O jogo agora é um projeto Godot 4.8 exportado para a web ([ADR 0003](adr/0003-i
 | Controles | Funciona | Mouse, teclado e toque (toque, arrastar, pinça). Ver [domains/interface-e-controles.md](domains/interface-e-controles.md) |
 | Arte | Em transição | Cenário e posto em sprites pintados dos lotes 1 e 2; unidades nas folhas pintadas do lote 3 e do Operário; forte e torre em figuras 2D provisórias com contorno `#2a1b2e`. Ver [domains/arte-e-assets.md](domains/arte-e-assets.md) |
 | Build web | Funciona | `tools/build_web.sh` e CI em `.github/workflows/web.yml`. Ver [OPERATIONS.md](OPERATIONS.md) |
-| Testes | Básico | `tests/smoke_test.gd`, 29 checagens (regras, mapa, enfeites, vista isométrica, ordenação por Y, estados do ouro e folhas das unidades com costas e espelho), roda sem tela |
+| Testes | Básico | `tests/smoke_test.gd`, 31 checagens (regras, mapa, enfeites, vista isométrica, ordenação por Y, estados do ouro, folhas das unidades com costas e espelho, e o chão dentro do limite de texturas do celular), roda sem tela |
 
 ## O que não existe
 
@@ -35,7 +35,7 @@ O jogo agora é um projeto Godot 4.8 exportado para a web ([ADR 0003](adr/0003-i
 
 ## Dívidas técnicas e inconsistências conhecidas
 
-1. **Teste em aparelho real pendente.** O build web foi aberto num Chromium sem tela (WebGL por software), inclusive em modo celular com toque, mas não num celular de verdade nem com GPU real. Desempenho e legibilidade em tela pequena não foram medidos.
+1. **Teste em aparelho real pendente.** O build web foi aberto num Chromium sem tela (WebGL por software), inclusive em modo celular com toque, mas não num celular de verdade nem com GPU real. Desempenho e legibilidade em tela pequena não foram medidos. O primeiro teste do Pedro num iPhone (2026-12-14) mostrou a praça do posto lilás: o shader do chão usava 11 texturas e o celular só dá 7 a um shader 2D do Godot. Corrigido juntando as texturas do chão numa só (`WorldMap.GROUND_LAYERS`); falta ver no iPhone de novo.
 2. **Figuras provisórias.** Forte e torre são desenhos simples feitos por código, no mesmo contorno e paleta, só para jogar até chegar a arte pintada deles. Madeira e ouro carregados também são desenhados por código, nas costas das folhas pintadas.
 3. **Balanceamento não testado.** Os números do Phaser foram portados; arqueiro, xamã e chefe são novos e não passaram por partidas reais.
 4. **Build web grande.** Cerca de 32 MB (motor em WebAssembly). O primeiro carregamento no celular pode demorar.
