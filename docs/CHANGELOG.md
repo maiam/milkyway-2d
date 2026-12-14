@@ -4,6 +4,16 @@ Mudanças por PR, da mais recente para a mais antiga. Formato inspirado em [Keep
 
 ## Não lançado
 
+### Lote 3 no jogo (personagens)
+
+- As sete unidades trocam as figuras desenhadas por código pelas folhas pintadas: Operário (P-01), Arqueiro (P-03) e Cavaleiro (P-02); Guerreiro (P-05), Pescador (P-04, operário dos lagartos), Xamã (P-06) e Chefe lagarto (P-07, 1,3 vez maior).
+- `scripts/unit_look.gd` (novo): mostra a vista de frente ou de costas, vira as duas por `Sprite2D.flip_h` (`Sprites.set_flip`) e desenha madeira ou ouro nas costas. `scripts/figure.gd` fica só com forte e torre.
+- Golpe sem arma separada: o corpo se inclina para trás e avança no ataque; balanço e achatado do passo continuam.
+- `tools/clean_art.py`: limpa folha de personagem (corta as duas vistas, tira fundo, buracos e marca, refaz o contorno `#2a1b2e`, espelha as costas e acha o pé); pula com aviso a peça cujo original não está na máquina; aceita `--originais DIR` e `--lote lote-N`.
+- `assets/ORIGEM.md`: linhas P-02 a P-07 com o caminho no Drive, Gemini do lote 3 nas ferramentas e a limpeza da P-01.
+- Teste de fumaça: 29 checagens (unidades com folhas pintadas, costas e espelho).
+- Capturas `docs/capturas/lote-3-*.jpg`; docs vivos e domínios atualizados.
+
 ### Pedidos do lote 3 (personagens)
 
 - `assets/prompts/personagens.md` revisto antes do lote 3: os dois pés no chão e as duas vistas na mesma linha, arma na mão direita e escudo ou segundo item na esquerda, longe do rosto; cesto do Pescador na cintura (o jogo desenha a carga nas costas); fumaça do Xamã pintada, sem brilho; arqueiro com faixa azul; emblema simples no escudo do Cavaleiro; negativo de personagem com `floating, tiptoe, weapon touching the face, different outfits between views`.

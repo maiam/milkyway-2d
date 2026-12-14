@@ -4,7 +4,7 @@ Pedido = estilo base ([README.md](README.md)) + enquadramento abaixo + assunto d
 
 As descrições vêm de [domains/faccoes-e-personagens.md](../../docs/domains/faccoes-e-personagens.md) e das cores das figuras provisórias (`scripts/figure.gd`). As imagens que Pedro mandou serviram só para essas descrições em palavras; não entram como imagem de entrada.
 
-> Última revisão: 2026-12-14, sobre o commit `850374c` (cena 2D no jogo), antes do lote 3.
+> Última revisão: 2026-12-14, no PR do lote 3 no jogo, sobre o commit `1228250`.
 
 ## Enquadramento
 
@@ -81,7 +81,7 @@ Subject: an imposing lizardman chief, clearly bigger and broader than a regular 
 | Mudança | Por quê |
 | --- | --- |
 | Enquadramento: os dois pés no chão, as duas vistas na mesma linha de chão | Lição do lote 1 (rocha que parecia flutuar) e o ponto de apoio entre os pés |
-| Arma na mão direita, escudo ou segundo item na esquerda, longe do rosto | O jogo gira a arma em volta da mão no golpe; ela precisa sair inteira no recorte |
+| Arma na mão direita, escudo ou segundo item na esquerda, longe do rosto | Para um dia girar a arma em volta da mão no golpe, ela precisa sair inteira no recorte (por ora o jogo inclina o corpo todo) |
 | Pescador com o cesto na cintura, não nas costas | O jogo desenha a carga de madeira nas costas de quem coleta |
 | Xamã sem fumaça "brilhante" | O negativo proíbe `glow`; a fumaça vira um redemoinho pintado |
 | Arqueiro com o arco na mão direita e faixa azul | Mesmo lado de arma de todas as folhas; cor da facção visível de longe |
@@ -95,6 +95,6 @@ Subject: an imposing lizardman chief, clearly bigger and broader than a regular 
 - Se a ferramenta trocar a roupa entre as duas vistas, gere de novo em vez de corrigir à mão: a folha é a base de tudo.
 - Se o rabo, a arma ou o escudo encostar no corpo, peça de novo com "tail, weapon and shield clearly separated from the body".
 - Se vier com fundo cinza ou contorno marrom, peça de novo na mesma conversa com "plain pure white background" e "thick dark plum outline"; a marca pequena de canto sai na limpeza.
-- **Vistas e espelho no jogo.** A folha segue a P-01: frente olhando para baixo e à direita, costas olhando para cima e à esquerda, a arma na mão direita nas duas. O jogo vira o desenho para a esquerda ou para a direita conforme o movimento (`Entity.face` em `scripts/entity.gd`), e as figuras provisórias olham para a direita nas duas vistas. Por isso, quando a primeira folha entrar no jogo, a vista de costas precisa ser espelhada (na limpeza ou no código, só nessa vista) para olhar para cima e à direita.
-- **O que fica fora da folha, desenhado no jogo:** a carga (madeira e ouro) nas costas de quem coleta, o anel da facção, a sombra no chão e o balanço da arma no golpe.
+- **Vistas e espelho no jogo.** A folha segue a P-01: frente olhando para baixo e à direita, costas olhando para cima e à esquerda, a arma na mão direita nas duas. O jogo vira o desenho para a esquerda ou para a direita conforme o movimento (`Entity.face` em `scripts/entity.gd`), e as vistas do jogo olham para a direita. Por isso a vista de costas é espelhada na limpeza (`tools/clean_art.py`) para olhar para cima e à direita, desde o PR do lote 3.
+- **O que fica fora da folha, desenhado no jogo:** a carga (madeira e ouro) nas costas de quem coleta, o anel da facção, a sombra no chão e o golpe (por ora, o corpo inteiro se inclina e avança; a arma não sai separada).
 - Herói humano (par do Chefe): sem pedido até Pedro decidir como ele é.

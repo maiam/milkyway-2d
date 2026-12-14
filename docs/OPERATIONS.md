@@ -1,7 +1,7 @@
 # Operações
 
 > Documento vivo. Atualize quando mudar a forma de rodar, verificar, gerar o build ou publicar.
-> Última revisão: 2026-12-13, sobre o commit `ac13281` (PR #8).
+> Última revisão: 2026-12-14, no PR do lote 3 no jogo, sobre o commit `1228250`.
 
 ## Requisitos
 
@@ -51,9 +51,10 @@ Grava 20 quadros em `build/preview/`. Variáveis de ambiente opcionais, lidas po
 
 ```bash
 python3 tools/clean_art.py
+python3 tools/clean_art.py --originais ~/Downloads/lote-3 --lote lote-3
 ```
 
-Lê os originais em `assets/originais/lote-N/` (que não mudam; do lote 3 em diante eles ficam no Drive do Pedro, em `milkyway-2d/originais-arte/lote-N/`, e precisam ser baixados para essa pasta antes, sem entrar no Git, pela [ADR 0006](adr/0006-originais-de-arte-fora-do-git.md)) e grava a versão do jogo em `assets/jogo/lote-N/`, para todos os lotes de uma vez: fundo e marca-d'água fora, contorno `#2a1b2e` (inclusive o marrom ou verde da borda de árvores, listado em `EDGE`), recorte e tamanho final; a folha de enfeites (N-15) é cortada em peças; chão sem emenda e sem a estrela de canto. Uma variação pode seguir a escala de outra peça (a largura vira o ID da peça de referência), para que todas as árvores ou rochas fiquem do mesmo tamanho. Imprime o ponto do pé de cada sprite, que vai em `Sprites.CATALOG` (`scripts/sprites.gd`). O resultado é sempre o mesmo para os mesmos originais. Precisa de Python 3 com Pillow, numpy e scipy. Depois de rodar, abra o Godot (ou `godot --headless --import`) para reimportar. Os `.import` dos sprites pedem mipmaps que preservam a cobertura do alfa e nada de compressão de vídeo; os do chão pedem WebP com perda (qualidade 0,82) e mipmaps. Ao criar um lote novo, o Godot gera os `.import` com o padrão: copie esses ajustes de um arquivo do lote 1 e reimporte.
+Lê os originais em `assets/originais/lote-N/` (que não mudam; do lote 3 em diante eles ficam no Drive do Pedro, em `milkyway-2d/originais-arte/lote-N/`, e precisam ser baixados para essa pasta antes, sem entrar no Git, pela [ADR 0006](adr/0006-originais-de-arte-fora-do-git.md)) e grava a versão do jogo em `assets/jogo/lote-N/`, para todos os lotes de uma vez (ou só os de `--lote lote-N`, que pode repetir). Se um original não está na máquina, a peça é pulada com aviso e a versão já gerada em `assets/jogo/` fica como está. `--originais DIR` (pode repetir) diz outra pasta onde procurar, com ou sem a subpasta `lote-N/`. O que faz: fundo e marca-d'água fora, contorno `#2a1b2e` (inclusive o marrom ou verde da borda de árvores, listado em `EDGE`), recorte e tamanho final; a folha de enfeites (N-15) é cortada em peças; chão sem emenda e sem a estrela de canto; cada folha de personagem (P-01 a P-07, em `CHARACTERS`) é cortada na frente e nas costas, e as costas saem espelhadas, como `<nome>_frente.png` e `<nome>_costas.png`. Uma variação pode seguir a escala de outra peça (a largura vira o ID da peça de referência), para que todas as árvores ou rochas fiquem do mesmo tamanho. Imprime o ponto do pé de cada sprite, que vai em `Sprites.CATALOG` (`scripts/sprites.gd`). O resultado é sempre o mesmo para os mesmos originais. Precisa de Python 3 com Pillow, numpy e scipy. Depois de rodar, abra o Godot (ou `godot --headless --import`) para reimportar. Os `.import` dos sprites pedem mipmaps que preservam a cobertura do alfa e nada de compressão de vídeo; os do chão pedem WebP com perda (qualidade 0,82) e mipmaps. Ao criar um lote novo, o Godot gera os `.import` com o padrão: copie esses ajustes de um arquivo do lote 1 e reimporte.
 
 ## CI e publicação
 

@@ -3,7 +3,7 @@ extends SceneTree
 ## Run: godot --headless --script res://tests/smoke_test.gd
 ## Exits with code 1 when a check fails. See docs/OPERATIONS.md.
 
-const EXPECTED_CHECKS := 28
+const EXPECTED_CHECKS := 29
 
 var failures: Array[String] = []
 var checks := 0
@@ -112,7 +112,20 @@ func _check_iso_view() -> void:
 		var foot: Vector2 = Sprites.CATALOG[id][1]
 		if tex == null or not Rect2(Vector2.ZERO, tex.get_size()).has_point(foot):
 			sprites_ok = false
-	check(sprites_ok, "sprites dos lotes 1 e 2 carregam e o pé fica dentro da imagem")
+	check(sprites_ok, "sprites pintados carregam e o pé fica dentro da imagem")
+	var looks_ok := true
+	var units: Array[Entity] = game.units_of(Rules.PLAYER) + game.units_of(Rules.ENEMY)
+	for unit in units:
+		var look := unit.body as UnitLook
+		if look == null or look.get_node("Front").texture == null or look.get_node("Back").texture == null:
+			looks_ok = false
+			continue
+		look.set_look(-1.0, true, "wood")
+		var back_node: Sprite2D = look.get_node("Back")
+		if look.get_node("Front").visible or not back_node.visible or not back_node.flip_h:
+			looks_ok = false
+		look.set_look(1.0, false, "")
+	check(looks_ok and units.size() > 0, "unidades usam as folhas pintadas, com costas e espelho (%d)" % units.size())
 	var mine: Entity = game.mines[0]
 	var shown: Array[String] = []
 	for amount in [mine.stock, Rules.GOLD_LOW, 0]:

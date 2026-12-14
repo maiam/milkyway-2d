@@ -1,7 +1,7 @@
 # Decisões
 
 > Registro curto. Uma linha por decisão, com link para o ADR quando houver. Decisões que ainda não foram tomadas ficam em "Perguntas em aberto".
-> Última revisão: 2026-12-14, no PR dos pedidos do lote 3, sobre o commit `850374c`.
+> Última revisão: 2026-12-14, no PR do lote 3 no jogo, sobre o commit `1228250`.
 
 ## Decisões registradas
 
@@ -22,6 +22,7 @@
 | 2026-12-13 | Pedidos de IA a partir do lote 2: contorno `#2a1b2e` uniforme no estilo base, sem brilhos em estrela, fundo branco, base plana, peça de referência do lote 1 em cada pedido; N-11 vira a rocha baixa porque a N-09 saiu como monte | Revisão do lote 1 no chat; pedido do Pedro pela lista do lote 2; [assets/prompts/README.md](../assets/prompts/README.md#lições-do-lote-1) | Vigente (PR #17) |
 | 2026-12-13 | Ferramenta de IA da arte: Gemini, nos lotes 1 e 2; sem conferência de termos comerciais enquanto o jogo for de uso pessoal | Pedro gerou as peças no Gemini; finalidade decidida por ele; [ADR 0004](adr/0004-visual-2d-isometrico.md#regra-de-licença-das-ferramentas-de-ia) | Vigente |
 | 2026-12-13 | Originais de arte do lote 3 em diante no Google Drive do Pedro (`milkyway-2d/originais-arte`), registrados em `assets/ORIGEM.md`; lotes 1 e 2 ficam no repositório | Pedro ("Fora do Git (Drive)"), [ADR 0006](adr/0006-originais-de-arte-fora-do-git.md) | Vigente |
+| 2026-12-14 | Personagens do lote 3 no jogo como folha inteira por vista (frente e costas, costas espelhada na limpeza), sem arma separada: o golpe é o corpo se inclinando e avançando. O Pescador lagarto é o operário dos lagartos; o Operário (P-01) entra junto | Pedido do Pedro ("Vamos colocar o lote 3 no jogo"); desvio do que [assets/prompts/personagens.md](../assets/prompts/personagens.md#dicas) previa (arma separada) por simplicidade, até haver animação | Vigente (PR do lote 3) |
 | 2026-12-13 | Cena 2D isométrica antes da arte das unidades: mundo `Node2D` com Y-sort, `Sprite2D` por objeto, chão por shader, `Camera2D`, unidades, forte e torre provisórios desenhados em código; cena 3D removida | Pedro ("Cena 2D"), [ADR 0007](adr/0007-cena-2d-isometrica.md) | Aceita e implementada (PR #22, `850374c`, merge no sim do Pedro) |
 | 2026-12-14 | Lote 3 = as seis folhas de personagem, na ordem Arqueiro, Cavaleiro, Guerreiro, Pescador, Xamã, Chefe; enquadramento com pés no chão e arma na mão direita; uma conversa do Gemini por peça com a P-01 (e o Guerreiro, para os lagartos) anexada; a vista de costas segue a P-01 e é espelhada quando entrar no jogo | Pedido do Pedro ("Quais são as próximas artes a fazer? Cria a lista e o prompt"); [assets/prompts/personagens.md](../assets/prompts/personagens.md) | Proposta neste PR; vale quando Pedro aprovar o merge |
 

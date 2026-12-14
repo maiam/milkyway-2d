@@ -1,8 +1,16 @@
 #!/usr/bin/env python3
 """Cleans the approved AI art originals into game-ready files.
 
-Reads assets/originais/lote-N/ (never changed) and writes assets/jogo/lote-N/.
-Usage: python3 tools/clean_art.py   (needs Pillow, numpy and scipy)
+Reads the originals (never changed) and writes assets/jogo/lote-N/.
+Usage: python3 tools/clean_art.py [--originais DIR]... [--lote lote-N]...
+(needs Pillow, numpy and scipy)
+
+Originals of lotes 1 and 2 live in assets/originais/lote-N/. From lote 3 on
+they live in Pedro's Google Drive (ADR 0006): download them to
+assets/originais/lote-N/ (ignored by Git) or pass the folder that holds them
+with --originais (the file may sit in DIR or in DIR/lote-N/). A piece whose
+original is not on this machine is skipped with a warning, and its file in
+assets/jogo/ is left as it is. --lote limits the run to some lots.
 
 Sprites: background removed, tool watermark removed, crop, resize to the
 2x game size (tile diamond 256 x 128 px), dark outline recolored to
@@ -15,6 +23,12 @@ sprite, which scripts/sprites.gd uses as anchor.
 Sheet: N-15 holds ten small decorations; each one is cut out by the area it
 sits in and cleaned like a sprite, all at one common scale.
 
+Character sheets (P-01 to P-07): two views side by side, three-quarter
+front (facing down and right) and three-quarter back (facing up and left).
+Each view is cut out and cleaned like a sprite, all at one scale per
+original pixel (the chief at 1.3 times), and the back view is mirrored so
+it faces up and right: the game flips both views together (Entity.face).
+
 Ground: watermark patched, low-frequency lighting flattened (the C-05 top
 edge was darker), made seamless by an offset cross-fade and resized.
 
@@ -22,11 +36,12 @@ See assets/prompts/README.md ("Limpeza de cada peça") and assets/ORIGEM.md.
 """
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -54,6 +69,22 @@ SPRITES = {
     "N-11": ("lote-2", "N-11_rocha_baixa.png", "rocha_baixa.png", "N-09", "rock", 5),
     "N-13": ("lote-2", "N-13_ouro_com_pouco.png", "ouro_com_pouco.png", "N-12", "pile", 6),
     "N-14": ("lote-2", "N-14_ouro_vazio.png", "ouro_vazio.png", "N-12", "pile", 6),
+}
+
+# Character sheets: id: (lot, original, output stem, scale, outer outline px).
+# Scale is output px at 2x per original px, the same for every character so
+# their sizes follow the sheets; the chief is 1.3 times a regular lizardman
+# (his sheet came at the warrior's size). Outputs: <stem>_frente.png and
+# <stem>_costas.png (mirrored).
+CHAR_SCALE = 0.15
+CHARACTERS = {
+    "P-01": ("lote-1", "P-01_operario.png", "operario", CHAR_SCALE, 4),
+    "P-03": ("lote-3", "P-03_arqueiro.png", "arqueiro", CHAR_SCALE, 4),
+    "P-02": ("lote-3", "P-02_cavaleiro.png", "cavaleiro", CHAR_SCALE, 4),
+    "P-05": ("lote-3", "P-05_guerreiro_lagarto.png", "guerreiro_lagarto", CHAR_SCALE, 4),
+    "P-04": ("lote-3", "P-04_pescador_lagarto.png", "pescador_lagarto", CHAR_SCALE, 4),
+    "P-06": ("lote-3", "P-06_xama_lagarto.png", "xama_lagarto", CHAR_SCALE, 4),
+    "P-07": ("lote-3", "P-07_chefe_lagarto.png", "chefe_lagarto", CHAR_SCALE * 1.3, 5),
 }
 
 # Pieces whose outline closes off pockets of backdrop (between branches).
@@ -103,8 +134,23 @@ GROUND = {
 }
 
 
+# Extra folders that hold originals kept outside the repo (--originais).
+EXTRA: list[Path] = []
+
+
+class Missing(Exception):
+    """The original is not on this machine (lote 3 on lives in the Drive)."""
+
+
+def original(lot: str, name: str) -> Path:
+    for path in [SRC / lot / name] + [d / lot / name for d in EXTRA] + [d / name for d in EXTRA]:
+        if path.is_file():
+            return path
+    raise Missing(f"{lot}/{name}")
+
+
 def load(lot: str, name: str) -> Image.Image:
-    return Image.open(SRC / lot / name).convert("RGBA")
+    return Image.open(original(lot, name)).convert("RGBA")
 
 
 def background_mask(im: Image.Image, holes: bool) -> np.ndarray:
@@ -287,6 +333,60 @@ def clean_sheet() -> None:
         print(f"N-15 {name} {lot}/{dst}: {result.width}x{result.height} foot=({foot[0]}, {foot[1]}) partes={len(keep)}")
 
 
+def split_views(solid: np.ndarray) -> int:
+    """Column between the two views: the middle of the widest run of empty
+    columns near the center of the sheet, or the emptiest column there."""
+    cols = solid.sum(axis=0)
+    w = cols.size
+    lo, hi = int(w * 0.3), int(w * 0.7)
+    best, run_start, best_len = None, None, 0
+    for x in range(lo, hi + 1):
+        if x < hi and cols[x] == 0:
+            run_start = x if run_start is None else run_start
+            continue
+        if run_start is not None and x - run_start > best_len:
+            best, best_len = (run_start + x) // 2, x - run_start
+        run_start = None
+    if best is None:
+        print("  aviso: as duas vistas se tocam; cortando na coluna mais vazia", file=sys.stderr)
+        best = lo + int(np.argmin(cols[lo:hi]))
+    return best
+
+
+def clean_character(key: str) -> None:
+    lot, src, stem, scale, ring = CHARACTERS[key]
+    im = load(lot, src)
+    # White pockets closed off by the outline (between arm and body, legs,
+    # bow and string) are backdrop too; eye whites are not pure white.
+    fg = ~background_mask(im, False)
+    rgb = np.asarray(im)[:, :, :3].astype(np.int32)
+    pocket = (rgb.min(axis=2) >= 246) & fg
+    labels, count = ndimage.label(pocket)
+    if count:
+        sizes = ndimage.sum(pocket, labels, index=np.arange(1, count + 1))
+        keep = np.zeros(count + 1, dtype=bool)
+        keep[1:] = sizes >= 60
+        fg &= ~keep[labels]
+    fg = drop_watermark(fg, 0.85)
+    mask = Image.fromarray((fg * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(5))
+    solid = np.asarray(mask) > 0
+    cut = split_views(solid)
+    rgba = np.asarray(im).copy()
+    rgba[:, :, 3] = np.asarray(mask)
+    for view, x0, x1 in (("frente", 0, cut), ("costas", cut, solid.shape[1])):
+        part = solid[:, x0:x1]
+        ys, xs = np.where(part)
+        box = (x0 + int(xs.min()), int(ys.min()), x0 + int(xs.max()) + 1, int(ys.max()) + 1)
+        crop = Image.fromarray(rgba).crop(box)
+        result = finish_sprite(crop, max(1, round(crop.width * scale)), ring)
+        if view == "costas":
+            result = ImageOps.mirror(result)
+        foot = foot_point(np.asarray(result)[:, :, 3] > 128, "feet")
+        dst = f"{stem}_{view}.png"
+        save(result, lot, dst, optimize=True)
+        print(f"{key} {lot}/{dst}: {result.width}x{result.height} foot=({foot[0]}, {foot[1]})")
+
+
 def foot_point(solid: np.ndarray, rule: str) -> tuple[int, int]:
     """Pixel where the piece touches the ground at the center of its tile."""
     h, w = solid.shape
@@ -301,6 +401,15 @@ def foot_point(solid: np.ndarray, rule: str) -> tuple[int, int]:
         ly = int(np.where(solid[:, left])[0].mean())
         ry = int(np.where(solid[:, right])[0].mean())
         return (left + right) // 2, (ly + ry) // 2
+    if rule == "feet":
+        # Between the two feet: the larger blobs in the bottom band (a rod
+        # or staff tip reaching the ground is thin and left out).
+        band = solid[max(0, bottom - h // 20):bottom + 1]
+        labels, count = ndimage.label(band)
+        sizes = ndimage.sum(band, labels, index=np.arange(1, count + 1))
+        big = [i + 1 for i, size in enumerate(sizes) if size >= sizes.max() * 0.3]
+        bx = np.where(np.isin(labels, big).any(axis=0))[0]
+        return int((bx.min() + bx.max()) // 2), int(bottom - h * 0.03)
     lift = {"trunk": 0.05, "stump": 0.12, "rock": 0.16, "pile": 0.22, "flat": 0.12}[rule]
     band = solid[max(0, bottom - h // 10):bottom + 1]
     bx = np.where(band.any(axis=0))[0]
@@ -391,7 +500,7 @@ def ease_edges(arr: np.ndarray, band: int = 48) -> np.ndarray:
 
 def clean_ground(key: str) -> None:
     lot, src, dst, size, method = GROUND[key]
-    im = Image.open(SRC / lot / src).convert("RGB")
+    im = Image.open(original(lot, src)).convert("RGB")
     if method == "crossfade":
         im = patch_watermark(im)
         arr = np.asarray(im).astype(np.float32)
@@ -406,12 +515,33 @@ def clean_ground(key: str) -> None:
     print(f"{key} {lot}/{dst}: {size}x{size}")
 
 
+def run(lot: str, what: str, step, lots: list[str]) -> None:
+    """Runs one cleaning step; skips it with a warning when the original is
+    not on this machine, keeping the file already in assets/jogo/."""
+    if lots and lot not in lots:
+        return
+    try:
+        step()
+    except Missing as missing:
+        print(f"pulado {what}: original {missing} não está nesta máquina "
+              "(baixe do Drive para assets/originais/ ou use --originais)", file=sys.stderr)
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Limpa os originais de arte para assets/jogo/.")
+    parser.add_argument("--originais", action="append", type=Path, default=[],
+                        help="pasta com originais fora do repositório (pode repetir)")
+    parser.add_argument("--lote", action="append", default=[],
+                        help="só este lote, como lote-3 (pode repetir)")
+    args = parser.parse_args()
+    EXTRA.extend(args.originais)
     for key in GROUND:
-        clean_ground(key)
+        run(GROUND[key][0], key, lambda k=key: clean_ground(k), args.lote)
     for key in SPRITES:
-        clean_sprite(key)
-    clean_sheet()
+        run(SPRITES[key][0], key, lambda k=key: clean_sprite(k), args.lote)
+    run(SHEET[0], "N-15", clean_sheet, args.lote)
+    for key in CHARACTERS:
+        run(CHARACTERS[key][0], key, lambda k=key: clean_character(k), args.lote)
 
 
 if __name__ == "__main__":
