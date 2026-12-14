@@ -1,10 +1,9 @@
 class_name Sprites
 extends RefCounted
-## Painted sprites from assets/jogo/ (cleaned by tools/clean_art.py) shown as
-## camera-facing quads in the 3D scene (ADR 0005). Each sprite has a foot
-## point: the pixel that stands on the map position. Quads face the
-## isometric camera, so the depth buffer sorts them like the plan's painter
-## order (nearer foot draws in front).
+## Painted sprites from assets/jogo/ (cleaned by tools/clean_art.py) in the
+## 2D isometric world (ADR 0007). Each sprite has a foot point: the pixel
+## that stands on the map position. A sprite node's origin is that foot
+## point, so Y-sort draws nearer feet in front.
 
 const DIR := "res://assets/jogo/"
 ## id -> [file under assets/jogo/, foot point in pixels (x, y from the
@@ -27,7 +26,7 @@ const CATALOG := {
 	"rock_low": ["lote-2/rocha_baixa.png", Vector2(135, 143)],
 	"gold_low": ["lote-2/ouro_com_pouco.png", Vector2(251, 326)],
 	"gold_empty": ["lote-2/ouro_vazio.png", Vector2(251, 326)],
-	# Lote 2, N-15 decorations (no collision, drawn on open ground)
+	# Lote 2, N-15 decorations (no collision, drawn flat under everything)
 	"flowers_white": ["lote-2/flores_brancas.png", Vector2(46, 65)],
 	"flowers_yellow": ["lote-2/flores_amarelas.png", Vector2(44, 65)],
 	"flowers_pink": ["lote-2/flores_rosa.png", Vector2(45, 64)],
@@ -45,57 +44,58 @@ const CATALOG := {
 const PINES: Array[String] = ["pine", "pine_2", "pine_3"]
 const ROUND_TREES: Array[String] = ["round_tree", "round_tree_2", "round_tree_3"]
 
-static var _meshes := {}
-static var _material: ShaderMaterial
+static var _shadow: Texture2D
 
 
 static func texture(id: String) -> Texture2D:
 	return load(DIR + CATALOG[id][0])
 
 
-static func material() -> ShaderMaterial:
-	if _material == null:
-		_material = ShaderMaterial.new()
-		_material.shader = load("res://shaders/sprite.gdshader")
-	return _material
+static func foot(id: String) -> Vector2:
+	return CATALOG[id][1]
 
 
-## A quad the size of the sprite, offset so its foot point sits at the origin.
-static func quad(id: String) -> QuadMesh:
-	if not _meshes.has(id):
-		var tex := texture(id)
-		var px := Vector2(tex.get_width(), tex.get_height())
-		var foot: Vector2 = CATALOG[id][1]
-		var mesh := QuadMesh.new()
-		mesh.size = px * Iso.PIXEL_SIZE
-		mesh.center_offset = Vector3((px.x * 0.5 - foot.x) * Iso.PIXEL_SIZE, (foot.y - px.y * 0.5) * Iso.PIXEL_SIZE, 0.0)
-		mesh.material = material_for(id)
-		_meshes[id] = mesh
-	return _meshes[id]
+## Height of the drawing above its foot point, in zoom-1 pixels.
+static func height(id: String) -> float:
+	return foot(id).y / Iso.SPRITE_SCALE
 
 
-## Material for one sprite. `tinted` reads the multimesh instance color.
-static func material_for(id: String, tinted := false) -> ShaderMaterial:
-	var key := "mat_%s_%s" % [id, tinted]
-	if not _meshes.has(key):
-		var mat := material().duplicate() as ShaderMaterial
-		mat.set_shader_parameter("sprite", texture(id))
-		mat.set_shader_parameter("tinted", tinted)
-		_meshes[key] = mat
-	return _meshes[key]
-
-
-## Basis that makes a quad face the camera, optionally mirrored and scaled.
-static func basis(flip := false, scale := 1.0) -> Basis:
-	return Iso.camera_basis() * Basis.from_scale(Vector3(-scale if flip else scale, scale, scale))
-
-
-## One sprite as a node, standing at the parent's origin.
-static func node(id: String, flip := false, scale := 1.0, node_name := "") -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = quad(id)
-	mi.basis = basis(flip, scale)
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+## One sprite node whose origin is its foot point, at zoom-1 size.
+static func node(id: String, flip := false, scale := 1.0, node_name := "") -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = texture(id)
+	s.centered = false
+	s.offset = -foot(id)
+	s.flip_h = flip
+	if flip:
+		# flip_h mirrors the image inside its rect: move the rect so the
+		# foot point stays on the origin.
+		s.offset.x = foot(id).x - s.texture.get_width()
+	s.scale = Vector2.ONE * scale / Iso.SPRITE_SCALE
 	if node_name != "":
-		mi.name = node_name
-	return mi
+		s.name = node_name
+	return s
+
+
+## Soft round shadow texture, stretched into a ground ellipse when drawn.
+static func shadow_texture() -> Texture2D:
+	if _shadow == null:
+		var g := Gradient.new()
+		g.set_color(0, Color(0.12, 0.06, 0.18, 0.45))
+		g.set_color(1, Color(0.12, 0.06, 0.18, 0.0))
+		g.add_point(0.6, Color(0.12, 0.06, 0.18, 0.32))
+		var t := GradientTexture2D.new()
+		t.gradient = g
+		t.fill = GradientTexture2D.FILL_RADIAL
+		t.fill_from = Vector2(0.5, 0.5)
+		t.fill_to = Vector2(1.0, 0.5)
+		t.width = 64
+		t.height = 64
+		_shadow = t
+	return _shadow
+
+
+## A ground shadow of radius r (map units) centered at `at` (pixels).
+static func draw_shadow(ci: CanvasItem, at: Vector2, r: float) -> void:
+	var e := Iso.ground_ellipse(r)
+	ci.draw_texture_rect(shadow_texture(), Rect2(at - e, e * 2.0), false)

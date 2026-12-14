@@ -1,5 +1,5 @@
 class_name Match
-extends Node3D
+extends Node2D
 ## Match rules: economy, orders, combat, lizard raids, victory and defeat.
 ## Values come from Rules; this file only decides what happens with them.
 ## See docs/domains/partida-e-inimigo.md, economia.md, unidades-e-combate.md.
@@ -27,6 +27,9 @@ var _told_delivery := false
 
 
 func _init() -> void:
+	# Entities and the map's trees and rocks are sorted together by their
+	# foot point (ADR 0007).
+	y_sort_enabled = true
 	map = WorldMap.new()
 	map.name = "WorldMap"
 	add_child(map)

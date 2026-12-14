@@ -3,7 +3,7 @@ extends SceneTree
 ## Run: godot --headless --script res://tests/smoke_test.gd
 ## Exits with code 1 when a check fails. See docs/OPERATIONS.md.
 
-const EXPECTED_CHECKS := 26
+const EXPECTED_CHECKS := 28
 
 var failures: Array[String] = []
 var checks := 0
@@ -88,13 +88,24 @@ func _first(kind: String, side := Rules.PLAYER) -> Entity:
 	return null
 
 
-## The 3D view must match the plan's 2:1 tiles (ADR 0005).
+## The 2D scene must match the plan's 2:1 tiles (ADR 0007).
 func _check_iso_view() -> void:
 	var p := Vector2(13.5, 71.25)
 	check(Iso.from_screen(Iso.to_screen(p)).distance_to(p) < 0.0001, "conversão mapa <-> tela isométrica ida e volta")
-	var cam := Iso.camera_basis()
-	var x_on_screen := Vector2(Vector3(1, 0, 0).dot(cam.x), -Vector3(1, 0, 0).dot(cam.y)) * Iso.PX_PER_UNIT
-	check(x_on_screen.distance_to(Vector2(64, 32)) < 0.01, "um tile em x vira (64, 32) px na câmera (%s)" % x_on_screen)
+	var x_on_screen := Iso.to_screen(Vector2(1, 0)) - Iso.to_screen(Vector2.ZERO)
+	check(x_on_screen.distance_to(Vector2(64, 32)) < 0.01, "um tile em x vira (64, 32) px na cena 2D (%s)" % x_on_screen)
+	var cam := RtsCamera.new()
+	cam.look_at_ground(Vector2(40, 50))
+	var screen := cam.map_to_screen(p)
+	check(cam.ground_point(screen).distance_to(p) < 0.001, "câmera acha o ponto do chão sob o toque (ida e volta)")
+	cam.free()
+	var tree_node: Node = null
+	for chunk in game.map.get_children():
+		if chunk.name.begins_with("Chunk_") and chunk.get_child_count() > 0:
+			tree_node = chunk.get_child(0)
+			break
+	check(game.y_sort_enabled and game.map.y_sort_enabled and tree_node is Sprite2D,
+		"árvores e unidades se ordenam juntas pelo pé (Y-sort)")
 	var sprites_ok := true
 	for id in Sprites.CATALOG:
 		var tex := Sprites.texture(id)

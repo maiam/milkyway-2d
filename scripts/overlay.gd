@@ -25,13 +25,7 @@ func _draw() -> void:
 			continue
 		if e.health >= e.max_health and not e.selected:
 			continue
-		var height := 1.6 if e.is_unit() else (3.4 if e.kind != "tower" else 3.5)
-		if e.kind == "lizard_chief":
-			height = 2.0
-		var world := Vector3(e.pos.x, height, e.pos.y)
-		if cam.camera.is_position_behind(world):
-			continue
-		var s := cam.camera.unproject_position(world)
+		var s := cam.map_to_screen(e.pos, e.top_height() + 0.2)
 		var w := 40.0 if e.is_unit() else 84.0
 		var rect := Rect2(s - Vector2(w * 0.5, 4), Vector2(w, 8))
 		draw_rect(rect.grow(2), Color("2a1b2e"))
