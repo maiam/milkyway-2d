@@ -1,10 +1,10 @@
 # ADR 0004: Visual 2D isométrico com arte pintada
 
-- **Status:** parcialmente aceita. A arte gerada com IA e limpa (seção "Arte gerada com IA" e a regra de licença) está em uso desde o lote 1, por escolha do Pedro. A troca da cena 3D por um mundo `Node2D` (itens 1 a 7 da decisão e as etapas do plano) continua proposta: a [ADR 0005](0005-lote-1-na-cena-3d.md) pôs os lotes 1 e 2 na cena 3D antes dela.
-- **Revisão do status:** 2026-12-13
+- **Status:** aceita. A arte gerada com IA e limpa (seção "Arte gerada com IA" e a regra de licença) está em uso desde o lote 1, por escolha do Pedro. A troca da cena 3D por um mundo `Node2D` (etapa 1) foi feita pela [ADR 0007](0007-cena-2d-isometrica.md), depois que Pedro escolheu "Cena 2D"; os desvios dos itens 3, 4 e 5 estão registrados lá.
+- **Revisão do status:** 2026-12-13 (ADR 0007)
 - **Data:** 2026-12-13
 - **Proposto por:** Claude, a pedido de Pedro
-- **Substituiria, quando aceita:** o item 2 (cena 3D) e o item 6 (arte 100% procedural) da [ADR 0003](0003-implementacao-godot.md), e a direção "stylized 3D cartoon" da [ADR 0002](0002-migracao-para-godot-e-mundo-grande.md) no que toca à forma de desenhar
+- **Substitui:** o item 2 (cena 3D) e o item 6 (arte 100% procedural) da [ADR 0003](0003-implementacao-godot.md), e a direção "stylized 3D cartoon" da [ADR 0002](0002-migracao-para-godot-e-mundo-grande.md) no que toca à forma de desenhar
 
 ## Contexto
 

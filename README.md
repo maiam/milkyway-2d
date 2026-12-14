@@ -2,7 +2,7 @@
 
 Protótipo solo de estratégia em tempo real feito em Godot 4.8 e jogável no navegador. Os humanos do Posto do Alvorecer enfrentam os homens-lagarto num vale grande em labirinto de árvores, rochas e veios de ouro. A missão é derrubar o Forte dos lagartos antes que eles derrubem o seu posto.
 
-A câmera é isométrica. Cenário, ouro e o posto humano usam a arte pintada dos lotes 1 e 2 (gerada com IA para o projeto e limpa por script, ver `assets/ORIGEM.md`); unidades, forte e torre ainda são 3D cartoon gerados por código. Sem assets de terceiros.
+A cena é 2D isométrica. Cenário, ouro e o posto humano usam a arte pintada dos lotes 1 e 2 (gerada com IA para o projeto e limpa por script, ver `assets/ORIGEM.md`); unidades, forte e torre ainda são figuras 2D provisórias desenhadas por código. Sem assets de terceiros.
 
 ## Documentação
 

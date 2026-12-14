@@ -63,11 +63,11 @@ Cada etapa é um PR, com merge só no sim do Pedro.
 6. **Acabamento.** Números de dano, ícones saltando até a barra, piscada de dano, poeira, faíscas, tremida leve.
 7. **Interface e aparelho real.** Pele nova do HUD e rodada de desempenho em celular real e computador com mouse.
 
-### Andamento (2026-12-13)
+### Andamento (2026-12-13, revisto na ADR 0007)
 
 A ordem real saiu diferente da planejada:
 
-- **Etapa 1:** não feita. Pela [ADR 0005](../adr/0005-lote-1-na-cena-3d.md), a arte entrou na cena 3D com câmera isométrica e sprites. Fazer ou não a cena `Node2D` antes da arte das unidades está em decisão.
+- **Etapa 1:** feita depois dos lotes 1 e 2 ([ADR 0007](../adr/0007-cena-2d-isometrica.md), Pedro escolheu "Cena 2D"). Antes disso, pela [ADR 0005](../adr/0005-lote-1-na-cena-3d.md), a arte entrou na cena 3D com câmera isométrica. Desvios: `Sprite2D` com Y-sort em vez de `TileMapLayer`; arte provisória desenhada em código (`scripts/figure.gd`) em vez de renders do 3D; `EntityView` separado ficou para depois. A medição de quadros por segundo com 60 unidades no Chromium do CI não foi feita (sem export local); fica para a etapa 7, no celular.
 - **Etapa 2:** em parte. Chão, bosque, ouro e Posto estão no jogo (lote 1, PR #14); falta o Operário animado.
 - **Etapa 3:** adiantada. O lote 2 (mais árvores e rochas, ouro nos três estados, enfeites e chãos) entrou no jogo no PR #19 (`4b31515`). Transições continuam por shader.
 - **Etapas 4 a 7:** não começadas.
@@ -110,4 +110,4 @@ Sprites têm origem no ponto onde tocam o chão; construções usam o canto mais
 | Assets de terceiros | Padrão: só fontes com licença aberta; o resto feito para o projeto |
 | Orientação da tela | Padrão: horizontal |
 | Ferramenta de IA e plano | Gemini nos lotes 1 e 2; jogo de uso pessoal, sem conferência de termos comerciais (2026-12-13) |
-| Cena 2D (etapa 1) ou cena 3D com sprites | Em decisão |
+| Cena 2D (etapa 1) ou cena 3D com sprites | Cena 2D (escolha do Pedro, 2026-12-13; [ADR 0007](../adr/0007-cena-2d-isometrica.md)) |

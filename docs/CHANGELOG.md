@@ -4,6 +4,18 @@ Mudanças por PR, da mais recente para a mais antiga. Formato inspirado em [Keep
 
 ## Não lançado
 
+### Cena 2D isométrica
+
+- [ADR 0007](adr/0007-cena-2d-isometrica.md): por escolha do Pedro ("Cena 2D"), o jogo troca a cena 3D por uma cena `Node2D` isométrica 2:1 antes da arte das unidades. A [ADR 0004](adr/0004-visual-2d-isometrico.md) passa a aceita e a [ADR 0005](adr/0005-lote-1-na-cena-3d.md) fica substituída.
+- `Camera2D` (`scripts/rts_camera.gd`) com pan, zoom, bordas e conversão tela ↔ mapa; `scripts/iso.gd` faz a conta do tile 128 × 64.
+- Mapa em blocos de `Sprite2D` com ordenação por Y; sombras e enfeites numa camada plana; chão por shader `canvas_item` (`shaders/ground.gdshader`) com as mesmas transições.
+- Unidades, forte e torre viram figuras 2D provisórias desenhadas por código (`scripts/figure.gd`), com contorno `#2a1b2e`, cor do time, balanço, golpe, carga e rachaduras ao levar dano. Efeitos (marcador, tiros, poeira, queda de árvore, morte, fantasma da torre) também em 2D.
+- Saem `scripts/art.gd` e os shaders 3D (toon, contorno, sombra, sprite) e o `WorldEnvironment`.
+- Seleção por toque e clique confere unidades e construções pela caixa na tela, a da frente primeiro.
+- Teste de fumaça: 28 checagens (ida e volta tela ↔ mapa com a câmera, ordenação por Y).
+- `tools/preview.sh` aceita `MW_DEMO=1` (torre, cavaleiro, arqueiro e lagartos perto do posto, para capturas).
+- Capturas novas `docs/capturas/cena-2d-*.jpg`; regras e domínios atualizados.
+
 ### Originais de arte fora do Git a partir do lote 3
 
 - [ADR 0006](adr/0006-originais-de-arte-fora-do-git.md): por escolha do Pedro, os originais do lote 3 em diante ficam no Google Drive dele (`milkyway-2d/originais-arte/lote-N/`); os lotes 1 e 2 continuam no repositório. O registro de cada peça segue em `assets/ORIGEM.md`, com o caminho no Drive pelo nome e sem link.

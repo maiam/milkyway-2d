@@ -32,8 +32,8 @@
 
 ## Arte
 
-- Direção: cartoon 3D estilizado, proporções de brinquedo de vinil, silhuetas exageradas, cantos chanfrados, gradientes, contorno limpo, paleta vibrante, leitura clara de cima ([ADR 0002](adr/0002-migracao-para-godot-e-mundo-grande.md)).
-- Modelos são montados em código em `scripts/art.gd`, cores da paleta `Art.P`, materiais `Art.toon_material()` com contorno.
+- Direção: cartoon estilizado (pedido em 3D na ADR 0002, hoje pintado em 2D isométrico pela [ADR 0004](adr/0004-visual-2d-isometrico.md) e pela [ADR 0007](adr/0007-cena-2d-isometrica.md)), proporções de brinquedo de vinil, silhuetas exageradas, cantos chanfrados, gradientes, contorno limpo, paleta vibrante, leitura clara de cima ([ADR 0002](adr/0002-migracao-para-godot-e-mundo-grande.md)).
+- Cenário e posto são sprites pintados (`scripts/sprites.gd`, ponto do pé em `Sprites.CATALOG`); o que ainda não tem arte é figura 2D provisória em `scripts/figure.gd` (paleta `Figure.P`, contorno `Figure.OUTLINE`). Sprite espelhado é `Sprite2D` com `flip_h`, nunca `draw_texture_rect` com largura negativa.
 - Arte pintada (gerada com IA pelas regras da [ADR 0004](adr/0004-visual-2d-isometrico.md)): o original fica intacto (lotes 1 e 2 em `assets/originais/`; do lote 3 em diante no Drive do Pedro, em `milkyway-2d/originais-arte/lote-N/`, pela [ADR 0006](adr/0006-originais-de-arte-fora-do-git.md)), a versão do jogo sai de `tools/clean_art.py` para `assets/jogo/`, e cada peça tem linha em `assets/ORIGEM.md` com a limpeza feita. Sprites no dobro do tamanho do zoom 1 (tile de 256 × 128 px), contorno `#2a1b2e`, ponto do pé registrado em `Sprites.CATALOG`.
 - Imagens de referência mandadas por Pedro servem para estilo e classe; não entram no repositório.
 - Nada de asset de terceiros nem de personagens, nomes ou marcas de outros jogos. Se um asset de fora for aprovado no futuro, registre origem e licença em [domains/arte-e-assets.md](domains/arte-e-assets.md).

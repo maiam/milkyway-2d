@@ -1,6 +1,6 @@
 # Domínio: construções
 
-> Fonte de verdade: `BUILDINGS` e `TOWER_BUILD_RADIUS` em `scripts/rules.gd`; `tower_fits`, `place_tower` e `_tower` em `scripts/match.gd`; posicionamento em `scripts/player_input.gd`; modelos em `scripts/art.gd`.
+> Fonte de verdade: `BUILDINGS` e `TOWER_BUILD_RADIUS` em `scripts/rules.gd`; `tower_fits`, `place_tower` e `_tower` em `scripts/match.gd`; posicionamento em `scripts/player_input.gd`; figuras do forte e da torre em `scripts/figure.gd`; sprite do posto em `scripts/sprites.gd`.
 > Última revisão: 2026-12-13, sobre o commit `ac13281` (PR #8).
 
 ## Tipos
@@ -12,7 +12,7 @@
 | Torre de vigia | `tower` | Humanos | 170 | 2 × 2 | Dano 23 a cada 0,95 s, alcance de cerca de 5 tiles, mira a unidade inimiga mais próxima |
 | Veio de ouro | `gold` | Neutro | não tem | 2 × 2 | Recurso; bloqueia passagem enquanto existir |
 
-Vida, dano, recarga e alcance da torre vêm do Phaser. Construções 3D danificadas inclinam o telhado. O Posto do Alvorecer agora é um sprite pintado (lote 1, [ADR 0005](../adr/0005-lote-1-na-cena-3d.md)) e só se achata um pouco ao levar dano; ainda não tem estado de ferido nem bandeira.
+Vida, dano, recarga e alcance da torre vêm do Phaser. Forte e torre feridos ganham rachaduras (figuras provisórias, [ADR 0007](../adr/0007-cena-2d-isometrica.md)). O Posto do Alvorecer é um sprite pintado (lote 1) e só se achata um pouco ao levar dano; ainda não tem estado de ferido nem bandeira.
 
 ## Posicionamento da torre
 

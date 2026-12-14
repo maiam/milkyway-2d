@@ -1,13 +1,13 @@
 # Domínio: facções e personagens
 
-> Fonte de verdade: `UNITS`, `FACTION_NAMES` e `START_UNITS` em `scripts/rules.gd`; modelos em `scripts/art.gd` (`unit_model`).
+> Fonte de verdade: `UNITS`, `FACTION_NAMES` e `START_UNITS` em `scripts/rules.gd`; figuras em `scripts/figure.gd`.
 > Última revisão: 2026-12-13, sobre o commit `ac13281` (PR #8, migração para Godot).
 
 ## Decisão de Pedro
 
 Em 2026-12-13 Pedro pediu: "Vamos incluir os heróis no estilo. Use as imagens como referência para criar os personagens para o jogo. Nessa primeira fase quero humanos contra Homens lagartos (lizards)." Ele mandou sete imagens de referência: três humanos (cavaleiro, arqueiro, operário de obra) e quatro homens-lagarto (xamã, pescador, guerreiro, chefe).
 
-As imagens servem só de referência de estilo e de classe. Elas **não** estão no repositório e não são usadas como asset: cada personagem é um modelo 3D montado por código (`scripts/art.gd`), com as cores, acessórios e proporções inspirados nas referências.
+As imagens servem só de referência de estilo e de classe. Elas **não** estão no repositório e não são usadas como asset: cada personagem é, por enquanto, uma figura 2D provisória desenhada por código (`scripts/figure.gd`, [ADR 0007](../adr/0007-cena-2d-isometrica.md)), com as cores, acessórios e proporções inspirados nas referências.
 
 ## Facções
 
@@ -39,5 +39,5 @@ Números de cada personagem (vida, dano, alcance, velocidade, custo) estão em [
 
 ## Onde mudar
 
-- Novo personagem: entrada em `Rules.UNITS` (e em `Rules.COSTS`/`HOTKEYS` se o jogador puder comprar), modelo em `Art.unit_model`, carta no HUD (`scripts/hud.gd`) e uma linha nesta página.
+- Novo personagem: entrada em `Rules.UNITS` (e em `Rules.COSTS`/`HOTKEYS` se o jogador puder comprar), figura em `Figure` (`scripts/figure.gd`) até ter arte pintada, carta no HUD (`scripts/hud.gd`) e uma linha nesta página.
 - Nome exibido: campo `name` em `Rules.UNITS`.

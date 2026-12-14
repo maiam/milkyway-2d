@@ -45,7 +45,7 @@ Abra http://localhost:8000. Para testar no celular na mesma rede, use `--bind 0.
 tools/preview.sh 20 MW_FOCUS=84,14 MW_ZOOM=12
 ```
 
-Grava 20 quadros em `build/preview/`. Variáveis de ambiente opcionais, lidas por `Main._preview_from_env` só para isso: `MW_FOCUS=x,z` (ponto do mapa em tiles), `MW_ZOOM` (altura visível em tiles, de 5,5 a 26; antes era `MW_DISTANCE`) e `MW_SELECT_ALL=1` (seleciona as unidades do jogador).
+Grava 20 quadros em `build/preview/`. Variáveis de ambiente opcionais, lidas por `Main._preview_from_env` só para isso: `MW_FOCUS=x,y` (ponto do mapa em tiles), `MW_ZOOM` (altura visível em tiles, de 5,5 a 26; antes era `MW_DISTANCE`) `MW_SELECT_ALL=1` (seleciona as unidades do jogador) e `MW_DEMO=1` (dá recursos, treina cavaleiro e arqueiro, ergue uma torre e põe lagartos perto do posto, para capturas de combate).
 
 ## Limpar a arte gerada com IA
 
