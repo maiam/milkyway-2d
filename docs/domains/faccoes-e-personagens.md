@@ -1,13 +1,13 @@
 # Domínio: facções e personagens
 
-> Fonte de verdade: `UNITS`, `FACTION_NAMES` e `START_UNITS` em `scripts/rules.gd`; figuras em `scripts/figure.gd`.
-> Última revisão: 2026-12-13, sobre o commit `ac13281` (PR #8, migração para Godot).
+> Fonte de verdade: `UNITS`, `FACTION_NAMES` e `START_UNITS` em `scripts/rules.gd`; aparência em `scripts/unit_look.gd` e `Sprites.CATALOG` (`scripts/sprites.gd`).
+> Última revisão: 2026-12-14, no PR do lote 3 no jogo, sobre o commit `1228250`.
 
 ## Decisão de Pedro
 
 Em 2026-12-13 Pedro pediu: "Vamos incluir os heróis no estilo. Use as imagens como referência para criar os personagens para o jogo. Nessa primeira fase quero humanos contra Homens lagartos (lizards)." Ele mandou sete imagens de referência: três humanos (cavaleiro, arqueiro, operário de obra) e quatro homens-lagarto (xamã, pescador, guerreiro, chefe).
 
-As imagens servem só de referência de estilo e de classe. Elas **não** estão no repositório e não são usadas como asset: cada personagem é, por enquanto, uma figura 2D provisória desenhada por código (`scripts/figure.gd`, [ADR 0007](../adr/0007-cena-2d-isometrica.md)), com as cores, acessórios e proporções inspirados nas referências.
+As imagens servem só de referência de estilo e de classe. Elas **não** estão no repositório e não são usadas como asset: cada personagem tem uma folha pintada com IA a partir de descrições em palavras (P-01 a P-07, [assets/prompts/personagens.md](../../assets/prompts/personagens.md)), aprovada por Pedro e registrada em [assets/ORIGEM.md](../../assets/ORIGEM.md). No jogo desde o PR do lote 3 (`scripts/unit_look.gd`); antes eram figuras 2D desenhadas por código.
 
 ## Facções
 
@@ -39,5 +39,5 @@ Números de cada personagem (vida, dano, alcance, velocidade, custo) estão em [
 
 ## Onde mudar
 
-- Novo personagem: entrada em `Rules.UNITS` (e em `Rules.COSTS`/`HOTKEYS` se o jogador puder comprar), figura em `Figure` (`scripts/figure.gd`) até ter arte pintada, carta no HUD (`scripts/hud.gd`) e uma linha nesta página.
+- Novo personagem: entrada em `Rules.UNITS` (e em `Rules.COSTS`/`HOTKEYS` se o jogador puder comprar), folha pintada limpa por `tools/clean_art.py` (`CHARACTERS`), vistas `<kind>_front` e `<kind>_back` em `Sprites.CATALOG`, carta no HUD (`scripts/hud.gd`) e uma linha nesta página.
 - Nome exibido: campo `name` em `Rules.UNITS`.

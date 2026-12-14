@@ -37,6 +37,22 @@ const CATALOG := {
 	"pebbles_1": ["lote-2/pedrinhas_1.png", Vector2(38, 41)],
 	"pebbles_2": ["lote-2/pedrinhas_2.png", Vector2(34, 39)],
 	"wood_chips": ["lote-2/lascas.png", Vector2(39, 41)],
+	# Character sheets (P-01, lote 3): "<unit kind>_front" faces down and
+	# right, "<unit kind>_back" faces up and right (mirrored in cleaning).
+	"worker_front": ["lote-1/operario_frente.png", Vector2(110, 202)],
+	"worker_back": ["lote-1/operario_costas.png", Vector2(102, 200)],
+	"archer_front": ["lote-3/arqueiro_frente.png", Vector2(87, 199)],
+	"archer_back": ["lote-3/arqueiro_costas.png", Vector2(83, 196)],
+	"knight_front": ["lote-3/cavaleiro_frente.png", Vector2(84, 206)],
+	"knight_back": ["lote-3/cavaleiro_costas.png", Vector2(105, 201)],
+	"lizard_warrior_front": ["lote-3/guerreiro_lagarto_frente.png", Vector2(73, 196)],
+	"lizard_warrior_back": ["lote-3/guerreiro_lagarto_costas.png", Vector2(97, 191)],
+	"lizard_fisher_front": ["lote-3/pescador_lagarto_frente.png", Vector2(73, 202)],
+	"lizard_fisher_back": ["lote-3/pescador_lagarto_costas.png", Vector2(94, 196)],
+	"lizard_shaman_front": ["lote-3/xama_lagarto_frente.png", Vector2(81, 209)],
+	"lizard_shaman_back": ["lote-3/xama_lagarto_costas.png", Vector2(105, 205)],
+	"lizard_chief_front": ["lote-3/chefe_lagarto_frente.png", Vector2(98, 270)],
+	"lizard_chief_back": ["lote-3/chefe_lagarto_costas.png", Vector2(128, 265)],
 }
 
 ## Drawings that can stand for one kind of map cell. WorldMap picks one per
@@ -75,6 +91,15 @@ static func node(id: String, flip := false, scale := 1.0, node_name := "") -> Sp
 	if node_name != "":
 		s.name = node_name
 	return s
+
+
+## Mirrors a sprite made by `node` (or not), keeping its foot point on the
+## origin.
+static func set_flip(s: Sprite2D, id: String, flip: bool) -> void:
+	if s.flip_h == flip:
+		return
+	s.flip_h = flip
+	s.offset.x = foot(id).x - s.texture.get_width() if flip else -foot(id).x
 
 
 ## Soft round shadow texture, stretched into a ground ellipse when drawn.

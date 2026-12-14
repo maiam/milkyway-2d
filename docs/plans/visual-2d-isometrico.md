@@ -1,7 +1,7 @@
 # Plano: visual 2D isométrico
 
 > Documento vivo. Plano da [ADR 0004](../adr/0004-visual-2d-isometrico.md) (aceita: arte com IA em uso desde o lote 1; cena 2D pela [ADR 0007](../adr/0007-cena-2d-isometrica.md)).
-> Última revisão: 2026-12-14, sobre o commit `850374c`.
+> Última revisão: 2026-12-14, no PR do lote 3 no jogo, sobre o commit `1228250`.
 
 O jogo troca a cena 3D procedural por um mundo 2D isométrico com arte pintada, sem mexer nas regras. As capturas do Top Heroes que Pedro mandou são só referência de estilo: não entram no repositório e nada é traçado, recortado ou gerado a partir delas.
 
@@ -68,9 +68,9 @@ Cada etapa é um PR, com merge só no sim do Pedro.
 A ordem real saiu diferente da planejada:
 
 - **Etapa 1:** feita depois dos lotes 1 e 2 ([ADR 0007](../adr/0007-cena-2d-isometrica.md), Pedro escolheu "Cena 2D"). Antes disso, pela [ADR 0005](../adr/0005-lote-1-na-cena-3d.md), a arte entrou na cena 3D com câmera isométrica. Desvios: `Sprite2D` com Y-sort em vez de `TileMapLayer`; arte provisória desenhada em código (`scripts/figure.gd`) em vez de renders do 3D; `EntityView` separado ficou para depois. A medição de quadros por segundo com 60 unidades no Chromium do CI não foi feita (sem export local); fica para a etapa 7, no celular.
-- **Etapa 2:** em parte. Chão, bosque, ouro e Posto estão no jogo (lote 1, PR #14); falta o Operário animado.
+- **Etapa 2:** em parte. Chão, bosque, ouro e Posto estão no jogo (lote 1, PR #14); o Operário entrou junto com o lote 3, sem partes separadas nem animação por quadros.
 - **Etapa 3:** adiantada. O lote 2 (mais árvores e rochas, ouro nos três estados, enfeites e chãos) entrou no jogo no PR #19 (`4b31515`). Transições continuam por shader.
-- **Etapa 4:** pedidos das seis folhas revistos e prontos (lote 3, [personagens.md](../../assets/prompts/personagens.md)); geração pelo Pedro ainda não começou.
+- **Etapa 4:** em parte. As seis folhas (lote 3, [personagens.md](../../assets/prompts/personagens.md)) foram geradas e aprovadas pelo Pedro e estão no jogo como folha inteira por vista. Desvio: sem partes recortadas, sem arma separada e sem animação por quadros; o golpe é o corpo se inclinando. Falta o herói humano.
 - **Etapas 5 a 7:** não começadas.
 
 ## O que muda no código

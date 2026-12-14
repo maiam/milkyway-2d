@@ -1,8 +1,8 @@
 class_name Entity
 extends Node2D
 ## One unit, building or gold mine. Holds the state the match rules work on
-## (`pos` is the point on the map, in tiles) and animates its 2D look: a
-## painted sprite or a provisional Figure (ADR 0007). The node sits at its
+## (`pos` is the point on the map, in tiles) and animates its 2D look:
+## painted sprites (UnitLook for units) or a provisional Figure (ADR 0007). The node sits at its
 ## foot point in 2D world pixels, so Y-sort orders it with the map. The
 ## rules themselves live in match.gd.
 
@@ -44,17 +44,15 @@ var moving := false
 var raider := false
 
 # Visuals
-var body: Node2D # what squashes when hit: a Figure or a holder of sprites
-var figure: Figure # units, fort and tower (provisional art)
+var body: Node2D # what squashes when hit: a UnitLook, a Figure or a holder of sprites
+var look: UnitLook # units (painted sheets)
+var figure: Figure # fort and tower (provisional art)
 var ring: Node2D
 var _walk_phase := 0.0
 var _swing := 0.0
 var _hit := 0.0
 var _face_x := 1.0
 var _back := false
-## Drawings are a bit larger than the collision circle so they read well on
-## a phone.
-const UNIT_LOOK_SCALE := 1.0
 
 
 func setup_unit(unit_kind: String, at: Vector2) -> void:
@@ -70,12 +68,13 @@ func setup_unit(unit_kind: String, at: Vector2) -> void:
 	last_progress_pos = at
 	_add_shadow(radius * 1.5)
 	_add_ring(radius * 1.5)
-	figure = Figure.new().setup(unit_kind)
-	figure.name = "Body"
-	body = figure
-	add_child(figure)
+	look = UnitLook.new().setup(unit_kind)
+	look.name = "Body"
+	body = look
+	add_child(look)
 	# Lizards start facing the player's base (down-left on screen).
 	_face_x = -1.0 if side == Rules.ENEMY else 1.0
+	look.set_look(_face_x, false, "")
 	_sync()
 
 
@@ -209,8 +208,8 @@ func refresh_mine() -> void:
 
 
 func set_cargo_visual() -> void:
-	if figure and is_unit():
-		figure.set_pose(figure.tool_angle, figure.back, cargo_type if cargo > 0 else "")
+	if look:
+		look.set_look(_face_x, _back, cargo_type if cargo > 0 else "")
 
 
 func swing() -> void:
@@ -239,6 +238,8 @@ func top_height() -> float:
 		return Sprites.height("keep") / Iso.PX_PER_UNIT
 	if category == Kind.MINE:
 		return Sprites.height("gold") / Iso.PX_PER_UNIT
+	if look:
+		return UnitLook.height_of(kind) / Iso.PX_PER_UNIT
 	return Figure.height_of(kind) / Iso.PX_PER_UNIT
 
 
@@ -260,24 +261,27 @@ func _animate_unit(delta: float) -> void:
 	if moving:
 		_walk_phase += delta * (9.0 + data.speed * 2.0)
 		bob = absf(sin(_walk_phase)) * 6.0
-		waddle = sin(_walk_phase) * 0.1
+		waddle = sin(_walk_phase) * 0.08
 	else:
 		_walk_phase = lerpf(_walk_phase, roundf(_walk_phase / PI) * PI, minf(1.0, delta * 8.0))
 		bob = sin(Time.get_ticks_msec() * 0.003 + get_instance_id()) * 1.0
 	var squash := 1.0 - 0.14 * sin(_hit * PI)
-	body.position.y = -bob
-	body.rotation = waddle
-	body.scale = Vector2((2.0 - squash) * _face_x, squash) * UNIT_LOOK_SCALE
-	var angle := sin(_walk_phase) * 0.25 if moving else 0.0
+	# Strike: the painted sheet has no separate weapon yet, so the whole
+	# body winds up (leans back), lunges forward and recovers.
+	var lean := 0.0
 	if _swing > 0.0:
 		_swing = maxf(0.0, _swing - delta / maxf(0.2, data.attack_time))
 		var t := 1.0 - _swing
-		# Wind up, then a fast chop down and a small recovery.
-		angle = -1.5 * sin(t * PI * 0.5) if t < 0.45 else lerpf(-1.5, 1.1, minf(1.0, (t - 0.45) / 0.2))
-		if t > 0.65:
-			angle = lerpf(1.1, 0.0, (t - 0.65) / 0.35)
-		angle *= 0.6
-	figure.set_pose(angle, _back, cargo_type if cargo > 0 else "")
+		if t < 0.45:
+			lean = -0.12 * sin(t / 0.45 * PI * 0.5)
+		elif t < 0.65:
+			lean = lerpf(-0.12, 0.22, (t - 0.45) / 0.2)
+		else:
+			lean = lerpf(0.22, 0.0, (t - 0.65) / 0.35)
+	body.position = Vector2(lean * 30.0 * _face_x, -bob)
+	body.rotation = waddle + lean * _face_x
+	body.scale = Vector2(2.0 - squash, squash)
+	look.set_look(_face_x, _back, cargo_type if cargo > 0 else "")
 
 
 func _sync() -> void:
