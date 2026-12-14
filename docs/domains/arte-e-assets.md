@@ -1,7 +1,7 @@
 # Domínio: arte e assets
 
 > Fonte de verdade: `scripts/sprites.gd` (sprites pintados e pontos do pé), `assets/jogo/` (arte limpa), `tools/clean_art.py` (limpeza), `scripts/figure.gd` (figuras 2D provisórias e paleta delas), `shaders/ground.gdshader`, `scripts/world_map.gd` (chão e blocos de sprites), `scripts/effects.gd`.
-> Última revisão: 2026-12-14, no PR da cena 2D isométrica ([ADR 0007](../adr/0007-cena-2d-isometrica.md)).
+> Última revisão: 2026-12-14, no PR dos pedidos do lote 3, sobre o commit `850374c`.
 
 ## Direção
 
@@ -25,6 +25,7 @@ Por pedido do Pedro ("Colocar o Lote 1 no jogo"), dez peças do lote 1 entraram 
 - **Lote 2 ("Colocar o Lote 2 no jogo"):** o mesmo script grava `assets/jogo/lote-2/`. As árvores sorteiam entre três pinheiros e entre três copas redondas, e as rochas entre quatro peças (N-08 a N-11), por tile e sempre igual para o mesmo mapa. O veio de ouro troca no lugar entre cheio, com pouco e vazio conforme o estoque. Dez enfeites da folha N-15 (flores, tufos, cogumelos, pedrinhas, lascas) se espalham pelo chão livre: cogumelos, tufos e lascas na beira da floresta, pedrinhas perto das rochas, flores e tufos nas salas abertas, nunca nas praças das bases; não bloqueiam e não têm sombra. O chão mistura quatro gramas em manchas grandes, põe grama escura numa faixa em volta de floresta e rocha, chão de floresta sob as árvores, praça de pedra clara em volta do posto, terra pisada com palha em volta do forte e o caminho só na praça central.
 - **Contorno das árvores:** o contorno marrom (N-02, N-03) ou verde (N-04, N-05, N-06) da borda vira `#2a1b2e`. A N-04 do lote 1 mudou por isso no PR do lote 2.
 - **Ainda por código:** as sete unidades, o Forte dos lagartos, a Torre de vigia (e o fantasma dela), o posto ferido, a bandeira do posto e todos os efeitos. A folha do Operário (P-01) não entra: ela é referência de estilo para a folha final.
+- **Lote 3 (próximo):** as seis folhas de personagem, com pedidos prontos em [assets/prompts/personagens.md](../../assets/prompts/personagens.md). Cada folha tem frente em 3/4 olhando para baixo e à direita e costas em 3/4 olhando para cima e à esquerda, como a P-01; como `Entity.face` espelha as duas vistas juntas, a vista de costas entra espelhada no jogo. A arma sai separada para girar no golpe, e a carga continua desenhada pelo jogo.
 - **Espelho:** desenhar textura espelhada com `draw_texture_rect` (largura negativa ou transformação espelhada) sai como caixa branca no renderizador de compatibilidade; por isso todo sprite espelhado é `Sprite2D` com `flip_h`.
 
 ## Inventário do que ainda é gerado por código

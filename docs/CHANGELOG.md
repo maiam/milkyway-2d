@@ -4,6 +4,14 @@ Mudanças por PR, da mais recente para a mais antiga. Formato inspirado em [Keep
 
 ## Não lançado
 
+### Pedidos do lote 3 (personagens)
+
+- `assets/prompts/personagens.md` revisto antes do lote 3: os dois pés no chão e as duas vistas na mesma linha, arma na mão direita e escudo ou segundo item na esquerda, longe do rosto; cesto do Pescador na cintura (o jogo desenha a carga nas costas); fumaça do Xamã pintada, sem brilho; arqueiro com faixa azul; emblema simples no escudo do Cavaleiro; negativo de personagem com `floating, tiptoe, weapon touching the face, different outfits between views`.
+- Ordem do lote 3 com o porquê e a referência de cada peça (P-01; Guerreiro lagarto para os outros lagartos) e a linha de referência pronta para colar.
+- Registrado que a vista de costas da folha (como a P-01) olha para cima e à esquerda e precisa ser espelhada quando entrar no jogo, porque `Entity.face` espelha as duas vistas juntas.
+- `assets/prompts/README.md`: lições do lote 2 (uma conversa do Gemini por peça; contorno marrom ou verde corrigido na limpeza) e ordem de produção atualizada.
+- Docs vivos: NEXT_STEPS e DECISIONS deixam de tratar o merge do PR #22 como pendente; CURRENT_STATE e o plano com o andamento da etapa 4.
+
 ### Cena 2D isométrica
 
 - [ADR 0007](adr/0007-cena-2d-isometrica.md): por escolha do Pedro ("Cena 2D"), o jogo troca a cena 3D por uma cena `Node2D` isométrica 2:1 antes da arte das unidades. A [ADR 0004](adr/0004-visual-2d-isometrico.md) passa a aceita e a [ADR 0005](adr/0005-lote-1-na-cena-3d.md) fica substituída.

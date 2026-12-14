@@ -1,7 +1,7 @@
 # Pedidos de arte para IA
 
 > Documento vivo. Regras na [ADR 0004](../../docs/adr/0004-visual-2d-isometrico.md#arte-gerada-com-ia) e guia de estilo em [plans/visual-2d-isometrico.md](../../docs/plans/visual-2d-isometrico.md).
-> Última revisão: 2026-12-13, sobre o commit `9400335` (pedidos ajustados com as lições do lote 1, antes do lote 2).
+> Última revisão: 2026-12-14, sobre o commit `850374c` (pedidos de personagem revistos antes do lote 3; lote 2 já no jogo).
 
 Cada pedido = **estilo base** + **enquadramento do grupo** + **assunto da peça**, nessa ordem, com o **negativo** no campo próprio da ferramenta. Os pedidos ficam em inglês porque as ferramentas de imagem respondem melhor assim; o resto fica em português.
 
@@ -41,12 +41,12 @@ photorealistic, realistic proportions, anime, manga, pixel art, voxel, low poly,
 
 Fundo: se a ferramenta tiver opção de fundo transparente, use. Se não, o enquadramento pede fundo branco liso (efeitos: fundo preto), que sai na limpeza. No lote 1 o Gemini entregou fundo branco limpo quando pedido e cinza com textura quando não; branco saiu melhor na limpeza.
 
-No Gemini, que gera por conversa: cole o pedido montado (estilo base, enquadramento, assunto e `Avoid:` com o negativo) e anexe a imagem de referência indicada na peça. Uma conversa por grupo de peças ajuda a manter o estilo.
+No Gemini, que gera por conversa: cole o pedido montado (estilo base, enquadramento, assunto, linha de referência e `Avoid:` com o negativo) e anexe a imagem de referência indicada na peça. Abra uma conversa nova por peça (lição do lote 2: na mesma conversa, a peça seguinte copia detalhes da anterior); o estilo se mantém pela imagem anexada.
 
 ## Como manter tudo coerente
 
 1. **Folha primeiro.** Cada personagem começa pela folha com frente e costas. Só depois de Pedro aprovar a folha ela é limpa e recortada.
-2. **A primeira peça aprovada vira referência.** A folha do Operário aprovada entra como imagem de estilo das outras folhas; a primeira árvore aprovada, das outras peças de natureza; o Posto aprovado, das outras construções. Só entram como referência imagens do próprio projeto.
+2. **A primeira peça aprovada vira referência.** A folha do Operário aprovada entra como imagem de estilo das outras folhas, e a do Guerreiro lagarto, das outras folhas de lagarto; a primeira árvore aprovada, das outras peças de natureza; o Posto aprovado, das outras construções. Só entram como referência imagens do próprio projeto.
 3. **Estados a partir do aprovado.** Construção ferida e em ruínas sai da imagem inteira aprovada, por imagem para imagem, nunca do zero.
 4. **Mesma semente e proporção** dentro de um grupo, quando a ferramenta deixar. Anote a semente no registro.
 5. **Quatro tentativas, uma escolhida.** Gere algumas opções e escolha a que mais segue o guia; não misture partes de tentativas diferentes sem anotar.
@@ -68,6 +68,14 @@ O que a revisão das peças do lote 1 ensinou, já aplicado nos textos deste dir
 | Tufos de grama em fileiras denunciam a repetição | Gramas: tufos espalhados ao acaso |
 | As unidades ficaram pequenas perto do Posto no jogo | O tamanho das unidades se resolve no jogo; os pedidos dizem a escala pela área em tiles |
 
+## Lições do lote 2
+
+| O que aconteceu | O que o pedido passou a dizer |
+| --- | --- |
+| A C-06 saiu com o mesmo desenho de manchas da C-09 (provável conversa do Gemini reaproveitada); a C-03 e a C-04, em conversas novas, saíram diferentes entre si | Uma conversa nova do Gemini por peça, com a referência anexada |
+| Troncos (N-02, N-03) e copas (N-05, N-06) vieram com contorno marrom ou verde, apesar do `#2a1b2e` no pedido | O script de limpeza troca o contorno; nos personagens, a linha de referência pede para não copiar a cor do contorno da P-01 |
+| A estrela de canto da ferramenta veio em quase todas as peças | Sai na limpeza; não é falha do pedido |
+
 ## Tamanhos
 
 A IA não acerta o tamanho em pixels: gere grande e reduza na limpeza.
@@ -86,13 +94,13 @@ A IA não acerta o tamanho em pixels: gere grande e reduza na limpeza.
 
 ## Ordem de produção
 
-A ordem dentro do lote 2 começa pelo que o jogo hoje imita com outras peças (ouro pela metade e vazio), depois o que forma o labirinto (árvores e rochas), depois o chão e por fim os enfeites.
+A ordem dentro do lote 2 começou pelo que o jogo imitava com outras peças (ouro pela metade e vazio), depois o que forma o labirinto (árvores e rochas), depois o chão e por fim os enfeites. O lote 3 começa pelo humano mais simples e pelo Guerreiro antes dos outros lagartos; a ordem e o porquê estão em [personagens.md](personagens.md#peças).
 
 | Lote | Para quê | Peças |
 | --- | --- | --- |
 | 1 | Fatia de estilo (etapa 2, portão), feito | P-01 Operário, C-01 grama, C-05 caminho, N-01 pinheiro, N-04 copa redonda, N-07 toco, N-08 rocha, N-12 ouro cheio, E-01 Posto; adiantadas C-02 e N-09 |
-| 2 | Terreno e natureza (etapa 3) | N-13, N-14, N-02, N-03, N-05, N-06, N-10, N-11, C-09, C-06, C-07, C-08, C-03, C-04, N-15 enfeites (C-02 e N-09 já vieram no lote 1) |
-| 3 | Personagens (etapa 4) | P-02 a P-07 |
+| 2 | Terreno e natureza (etapa 3), feito | N-13, N-14, N-02, N-03, N-05, N-06, N-10, N-11, C-09, C-06, C-07, C-08, C-03, C-04, N-15 enfeites (C-02 e N-09 já vieram no lote 1) |
+| 3 | Personagens (etapa 4), próximo | P-03, P-02, P-05, P-04, P-06, P-07, nessa ordem; originais no Drive ([ADR 0006](../../docs/adr/0006-originais-de-arte-fora-do-git.md)) |
 | 4 | Construções (etapa 5) | E-02 a E-09 |
 | 5 | Acabamento (etapa 6) | X-01 a X-05 |
 | 6 | Interface (etapa 7) | I-01 a I-06 |
