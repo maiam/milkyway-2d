@@ -52,6 +52,6 @@ Figuras 2D provisórias em `scripts/figure.gd` (polígonos com gradiente, contor
 ## Desempenho
 
 - Árvores, tocos e rochas são cerca de 5 mil `Sprite2D` em blocos de 16 × 16 tiles; o Godot descarta o que está fora da tela. A taxa de quadros no celular ainda não foi medida (etapa 7 do plano).
-- As 14 vistas de personagem do lote 3 somam cerca de 0,5 MB. As texturas dos lotes 1 e 2 somam cerca de 3,4 MB em `assets/jogo/` (sprites sem perda, chão em WebP com perda depois de importado). O shader do chão lê 11 texturas, dentro do limite de 16 do WebGL 2.
+- As 14 vistas de personagem (lote 3 e Operário) somam cerca de 0,9 MB. As texturas dos lotes 1 e 2 somam cerca de 3,4 MB em `assets/jogo/` (sprites sem perda, chão em WebP com perda depois de importado). O shader do chão lê 11 texturas, dentro do limite de 16 do WebGL 2.
 - Os enfeites, cerca de 630 no mapa, são `Sprite2D` na camada plana de cada bloco, junto com as sombras.
 - Sem luzes nem sombras de luz: a luz está pintada nos sprites e nos gradientes das figuras.
