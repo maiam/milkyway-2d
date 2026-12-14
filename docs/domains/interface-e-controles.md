@@ -51,7 +51,6 @@ Toques que caem sobre o HUD não viram ordens no mapa. Os eventos de mouse que o
 ## Janela
 
 - Abre na horizontal (1280 × 720 de base), com a interface esticando para a tela.
-- No celular a resolução 3D cai para 70% para poupar a GPU.
 - "Tela cheia" alterna o modo de tela cheia do navegador onde ele permite.
 
 ## Acessibilidade

@@ -3,10 +3,9 @@
 // Four grasses mix in large soft patches; dark grass rings forest and rock;
 // forest floor lies under the groves; cream flagstone around the Posto,
 // trampled mud around the lizard fort, dirt path on the central plaza.
-// The plane is drawn below y = 0 (Iso.GROUND_DROP); `shift` moves the
-// texture back so the map lines up with y = 0 on screen. See ADR 0005.
-shader_type spatial;
-render_mode unshaded, cull_back;
+// Drawn on one big Polygon2D in 2D world pixels; the vertex step turns
+// them back into map tiles (the inverse of Iso.to_screen). See ADR 0007.
+shader_type canvas_item;
 
 // R central path, G forest, B rock, A lizard plaza.
 uniform sampler2D terrain : filter_linear, repeat_disable;
@@ -22,7 +21,8 @@ uniform sampler2D path : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D human_plaza : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D lizard_plaza : source_color, filter_linear_mipmap, repeat_enable;
 uniform float map_size = 96.0;
-uniform float shift = 0.0;
+uniform float tile_w = 128.0;
+uniform float tile_h = 64.0;
 // Tiles covered by one copy of each texture.
 uniform float grass_a_tiles = 5.5;
 uniform float grass_b_tiles = 3.5;
@@ -58,7 +58,10 @@ float band(float v, float edge) {
 }
 
 void vertex() {
-	map_xz = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz + vec2(shift);
+	vec2 w = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+	float a = w.x / (tile_w * 0.5);
+	float b = w.y / (tile_h * 0.5);
+	map_xz = vec2(a + b, b - a) * 0.5;
 }
 
 void fragment() {
@@ -93,5 +96,5 @@ void fragment() {
 	// Outside the map: dark forest.
 	vec2 inside = step(vec2(0.0), p) * step(p, vec2(map_size));
 	color = mix(outside, color, inside.x * inside.y);
-	ALBEDO = color;
+	COLOR = vec4(color, 1.0);
 }

@@ -1,11 +1,11 @@
 # Domínio: mapa e câmera
 
 > Fonte de verdade: `MAP_SIZE`, `MAP_SEED`, `MAZE_CELL`, `MAZE_LOOP_CHANCE`, `ROCK_THRESHOLD`, `DECOR_EDGE_CHANCE` e `DECOR_OPEN_CHANCE` em `scripts/rules.gd`; `scripts/world_map.gd`; `scripts/rts_camera.gd`; `scripts/iso.gd` (projeção isométrica); `scripts/minimap.gd`; `shaders/ground.gdshader` (chão).
-> Última revisão: 2026-12-13, sobre o commit `fa0cf5d` (lote 2 no jogo, [ADR 0005](../adr/0005-lote-1-na-cena-3d.md)).
+> Última revisão: 2026-12-14, no PR da cena 2D isométrica ([ADR 0007](../adr/0007-cena-2d-isometrica.md)).
 
 ## Mapa
 
-- 96 × 96 tiles (1 tile = 1 unidade no mundo 3D), gerado a partir da semente `alvorecer`. A mesma semente sempre dá o mesmo mapa.
+- 96 × 96 tiles (1 tile = 1 unidade de mapa; posições das regras continuam em coordenadas de mapa), gerado a partir da semente `alvorecer`. A mesma semente sempre dá o mesmo mapa.
 - **Labirinto:** o mapa é dividido em salas de 8 × 8 tiles ligadas por um labirinto aleatório; 22% de ligações extras criam rotas alternativas. As paredes são floresta ou rocha (decidido por ruído), com bordas erodidas para não parecer grade.
 - **Borda:** 2 tiles de rocha em volta do mapa.
 - **Bases:** Posto do Alvorecer no sudoeste (tile 11, 84) e Forte dos lagartos no nordeste (tile 84, 11), com clareiras em volta.
@@ -23,7 +23,7 @@
 
 ## Câmera
 
-- Câmera ortográfica isométrica 2:1 ([ADR 0005](../adr/0005-lote-1-na-cena-3d.md)): inclinada 30° e girada 45°, olhando do sudeste para o noroeste do mapa. O tile (x, z) cai na tela em ((x − z) × 64, (x + z) × 32) px no zoom 1, a conta de `scripts/iso.gd`. O norte do mapa fica no alto à direita da tela.
+- `Camera2D` sobre uma cena 2D isométrica 2:1 ([ADR 0007](../adr/0007-cena-2d-isometrica.md)), com a mesma vista de antes: do sudeste para o noroeste do mapa. O tile (x, y) cai no mundo 2D em ((x − y) × 64, (x + y) × 32) px, a conta de `scripts/iso.gd`; a altura de algo acima do chão (barra de vida, tiro) sobe ≈ 90,5 px por unidade de mapa. O norte do mapa fica no alto à direita da tela.
 - Zoom pela altura visível do mundo, de 5,5 a 26 tiles (começa em 13). Por volta de 8, numa tela de 720 px de altura, os sprites aparecem no tamanho em que foram pintados.
 - Setas e bordas movem a vista na direção da tela; para cima e para baixo andam o dobro de chão, porque cada pixel na vertical cobre o dobro do terreno.
 - Pan: setas, bordas da tela com o mouse (só depois de o mouse se mexer na janela, e desliga quando ele sai), botão do meio arrastando, ou arrastar com um dedo no celular.
@@ -32,8 +32,8 @@
 
 ## Chão
 
-- Um plano com nove texturas dos lotes 1 e 2, misturadas por duas imagens de 96 × 96 com o tipo de cada tile (`WorldMap.terrain_image` e `terrain_image_b`): quatro gramas em manchas grandes, grama escura numa faixa de até 2 tiles em volta de floresta e rocha, chão de floresta sob as árvores e tocos, grama escura acinzentada sob as rochas, praça de pedra clara em volta do posto, terra pisada em volta do forte lagarto e caminho de terra na praça central. Ruído deixa as bordas irregulares, então não há peças de transição. A lista de texturas fica em `WorldMap.GROUND_TEXTURES`.
-- O plano fica 4 unidades abaixo de y = 0 e o shader desloca a textura de volta (`Iso.ground_shift`), para não cortar a parte de baixo dos sprites. Fora do mapa o chão fica verde-escuro.
+- Um `Polygon2D` do tamanho do mapa com nove texturas dos lotes 1 e 2, misturadas por duas imagens de 96 × 96 com o tipo de cada tile (`WorldMap.terrain_image` e `terrain_image_b`): quatro gramas em manchas grandes, grama escura numa faixa de até 2 tiles em volta de floresta e rocha, chão de floresta sob as árvores e tocos, grama escura acinzentada sob as rochas, praça de pedra clara em volta do posto, terra pisada em volta do forte lagarto e caminho de terra na praça central. Ruído deixa as bordas irregulares, então não há peças de transição. A lista de texturas fica em `WorldMap.GROUND_TEXTURES`.
+- O shader `canvas_item` volta de cada pixel para o tile pela conta inversa do isométrico (`tile_w`, `tile_h`). O chão fica atrás de tudo (`z_index` −10), sombras e enfeites logo acima. Fora do mapa o chão fica verde-escuro.
 
 ## Minimapa
 

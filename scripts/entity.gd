@@ -1,8 +1,10 @@
 class_name Entity
-extends Node3D
+extends Node2D
 ## One unit, building or gold mine. Holds the state the match rules work on
-## (all on the 2D ground plane: `pos.x` is world X, `pos.y` is world Z) and
-## animates its procedural model. The rules themselves live in match.gd.
+## (`pos` is the point on the map, in tiles) and animates its 2D look: a
+## painted sprite or a provisional Figure (ADR 0007). The node sits at its
+## foot point in 2D world pixels, so Y-sort orders it with the map. The
+## rules themselves live in match.gd.
 
 enum Kind { UNIT, BUILDING, MINE }
 
@@ -42,16 +44,17 @@ var moving := false
 var raider := false
 
 # Visuals
-var model: Node3D
-var body: Node3D
-var tool: Node3D
-var ring: MeshInstance3D
+var body: Node2D # what squashes when hit: a Figure or a holder of sprites
+var figure: Figure # units, fort and tower (provisional art)
+var ring: Node2D
 var _walk_phase := 0.0
 var _swing := 0.0
 var _hit := 0.0
-var _facing := 0.0
-var _face_goal := 0.0
-var _tool_rest := Vector3.ZERO
+var _face_x := 1.0
+var _back := false
+## Drawings are a bit larger than the collision circle so they read well on
+## a phone.
+const UNIT_LOOK_SCALE := 1.0
 
 
 func setup_unit(unit_kind: String, at: Vector2) -> void:
@@ -65,19 +68,14 @@ func setup_unit(unit_kind: String, at: Vector2) -> void:
 	pos = at
 	home = at
 	last_progress_pos = at
-	model = Art.unit_model(unit_kind)
-	add_child(model)
-	body = model.get_node("Body")
-	tool = body.get_node("Tool")
-	_tool_rest = tool.rotation
-	_facing = PI if side == Rules.ENEMY else 0.0
-	_face_goal = _facing
-	var shadow := Art.shadow_quad(radius * 3.6)
-	add_child(shadow)
+	_add_shadow(radius * 1.5)
 	_add_ring(radius * 1.5)
-	# Models are drawn a bit larger than their collision circle so they
-	# read well from the top-down camera on a phone.
-	model.scale = Vector3.ONE * (1.4 if kind == "lizard_chief" else 1.18)
+	figure = Figure.new().setup(unit_kind)
+	figure.name = "Body"
+	body = figure
+	add_child(figure)
+	# Lizards start facing the player's base (down-left on screen).
+	_face_x = -1.0 if side == Rules.ENEMY else 1.0
 	_sync()
 
 
@@ -92,19 +90,17 @@ func setup_building(building_kind: String, origin: Vector2i, owner: String) -> v
 	health = max_health
 	radius = extent * 0.5
 	pos = Vector2(origin) + Vector2(extent, extent) * 0.5
-	match building_kind:
-		"keep":
-			model = _sprite_model({"Body": Sprites.node("keep")})
-		"fort":
-			model = Art.fort_model()
-		_:
-			model = Art.tower_model()
-	add_child(model)
-	body = model.get_node("Body")
-	# The painted post has its own stone base; the 3D buildings get a shadow.
+	# The painted post has its own stone base; the drawn ones get a shadow.
 	if building_kind != "keep":
-		add_child(Art.shadow_quad(extent * 1.5))
+		_add_shadow(extent * 0.75)
 	_add_ring(extent * 0.78)
+	if building_kind == "keep":
+		body = _sprite_body({"Keep": Sprites.node("keep")})
+	else:
+		figure = Figure.new().setup(building_kind)
+		figure.name = "Body"
+		body = figure
+		add_child(figure)
 	_sync()
 
 
@@ -119,41 +115,49 @@ func setup_mine(origin: Vector2i) -> void:
 	pos = Vector2(origin) + Vector2.ONE
 	# Painted gold vein in three states with the same footprint (N-12,
 	# N-13, N-14): swapped in place as it is mined, see refresh_mine.
-	model = _sprite_model({
+	_add_ring(1.6)
+	body = _sprite_body({
 		"Rich": Sprites.node("gold"),
 		"Low": Sprites.node("gold_low"),
 		"Empty": Sprites.node("gold_empty"),
 	})
-	add_child(model)
-	body = model.get_node("Body")
-	_add_ring(1.6)
 	refresh_mine()
 	_sync()
 
 
-## A model made of painted sprites (scripts/sprites.gd). A "Body" node holds
-## them, so the hit squash in `animate` works as for the 3D models.
-func _sprite_model(parts: Dictionary) -> Node3D:
-	var root := Node3D.new()
-	var holder := Node3D.new()
+## A "Body" node holding painted sprites (scripts/sprites.gd), so the hit
+## squash in `animate` works as for the drawn figures.
+func _sprite_body(parts: Dictionary) -> Node2D:
+	var holder := Node2D.new()
 	holder.name = "Body"
-	root.add_child(holder)
 	for part_name in parts:
-		var part: Node3D = parts[part_name]
-		if part_name != "Body":
-			part.name = part_name
+		var part: Sprite2D = parts[part_name]
+		part.name = part_name
 		holder.add_child(part)
-	return root
+	add_child(holder)
+	return holder
 
 
+func _add_shadow(r: float) -> void:
+	var shadow := Node2D.new()
+	shadow.name = "Shadow"
+	shadow.z_index = -5
+	shadow.draw.connect(func() -> void: Sprites.draw_shadow(shadow, Vector2.ZERO, r))
+	add_child(shadow)
+
+
+## Selection ring on the ground, under everything that stands.
 func _add_ring(r: float) -> void:
-	ring = MeshInstance3D.new()
-	ring.mesh = Art.ring_mesh(r * 0.86, r)
-	ring.position.y = 0.04
+	ring = Node2D.new()
+	ring.name = "Ring"
+	ring.z_index = -4
 	ring.visible = false
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.draw.connect(func() -> void:
+		var color: Color = Figure.TEAM.neutral if category == Kind.MINE else Figure.TEAM.get(side, Color.WHITE)
+		var pts := Figure.ellipse(Vector2.ZERO, Iso.ground_ellipse(r * 0.93), 36)
+		ring.draw_polyline(pts, Figure.OUTLINE, 7.0, true)
+		ring.draw_polyline(pts, color, 4.0, true))
 	add_child(ring)
-	set_selected(false)
 
 
 func set_selected(value: bool) -> void:
@@ -161,8 +165,6 @@ func set_selected(value: bool) -> void:
 	if not ring:
 		return
 	ring.visible = value
-	var color: Color = Color("ffe14a") if category == Kind.MINE else Art.TEAM.get(side, Color.WHITE)
-	ring.material_override = Art.flat_material(color, 0.9)
 
 
 func is_unit() -> bool:
@@ -207,29 +209,37 @@ func refresh_mine() -> void:
 
 
 func set_cargo_visual() -> void:
-	if not body.has_node("CargoWood"):
-		return
-	body.get_node("CargoWood").visible = cargo > 0 and cargo_type == "wood"
-	body.get_node("CargoGold").visible = cargo > 0 and cargo_type == "gold"
+	if figure and is_unit():
+		figure.set_pose(figure.tool_angle, figure.back, cargo_type if cargo > 0 else "")
 
 
 func swing() -> void:
 	_swing = 1.0
 
 
+## Turns the drawing toward a map point: it flips to face left or right on
+## screen and shows its back when the point is up the screen.
 func face(point: Vector2) -> void:
-	var d := point - pos
-	if d.length_squared() > 0.0001:
-		_face_goal = atan2(d.x, d.y)
+	var d := Iso.to_screen(point) - Iso.to_screen(pos)
+	if absf(d.x) > 1.0:
+		_face_x = signf(d.x)
+	if d.length_squared() > 4.0:
+		_back = d.y < -absf(d.x) * 0.35
 
 
 func _update_damage_look() -> void:
-	if not model.has_node("Roof"):
-		return
-	var roof: Node3D = model.get_node("Roof")
-	var hurt := 1.0 - health / max_health
-	roof.rotation = Vector3(0.0, 0.0, -0.32 * clampf(hurt * 1.6 - 0.4, 0.0, 1.0))
-	roof.position.x = 0.15 * clampf(hurt * 1.6 - 0.4, 0.0, 1.0)
+	if figure:
+		figure.set_hurt(1.0 - health / max_health)
+
+
+## Height of the drawing's top above the foot point, in map units (for
+## health bars and clicks).
+func top_height() -> float:
+	if kind == "keep":
+		return Sprites.height("keep") / Iso.PX_PER_UNIT
+	if category == Kind.MINE:
+		return Sprites.height("gold") / Iso.PX_PER_UNIT
+	return Figure.height_of(kind) / Iso.PX_PER_UNIT
 
 
 # --- Animation -------------------------------------------------------------
@@ -240,37 +250,35 @@ func animate(delta: float) -> void:
 		_animate_unit(delta)
 	elif body:
 		var squash := 1.0 - 0.06 * sin(_hit * PI)
-		body.scale = Vector3(2.0 - squash, squash, 2.0 - squash)
+		body.scale = Vector2(2.0 - squash, squash)
 	_sync()
 
 
 func _animate_unit(delta: float) -> void:
-	_facing = lerp_angle(_facing, _face_goal, minf(1.0, delta * 12.0))
-	model.rotation.y = _facing
-	var waddle := 0.0
 	var bob := 0.0
+	var waddle := 0.0
 	if moving:
 		_walk_phase += delta * (9.0 + data.speed * 2.0)
-		bob = absf(sin(_walk_phase)) * 0.07
-		waddle = sin(_walk_phase) * 0.12
+		bob = absf(sin(_walk_phase)) * 6.0
+		waddle = sin(_walk_phase) * 0.1
 	else:
 		_walk_phase = lerpf(_walk_phase, roundf(_walk_phase / PI) * PI, minf(1.0, delta * 8.0))
-		bob = sin(Time.get_ticks_msec() * 0.003 + get_instance_id()) * 0.012
-	body.position.y = bob
-	body.rotation.z = waddle
+		bob = sin(Time.get_ticks_msec() * 0.003 + get_instance_id()) * 1.0
 	var squash := 1.0 - 0.14 * sin(_hit * PI)
-	body.scale = Vector3(2.0 - squash, squash, 2.0 - squash)
+	body.position.y = -bob
+	body.rotation = waddle
+	body.scale = Vector2((2.0 - squash) * _face_x, squash) * UNIT_LOOK_SCALE
+	var angle := sin(_walk_phase) * 0.25 if moving else 0.0
 	if _swing > 0.0:
 		_swing = maxf(0.0, _swing - delta / maxf(0.2, data.attack_time))
 		var t := 1.0 - _swing
 		# Wind up, then a fast chop down and a small recovery.
-		var angle := -1.5 * sin(t * PI * 0.5) if t < 0.45 else lerpf(-1.5, 1.1, minf(1.0, (t - 0.45) / 0.2))
+		angle = -1.5 * sin(t * PI * 0.5) if t < 0.45 else lerpf(-1.5, 1.1, minf(1.0, (t - 0.45) / 0.2))
 		if t > 0.65:
 			angle = lerpf(1.1, 0.0, (t - 0.65) / 0.35)
-		tool.rotation = _tool_rest + Vector3(angle, 0, 0)
-	else:
-		tool.rotation = _tool_rest + Vector3(sin(_walk_phase) * 0.25 if moving else 0.0, 0, 0)
+		angle *= 0.6
+	figure.set_pose(angle, _back, cargo_type if cargo > 0 else "")
 
 
 func _sync() -> void:
-	position = Vector3(pos.x, 0.0, pos.y)
+	position = Iso.to_screen(pos)

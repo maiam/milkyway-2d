@@ -105,7 +105,7 @@ Ficam fora da IA, feitos no Godot ou por script: transições entre terrenos, fa
 2. **Fundo:** remover e salvar em PNG transparente.
 3. **Personagens:** separar cabeça, tronco, braços, pernas, rabo e ferramenta em camadas e pintar o que fica escondido nas juntas.
 4. **Contorno:** refazer em `#2a1b2e`, na resolução final: 3 a 4 px nas unidades, 4 a 6 px nas construções, linhas internas mais finas.
-5. **Cores:** reduzir à paleta do jogo (`Art.P` em `scripts/art.gd`). O script `tools/palette_lock` previsto no plano ainda não existe; até ele existir, à mão.
+5. **Cores:** reduzir à paleta do jogo (o guia de estilo do [plano](../../docs/plans/visual-2d-isometrico.md); as figuras provisórias usam `Figure.P` em `scripts/figure.gd`). O script `tools/palette_lock` previsto no plano ainda não existe; até ele existir, à mão.
 6. **Tamanho e apoio:** reduzir ao tamanho final da tabela acima e marcar o ponto de apoio.
 7. **Chão:** emenda sem costura testada em 3 × 3, depois losango de 128 × 64.
 8. **Registro:** uma linha em [../ORIGEM.md](../ORIGEM.md) antes de a peça entrar no jogo.

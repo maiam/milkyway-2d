@@ -1,18 +1,17 @@
 # Próximos passos
 
 > Documento vivo. Reordene e risque itens conforme forem feitos ou decididos.
-> Última revisão: 2026-12-13, sobre o commit `3aafa9d` (originais de arte do lote 3 em diante no Drive).
+> Última revisão: 2026-12-14, no PR da cena 2D isométrica ([ADR 0007](adr/0007-cena-2d-isometrica.md)).
 
 ## Em decisão
 
-- **Cena 2D ou cena 3D com sprites.** A arte com IA da [ADR 0004](adr/0004-visual-2d-isometrico.md) já está em uso; falta decidir se a etapa 1 (cena `Node2D`) vem antes da arte das unidades ou se o jogo segue na cena 3D com sprites da [ADR 0005](adr/0005-lote-1-na-cena-3d.md). Jogar uma partida no celular ajuda a decidir o tamanho das unidades. Andamento das etapas em [plans/visual-2d-isometrico.md](plans/visual-2d-isometrico.md#andamento-2026-12-13).
-- **Lote 1 no jogo antes da etapa 1 ([ADR 0005](adr/0005-lote-1-na-cena-3d.md), aceita).** Pedro aceitou o passo intermediário no merge do PR #14; a ADR caduca quando a etapa 1 da ADR 0004 sair.
-- **Arte que falta para o que já está no jogo.** Posto ferido, bandeira do posto, forte lagarto e torre de vigia, e um tamanho maior para as unidades quando a arte delas chegar.
+- **Merge da cena 2D.** O PR da [ADR 0007](adr/0007-cena-2d-isometrica.md) espera o sim do Pedro.
+- **Arte que falta para o que já está no jogo.** Unidades (com animação no Godot), posto ferido, bandeira do posto, forte lagarto e torre de vigia, para trocar as figuras provisórias de `scripts/figure.gd`. Etapas 2 e 3 do [plano](plans/visual-2d-isometrico.md).
 - **Lote 3 com originais no Drive.** Pedro decidiu guardar os originais do lote 3 em diante no Drive, em `milkyway-2d/originais-arte/lote-N/` ([ADR 0006](adr/0006-originais-de-arte-fora-do-git.md)). No PR do lote 3, fazer `tools/clean_art.py` pular com aviso as peças cujo original não está na máquina (hoje ele processa todos os lotes e falha se faltar um).
 
 ## Ordem recomendada
 
-1. **Jogar no celular e no computador.** Abrir o build web num celular real e jogar uma partida inteira com mouse. Anotar desempenho, legibilidade dos humanos de cima e o que incomoda nos controles (dívidas 1 e 2 em [CURRENT_STATE.md](CURRENT_STATE.md)).
+1. **Jogar no celular e no computador.** Abrir o build web num celular real e jogar uma partida inteira com mouse. Anotar a taxa de quadros da cena 2D, o tamanho das unidades e o que incomoda nos controles (dívidas 1, 2 e 8 em [CURRENT_STATE.md](CURRENT_STATE.md)).
 2. **Decidir onde publicar.** GitHub Pages já está pronto no workflow (só manual); itch.io é a outra opção. A decisão é do Pedro.
 3. **Herói humano.** Um líder humano equivalente ao Chefe lagarto, quando Pedro mandar a referência ([domains/faccoes-e-personagens.md](domains/faccoes-e-personagens.md)).
 4. **Balanceamento.** Ajustar arqueiro, xamã, chefe e o ritmo das ondas depois de partidas reais. Todos os números estão em `scripts/rules.gd`.
@@ -33,6 +32,7 @@
 
 ## Feito
 
+- 2026-12-14: cena 2D isométrica no lugar da cena 3D ([ADR 0007](adr/0007-cena-2d-isometrica.md)): `Node2D`, `Camera2D`, ordenação por Y, chão por shader, figuras 2D provisórias para unidades, forte e torre. Aguarda o merge.
 - 2026-12-13: decidido onde ficam os originais de arte: lotes 1 e 2 no repositório, do lote 3 em diante no Drive do Pedro, registrados em `assets/ORIGEM.md` ([ADR 0006](adr/0006-originais-de-arte-fora-do-git.md)).
 - 2026-12-13: docs alinhados ao que está em uso: ADR 0004 parcialmente aceita, Gemini registrado como ferramenta dos lotes 1 e 2, andamento real das etapas no plano e capturas fora da importação do Godot.
 - 2026-12-13: lote 2 limpo por script e no jogo: três estados do ouro, mais árvores e rochas, enfeites espalhados e seis chãos novos (PR #19, `4b31515`).

@@ -238,34 +238,40 @@ func _tap(screen: Vector2) -> void:
 
 # --- Selection and orders --------------------------------------------------
 
-## Ground point for a click. Buildings and mines stand up above their
-## footprint in the isometric view, so a click on the upper part of one
-## picks it instead of the ground behind it.
+## Ground point for a click. Everything stands up above its foot point in
+## the isometric view, so a click on a unit's body or on the upper part of a
+## building picks it instead of the ground behind it; the frontmost wins.
 func pick_point(screen: Vector2) -> Variant:
 	var p: Variant = cam.ground_point(screen)
 	if p != null and game.entity_at(p, 0.3) != null:
 		return p
 	var best: Entity = null
-	var best_depth := INF
+	var best_depth := -INF
 	for e in game.entities:
-		if not e.alive or e.is_unit():
+		if not e.alive:
 			continue
 		if _screen_box(e).has_point(screen):
-			var depth := -(e.pos.x + e.pos.y)
-			if depth < best_depth:
+			var depth := e.pos.x + e.pos.y
+			if depth > best_depth:
 				best = e
 				best_depth = depth
 	return best.pos if best else p
 
 
+## Screen rectangle around an entity's drawing: its footprint (or foot
+## circle) on the ground up to the top of its art.
 func _screen_box(e: Entity) -> Rect2:
+	var top := cam.map_to_screen(e.pos, e.top_height())
+	if e.is_unit():
+		var foot := cam.map_to_screen(e.pos, 0.0)
+		var half := Iso.ground_ellipse(e.radius * 1.2).x * cam.scale_factor()
+		return Rect2(Vector2(foot.x - half, top.y), Vector2(half * 2.0, foot.y - top.y)).grow(4.0)
 	var lo := Vector2(e.cell)
 	var hi := lo + Vector2(e.extent, e.extent)
-	var height := 1.6 if e.category == Entity.Kind.MINE else e.extent * 0.9
-	var box := Rect2(cam.camera.unproject_position(Vector3(lo.x, 0, lo.y)), Vector2.ZERO)
-	for c in [Vector3(hi.x, 0, lo.y), Vector3(hi.x, 0, hi.y), Vector3(lo.x, 0, hi.y), Vector3(e.pos.x, height, e.pos.y)]:
-		box = box.expand(cam.camera.unproject_position(c))
-	return box
+	var box := Rect2(cam.map_to_screen(lo, 0.0), Vector2.ZERO)
+	for c: Vector2 in [Vector2(hi.x, lo.y), hi, Vector2(lo.x, hi.y)]:
+		box = box.expand(cam.map_to_screen(c, 0.0))
+	return box.expand(top)
 
 
 func select(units: Array[Entity], info: Entity = null) -> void:
@@ -320,7 +326,7 @@ func _click_select(screen: Vector2, additive: bool) -> void:
 func _box_select(rect: Rect2, additive: bool) -> void:
 	var units: Array[Entity] = selection.duplicate() if additive else []
 	for u in game.units_of(Rules.PLAYER):
-		var s := cam.camera.unproject_position(u.global_position + Vector3(0, 0.4, 0))
+		var s := cam.map_to_screen(u.pos, 0.35)
 		if rect.has_point(s) and u not in units:
 			units.append(u)
 	select(units)

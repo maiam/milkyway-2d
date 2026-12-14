@@ -1,4 +1,4 @@
-extends Node3D
+extends Node2D
 ## Entry point: builds the scene in code and wires the pieces together.
 ## See docs/ARCHITECTURE.md for how the scripts relate.
 
@@ -8,27 +8,29 @@ var fx: Effects
 var input: PlayerInput
 var hud: Hud
 var overlay: Overlay
+var world: Node2D
 
 
 func _ready() -> void:
-	var env := WorldEnvironment.new()
-	var e := Environment.new()
-	e.background_mode = Environment.BG_COLOR
-	e.background_color = Color("2f5d34")
-	e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
-	env.environment = e
-	add_child(env)
-
+	# The 2D world (ADR 0007): map, entities and effects sorted together by
+	# foot point. Sprites are painted at twice the zoom-1 size, so they are
+	# drawn with mipmaps to stay smooth when zoomed out.
+	world = Node2D.new()
+	world.name = "World"
+	world.y_sort_enabled = true
+	world.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	add_child(world)
 	game = Match.new()
 	game.name = "Match"
-	add_child(game)
+	world.add_child(game)
 	cam = RtsCamera.new()
 	cam.name = "Camera"
 	cam.bounds = Rect2(4, 6, Rules.MAP_SIZE - 8, Rules.MAP_SIZE - 6)
 	add_child(cam)
 	fx = Effects.new()
 	fx.map = game.map
-	add_child(fx)
+	fx.name = "Effects"
+	world.add_child(fx)
 
 	input = PlayerInput.new()
 	input.game = game
@@ -60,14 +62,11 @@ func _ready() -> void:
 	cam.look_at_ground(game.keep.pos + Vector2(6, -4))
 	_preview_from_env()
 
-	# Phones and tablets render the 3D view at a lower resolution; the HUD
-	# stays sharp because it is drawn separately.
-	if OS.has_feature("web_android") or OS.has_feature("web_ios") or OS.has_feature("mobile"):
-		get_viewport().scaling_3d_scale = 0.7
 
-
-## Developer aid for screenshots (tools/preview.sh): MW_FOCUS="x,z",
-## MW_ZOOM (visible height in tiles, 5.5 to 26), MW_SELECT_ALL=1. Ignored unless the variables are set.
+## Developer aid for screenshots (tools/preview.sh): MW_FOCUS="x,y" (map tiles),
+## MW_ZOOM (visible height in tiles, 5.5 to 26), MW_SELECT_ALL=1, and
+## MW_DEMO=1 (a watch tower, a knight and an archer near the post and four
+## lizards coming at them, to see a fight). Ignored unless the variables are set.
 func _preview_from_env() -> void:
 	var focus := OS.get_environment("MW_FOCUS")
 	if focus != "":
@@ -77,5 +76,13 @@ func _preview_from_env() -> void:
 	if zoom != "":
 		cam.view_size = float(zoom)
 		cam._apply()
+	if OS.get_environment("MW_DEMO") == "1":
+		game.resources[Rules.PLAYER] = {"wood": 500, "gold": 500}
+		game.buy("knight")
+		game.buy("archer")
+		game.place_tower(game.map.player_base + Vector2i(4, -6))
+		for i in 4:
+			var kind := "lizard_shaman" if i == 3 else "lizard_warrior"
+			game.spawn_unit(kind, game.keep.pos + Vector2(7.0 + i * 0.6, -6.0 + i * 0.5))
 	if OS.get_environment("MW_SELECT_ALL") == "1":
 		input.select(game.units_of(Rules.PLAYER))

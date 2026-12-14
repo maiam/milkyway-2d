@@ -1,5 +1,5 @@
 class_name WorldMap
-extends Node3D
+extends Node2D
 ## The big map: a deterministic labyrinth of forest and rock with open
 ## rooms, gold mines and two base clearings. Owns the tile grid, the A*
 ## grid, tile collision, the instanced nature sprites and the ground.
@@ -36,9 +36,15 @@ var enemy_base := Vector2i(84, 11)
 var astar := AStarGrid2D.new()
 
 var _rng := RandomNumberGenerator.new()
-var _chunks := {} # Vector2i chunk -> Node3D
+var _chunks := {} # Vector2i chunk -> Node2D with the chunk's sprites
+var _flats := {} # Vector2i chunk -> Node2D drawing shadows and decorations
 var _dirty_chunks := {}
-var _ground: MeshInstance3D
+var _ground: Polygon2D
+
+
+func _init() -> void:
+	# Trees, rocks and stumps are sorted with the units by foot point.
+	y_sort_enabled = true
 
 
 func generate(seed_text: String = Rules.MAP_SEED) -> void:
@@ -542,7 +548,10 @@ func _process(_delta: float) -> void:
 func _rebuild_visuals() -> void:
 	for node in _chunks.values():
 		node.queue_free()
+	for node in _flats.values():
+		node.queue_free()
 	_chunks.clear()
+	_flats.clear()
 	if _ground:
 		_ground.queue_free()
 	_ground = _build_ground()
@@ -552,13 +561,20 @@ func _rebuild_visuals() -> void:
 			_build_chunk(Vector2i(cx, cy))
 
 
+## One Sprite2D per tree, rock and stump (Y-sorted with the units), and one
+## flat node per chunk that draws the soft shadows and the decorations,
+## which lie on the ground and never cover anything. Each cell gets a small
+## jitter, flip, scale and tint from its hash, as before (ADR 0007: this is
+## why there is no TileMapLayer).
 func _build_chunk(key: Vector2i) -> void:
 	if _chunks.has(key):
 		_chunks[key].queue_free()
-	var node := Node3D.new()
+	if _flats.has(key):
+		_flats[key].queue_free()
+	var node := Node2D.new()
 	node.name = "Chunk_%d_%d" % [key.x, key.y]
-	var buckets := {}
-	var shadows: Array = []
+	node.y_sort_enabled = true
+	var flat_items: Array = [] # [kind, screen point, id, flip, scale, tint]
 	for y in range(key.y * CHUNK, mini((key.y + 1) * CHUNK, size)):
 		for x in range(key.x * CHUNK, mini((key.x + 1) * CHUNK, size)):
 			var c := Vector2i(x, y)
@@ -566,101 +582,83 @@ func _build_chunk(key: Vector2i) -> void:
 			var jitter := Vector2(((h & 255) / 255.0 - 0.5) * 0.3, (((h >> 8) & 255) / 255.0 - 0.5) * 0.3)
 			var flip := ((h >> 16) & 1) == 1
 			var scale := 0.9 + ((h >> 24) & 127) / 127.0 * 0.2
+			var tint := 0.92 + (((h >> 4) & 63) / 63.0) * 0.12
 			var id := ""
 			var shadow := 0.0
 			match get_cell(c):
 				Cell.TREE:
 					id = tree_sprite(c)
-					shadow = 1.0
+					shadow = 0.55
 				Cell.ROCK:
 					id = rock_sprite(c)
 					scale = 0.95 + ((h >> 24) & 127) / 127.0 * 0.15
-					shadow = 1.1
+					shadow = 0.6
 				Cell.STUMP:
 					id = "stump"
-					shadow = 0.7
+					shadow = 0.38
 				Cell.OPEN:
-					if not decorations.has(c):
-						continue
-					id = decorations[c]
-					jitter *= 2.0
-					scale = 0.85 + ((h >> 24) & 127) / 127.0 * 0.3
+					if decorations.has(c):
+						var at := Iso.to_screen(cell_center(c) + jitter * 2.0)
+						flat_items.append(["decor", at, decorations[c], flip, 0.85 + ((h >> 24) & 127) / 127.0 * 0.3, tint])
+					continue
 				_:
 					continue
-			if not buckets.has(id):
-				buckets[id] = []
-			var pos := Vector3(x + 0.5 + jitter.x, 0.0, y + 0.5 + jitter.y)
-			var tint := 0.92 + (((h >> 4) & 63) / 63.0) * 0.12
-			buckets[id].append([Transform3D(Sprites.basis(flip, scale), pos), tint])
-			if shadow > 0.0:
-				shadows.append(Transform3D(Basis.from_scale(Vector3.ONE * shadow * scale), pos + Vector3(0, 0.01, 0)))
-	for id in buckets:
-		var items: Array = buckets[id]
-		# Far to near, so the soft edges of nearer sprites blend over farther ones.
-		items.sort_custom(func(a: Array, b: Array) -> bool:
-			return a[0].origin.x + a[0].origin.z < b[0].origin.x + b[0].origin.z)
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = true
-		mm.mesh = Sprites.quad(id)
-		mm.instance_count = items.size()
-		for i in items.size():
-			mm.set_instance_transform(i, items[i][0])
-			var tint: float = items[i][1]
-			mm.set_instance_color(i, Color(tint, tint, tint))
-		var mmi := MultiMeshInstance3D.new()
-		mmi.multimesh = mm
-		mmi.material_override = Sprites.material_for(id, true)
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		node.add_child(mmi)
-	if not shadows.is_empty():
-		node.add_child(_shadow_multimesh(shadows))
+			var foot := Iso.to_screen(cell_center(c) + jitter)
+			var sprite := Sprites.node(id, flip, scale)
+			sprite.position = foot
+			sprite.modulate = Color(tint, tint, tint)
+			node.add_child(sprite)
+			flat_items.append(["shadow", foot, "", false, shadow * scale, 1.0])
 	add_child(node)
 	_chunks[key] = node
+	var flat := Node2D.new()
+	flat.name = "Flat_%d_%d" % [key.x, key.y]
+	flat.z_index = -5
+	# Shadows are drawn by the flat node itself, so its decoration sprites
+	# (children, drawn after it) are never darkened by a tree's shadow.
+	flat.draw.connect(_draw_shadows.bind(flat, flat_items))
+	for item: Array in flat_items:
+		if item[0] == "decor":
+			var sprite := Sprites.node(item[2], item[3], item[4])
+			sprite.position = item[1]
+			var tint: float = item[5]
+			sprite.modulate = Color(tint, tint, tint)
+			flat.add_child(sprite)
+	add_child(flat)
+	_flats[key] = flat
 
 
-## Soft ovals on the ground under trees and rocks, so they sit on the map.
-func _shadow_multimesh(items: Array) -> MultiMeshInstance3D:
-	var quad := QuadMesh.new()
-	quad.size = Vector2(1.15, 1.15)
-	quad.orientation = PlaneMesh.FACE_Y
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = quad
-	mm.instance_count = items.size()
-	for i in items.size():
-		mm.set_instance_transform(i, items[i])
-	var mmi := MultiMeshInstance3D.new()
-	mmi.name = "Shadows"
-	mmi.multimesh = mm
-	mmi.material_override = Art.shadow_material()
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return mmi
+func _draw_shadows(flat: Node2D, items: Array) -> void:
+	for item: Array in items:
+		if item[0] == "shadow":
+			Sprites.draw_shadow(flat, item[1], item[4])
 
 
-## One big textured plane: grass in the rooms, path around the bases and the
-## central plaza, darker floor under forest and rock. The terrain kinds go to
-## the shader as a small data image; the shader blends them with noise, so
-## there are no transition tiles (plan, section on the ground).
-## The plane sits Iso.GROUND_DROP below y = 0, see Iso.
-func _build_ground() -> MeshInstance3D:
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(size * 3, size * 3)
-	var node := MeshInstance3D.new()
+## One big polygon with the ground shader: grass in the rooms, path around
+## the bases and the central plaza, darker floor under forest and rock. The
+## terrain kinds go to the shader as a small data image; the shader blends
+## them with noise, so there are no transition tiles (plan, section on the
+## ground). It reaches well past the map so the screen edge is never empty.
+func _build_ground() -> Polygon2D:
+	var node := Polygon2D.new()
 	node.name = "Ground"
-	node.mesh = plane
-	var shift := Iso.ground_shift()
-	node.position = Vector3(size * 0.5 - shift, -Iso.GROUND_DROP, size * 0.5 - shift)
+	node.z_index = -10
+	var lo := -float(size)
+	var hi := float(size) * 2.0
+	node.polygon = PackedVector2Array([
+		Iso.to_screen(Vector2(lo, lo)), Iso.to_screen(Vector2(hi, lo)),
+		Iso.to_screen(Vector2(hi, hi)), Iso.to_screen(Vector2(lo, hi)),
+	])
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://shaders/ground.gdshader")
 	mat.set_shader_parameter("terrain", ImageTexture.create_from_image(terrain_image()))
 	mat.set_shader_parameter("terrain_b", ImageTexture.create_from_image(terrain_image_b()))
 	mat.set_shader_parameter("map_size", float(size))
-	mat.set_shader_parameter("shift", shift)
+	mat.set_shader_parameter("tile_w", Iso.TILE_W)
+	mat.set_shader_parameter("tile_h", Iso.TILE_H)
 	for param in GROUND_TEXTURES:
 		mat.set_shader_parameter(param, load("res://assets/jogo/" + GROUND_TEXTURES[param]))
-	node.material_override = mat
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.material = mat
 	return node
 
 

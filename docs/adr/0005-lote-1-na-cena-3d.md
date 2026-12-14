@@ -1,6 +1,6 @@
 # ADR 0005: Lote 1 no jogo com câmera isométrica na cena 3D (passo intermediário)
 
-- **Status:** aceita (Pedro aprovou o merge do PR #14, commit `dde7dd1`, em 2026-12-13)
+- **Status:** substituída pela [ADR 0007](0007-cena-2d-isometrica.md) (cena 2D isométrica). Foi aceita quando Pedro aprovou o merge do PR #14, commit `dde7dd1`, em 2026-12-13.
 - **Data:** 2026-12-13
 - **Relação:** passo antes da etapa 1 da [ADR 0004](0004-visual-2d-isometrico.md). Contraria por um tempo os itens 1 e 7 dela e a alternativa que ela descartou ("cena 3D com câmera ortográfica e sprites"). Não substitui a ADR 0004.
 

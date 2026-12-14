@@ -2,7 +2,7 @@
 
 Pedido = estilo base ([README.md](README.md)) + enquadramento abaixo + assunto da peça. Negativo do README, acrescentando `multiple different characters, crowd, scenery, ground, cast shadow on background`.
 
-As descrições vêm de [domains/faccoes-e-personagens.md](../../docs/domains/faccoes-e-personagens.md) e das cores em `scripts/art.gd`. As imagens que Pedro mandou serviram só para essas descrições em palavras; não entram como imagem de entrada.
+As descrições vêm de [domains/faccoes-e-personagens.md](../../docs/domains/faccoes-e-personagens.md) e das cores dos modelos da cena 3D (`scripts/art.gd`, removido pela ADR 0007; as figuras provisórias de `scripts/figure.gd` seguem as mesmas cores). As imagens que Pedro mandou serviram só para essas descrições em palavras; não entram como imagem de entrada.
 
 ## Enquadramento
 
