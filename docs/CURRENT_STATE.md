@@ -1,7 +1,7 @@
 # Estado atual
 
 > Documento vivo. Atualize a cada PR que mude comportamento, estrutura ou dívidas.
-> Última revisão: 2026-12-14, no PR do lote 3 no jogo (personagens pintados), sobre o commit `1228250`.
+> Última revisão: 2026-12-14, no PR do plano de progressão de RTS (só docs), sobre o commit `dbcd979`.
 
 ## Resumo
 
@@ -30,6 +30,7 @@ O jogo agora é um projeto Godot 4.8 exportado para a web ([ADR 0003](adr/0003-i
 - Herói ou líder humano (o Chefe lagarto não tem par).
 - IA lagarto com economia: os pescadores juntam madeira, mas o forte não gasta.
 - Som, salvamento, menu inicial, tutorial além dos avisos, escolha de mapa ou semente.
+- Progressão de RTS: tempo de treino e fila, população, obra pelo operário e reparo, níveis de base, melhorias, experiência, névoa de guerra e ponto de reunião. A ordem proposta está em [plans/progressao-rts.md](plans/progressao-rts.md).
 - Leitor de tela: a interface do Godot não expõe o HUD a leitores de tela como o `index.html` fazia.
 
 ## Dívidas técnicas e inconsistências conhecidas
@@ -51,6 +52,7 @@ O jogo agora é um projeto Godot 4.8 exportado para a web ([ADR 0003](adr/0003-i
 
 ## Verificação feita nesta revisão
 
+- PR do plano de progressão: só textos em `docs/`, sem código. O que o plano diz que existe foi conferido em `scripts/rules.gd` e `scripts/match.gd` (`buy` cria a unidade na hora, `place_tower` cria a torre pronta, nada de população, visão ou melhoria).
 - PR do lote 3 no jogo: `tools/clean_art.py --originais /mnt/project-files/milkyway-2d/lote-3` gera as 14 vistas e deixa as peças dos lotes 1 e 2 idênticas byte a byte; sem `--originais`, pula as seis folhas com aviso. `godot --headless --import` sem erros, `--check-only` limpo e `SMOKE OK` (29/29). Quadros sem tela (Xvfb + OpenGL 3): combate na praça do posto, forte lagarto, pescadores com carga e vista de longe ([capturas](capturas/), `lote-3-*.jpg`). O export web roda no CI do PR. Celular real e partida inteira com mouse continuam sem teste.
 - PR dos pedidos do lote 3: só textos em `assets/prompts/` e `docs/`, sem código. Conferido contra o código que a folha precisa de duas vistas com espelho (`Entity.face`), arma separada para o golpe e carga desenhada pelo jogo nas costas.
 - PR da cena 2D: `godot --headless --import` sem erros, `--check-only` limpo em todos os scripts e `SMOKE OK` (28/28). Quadros renderizados sem tela (Xvfb + OpenGL 3): praça do posto, forte lagarto, torre atirando em lagartos e vista de longe ([capturas](capturas/), `cena-2d-*.jpg`). O export web roda no CI do PR (sem modelos de export nesta máquina). Celular real e partida inteira com mouse continuam sem teste.

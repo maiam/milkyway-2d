@@ -1,7 +1,7 @@
 # Decisões
 
 > Registro curto. Uma linha por decisão, com link para o ADR quando houver. Decisões que ainda não foram tomadas ficam em "Perguntas em aberto".
-> Última revisão: 2026-12-14, no PR do lote 3 no jogo, sobre o commit `1228250`.
+> Última revisão: 2026-12-14, no PR do plano de progressão de RTS, sobre o commit `dbcd979`.
 
 ## Decisões registradas
 
@@ -25,6 +25,7 @@
 | 2026-12-14 | Personagens do lote 3 no jogo como folha inteira por vista (frente e costas, costas espelhada na limpeza), sem arma separada: o golpe é o corpo se inclinando e avançando. O Pescador lagarto é o operário dos lagartos; o Operário (P-01) entra junto | Pedido do Pedro ("Vamos colocar o lote 3 no jogo"); desvio do que [assets/prompts/personagens.md](../assets/prompts/personagens.md#dicas) previa (arma separada) por simplicidade, até haver animação | Vigente (PR do lote 3) |
 | 2026-12-13 | Cena 2D isométrica antes da arte das unidades: mundo `Node2D` com Y-sort, `Sprite2D` por objeto, chão por shader, `Camera2D`, unidades, forte e torre provisórios desenhados em código; cena 3D removida | Pedro ("Cena 2D"), [ADR 0007](adr/0007-cena-2d-isometrica.md) | Aceita e implementada (PR #22, `850374c`, merge no sim do Pedro) |
 | 2026-12-14 | Lote 3 = as seis folhas de personagem, na ordem Arqueiro, Cavaleiro, Guerreiro, Pescador, Xamã, Chefe; enquadramento com pés no chão e arma na mão direita; uma conversa do Gemini por peça com a P-01 (e o Guerreiro, para os lagartos) anexada; a vista de costas segue a P-01 e é espelhada quando entrar no jogo | Pedido do Pedro ("Quais são as próximas artes a fazer? Cria a lista e o prompt"); [assets/prompts/personagens.md](../assets/prompts/personagens.md) | Proposta neste PR; vale quando Pedro aprovar o merge |
+| 2026-12-14 | Plano de progressão: mecânicas na ordem treino com tempo, população, operário que constrói, inimigo com economia, níveis de base, melhorias, névoa, herói com níveis, unidades de nível 2 e 3, som; lotes de arte 4 (ampliado) a 10 acompanhando as mecânicas; conteúdo novo com nomes originais, usando os clássicos só como convenção do gênero | Pedido do Pedro ("Faz uma analisa na web ... do warcraft E starcraft pra saber o que falta produzirmos") e escolha "Abrir o PR"; [plans/progressao-rts.md](plans/progressao-rts.md) | Proposta neste PR; vale quando Pedro aprovar o merge |
 
 ## Perguntas respondidas
 
@@ -44,5 +45,6 @@ Um mundo maior: mapa grande no estilo Warcraft e StarCraft, em Godot, na web. Ve
 
 - Onde publicar a build web (GitHub Pages está pronto, mas só manual; itch.io é outra opção).
 - Herói ou líder humano equivalente ao Chefe lagarto (aguarda referência).
-- IA lagarto com economia ou ondas só por tempo.
+- IA lagarto com economia ou ondas só por tempo (o [plano de progressão](plans/progressao-rts.md) propõe economia como quarta mecânica).
+- Animar as unidades por quadros antes de criar unidades novas, ou seguir com a folha inteira ([plano de progressão](plans/progressao-rts.md#em-aberto)).
 - Assets de terceiros e orientação da tela: os padrões da ADR 0004 (só fontes abertas; horizontal) valem até Pedro dizer outra coisa.

@@ -1,11 +1,12 @@
 # Próximos passos
 
 > Documento vivo. Reordene e risque itens conforme forem feitos ou decididos.
-> Última revisão: 2026-12-14, no PR do lote 3 no jogo, sobre o commit `1228250`.
+> Última revisão: 2026-12-14, no PR do plano de progressão de RTS, sobre o commit `dbcd979`.
 
 ## Em decisão
 
-- **Arte que falta depois do lote 3.** Posto ferido e em ruínas, forte lagarto e torre de vigia (lote 4, [construcoes.md](../assets/prompts/construcoes.md)), bandeira do posto como sprite animado. Etapas 4 e 5 do [plano](plans/visual-2d-isometrico.md).
+- **Plano de progressão de RTS.** Ordem proposta de mecânicas (treino com tempo, população, operário que constrói, inimigo com economia, níveis de base, melhorias, névoa, herói com níveis) e de lotes de arte 4 a 10, a partir de convenções do Warcraft e do StarCraft: [plans/progressao-rts.md](plans/progressao-rts.md). Vale quando Pedro aprovar o merge; cada mecânica é um PR próprio.
+- **Arte que falta depois do lote 3.** Posto ferido e em ruínas, forte lagarto e torre de vigia (lote 4, [construcoes.md](../assets/prompts/construcoes.md)), bandeira do posto como sprite animado. Etapas 4 e 5 do [plano](plans/visual-2d-isometrico.md). O [plano de progressão](plans/progressao-rts.md) propõe ampliar o lote 4 com obra em andamento, Casa de colonos, Ninho de ovos, Caserna e Círculo de lanças.
 - **Originais do lote 3 no Drive.** As seis folhas aprovadas precisam estar em `milkyway-2d/originais-arte/lote-3/` no Drive do Pedro ([ADR 0006](adr/0006-originais-de-arte-fora-do-git.md)); `assets/ORIGEM.md` já aponta para lá.
 - **Arma separada e animação.** Hoje o golpe é o corpo inteiro se inclinando. Separar a arma das folhas (ou pedir quadros de ataque e caminhada) quando o jogo precisar de animação melhor (dívida 14 em [CURRENT_STATE.md](CURRENT_STATE.md)).
 
@@ -16,8 +17,9 @@
 3. **Herói humano.** Um líder humano equivalente ao Chefe lagarto, quando Pedro mandar a referência ([domains/faccoes-e-personagens.md](domains/faccoes-e-personagens.md)).
 4. **Balanceamento.** Ajustar arqueiro, xamã, chefe e o ritmo das ondas depois de partidas reais. Todos os números estão em `scripts/rules.gd`.
 5. **IA lagarto com economia.** Usar a madeira que os pescadores juntam para treinar guerreiros e xamãs, em vez de ondas só por tempo.
-6. **Som.** Efeitos de corte, mineração, golpe, flecha, magia e música leve.
-7. **Acessibilidade.** Avaliar o que o Godot permite expor a leitores de tela e manter informação importante visível e legível.
+6. **Mecânicas de progressão.** Treino com tempo e fila, população e operário que constrói, nessa ordem, como abre o [plano de progressão](plans/progressao-rts.md).
+7. **Som.** Efeitos de corte, mineração, golpe, flecha, magia e música leve.
+8. **Acessibilidade.** Avaliar o que o Godot permite expor a leitores de tela e manter informação importante visível e legível.
 
 ## Ainda válidos
 
@@ -32,6 +34,7 @@
 
 ## Feito
 
+- 2026-12-14: análise de convenções do Warcraft e do StarCraft e plano de progressão registrado em [plans/progressao-rts.md](plans/progressao-rts.md), só docs.
 - 2026-12-14: lote 3 no jogo: as sete unidades usam as folhas pintadas (P-01 a P-07), com frente, costas e espelho; Chefe lagarto 1,3 vez maior; `tools/clean_art.py` limpa folhas de personagem e pula com aviso o original que não está na máquina.
 - 2026-12-14: pedidos do lote 3 revistos (pés no chão, arma na mão direita, cesto do Pescador na cintura, fumaça do Xamã sem brilho, linha de referência por peça, ordem do lote).
 - 2026-12-14: cena 2D isométrica no lugar da cena 3D ([ADR 0007](adr/0007-cena-2d-isometrica.md)): `Node2D`, `Camera2D`, ordenação por Y, chão por shader, figuras 2D provisórias para unidades, forte e torre. PR #22 na `main` (`850374c`), build web verde.
