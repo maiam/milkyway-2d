@@ -1,7 +1,7 @@
 # Estado atual
 
 > Documento vivo. Atualize a cada PR que mude comportamento, estrutura ou dívidas.
-> Última revisão: 2026-12-14, no PR da cena 2D isométrica ([ADR 0007](adr/0007-cena-2d-isometrica.md)), branch `visual/cena-2d`.
+> Última revisão: 2026-12-14, no PR dos pedidos do lote 3 (só documentação), sobre o commit `850374c` (cena 2D na `main`).
 
 ## Resumo
 
@@ -24,7 +24,7 @@ O jogo agora é um projeto Godot 4.8 exportado para a web ([ADR 0003](adr/0003-i
 
 ## O que não existe
 
-- Arte pintada para unidades, forte, torre, posto ferido e bandeira. Dez peças do lote 1 e as 15 do lote 2 estão no jogo; a folha do Operário é só referência. A ferramenta foi o Gemini (Pedro escreveu "banana3"), e o jogo é educativo e de uso pessoal, sem fins comerciais.
+- Arte pintada para unidades, forte, torre, posto ferido e bandeira. Dez peças do lote 1 e as 15 do lote 2 estão no jogo; a folha do Operário é só referência. Os pedidos das seis folhas de personagem (lote 3) estão prontos em `assets/prompts/personagens.md`; nenhuma foi gerada ainda. A ferramenta foi o Gemini (Pedro escreveu "banana3"), e o jogo é educativo e de uso pessoal, sem fins comerciais.
 - Publicação: o workflow sabe publicar no GitHub Pages, mas só quando alguém roda à mão com "deploy" marcado. Nada foi publicado.
 - Herói ou líder humano (o Chefe lagarto não tem par).
 - IA lagarto com economia: os pescadores juntam madeira, mas o forte não gasta.
@@ -49,6 +49,7 @@ O jogo agora é um projeto Godot 4.8 exportado para a web ([ADR 0003](adr/0003-i
 
 ## Verificação feita nesta revisão
 
+- PR dos pedidos do lote 3: só textos em `assets/prompts/` e `docs/`, sem código. Conferido contra o código que a folha precisa de duas vistas com espelho (`Entity.face`), arma separada para o golpe e carga desenhada pelo jogo nas costas.
 - PR da cena 2D: `godot --headless --import` sem erros, `--check-only` limpo em todos os scripts e `SMOKE OK` (28/28). Quadros renderizados sem tela (Xvfb + OpenGL 3): praça do posto, forte lagarto, torre atirando em lagartos e vista de longe ([capturas](capturas/), `cena-2d-*.jpg`). O export web roda no CI do PR (sem modelos de export nesta máquina). Celular real e partida inteira com mouse continuam sem teste.
 - `godot --headless --import` sem erros de script; teste de fumaça `SMOKE OK` (26/26), no PR do lote 2.
 - Quadros do lote 2 no jogo renderizados sem tela (Xvfb + OpenGL 3): praça do posto, forte lagarto, floresta mista e vista de longe ([capturas](capturas/)).

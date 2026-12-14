@@ -1,12 +1,13 @@
 # Próximos passos
 
 > Documento vivo. Reordene e risque itens conforme forem feitos ou decididos.
-> Última revisão: 2026-12-14, no PR da cena 2D isométrica ([ADR 0007](adr/0007-cena-2d-isometrica.md)).
+> Última revisão: 2026-12-14, no PR dos pedidos do lote 3, sobre o commit `850374c`.
 
 ## Em decisão
 
-- **Merge da cena 2D.** O PR da [ADR 0007](adr/0007-cena-2d-isometrica.md) espera o sim do Pedro.
-- **Arte que falta para o que já está no jogo.** Unidades (com animação no Godot), posto ferido, bandeira do posto, forte lagarto e torre de vigia, para trocar as figuras provisórias de `scripts/figure.gd`. Etapas 2 e 3 do [plano](plans/visual-2d-isometrico.md).
+- **Lote 3: as seis folhas de personagem.** Pedidos prontos em [assets/prompts/personagens.md](../assets/prompts/personagens.md), na ordem Arqueiro, Cavaleiro, Guerreiro lagarto, Pescador lagarto, Xamã lagarto e Chefe lagarto, cada um numa conversa nova do Gemini com a referência indicada. Pedro gera e aprova peça por peça.
+- **Arte que falta depois do lote 3.** Posto ferido e em ruínas, forte lagarto e torre de vigia (lote 4, [construcoes.md](../assets/prompts/construcoes.md)), bandeira do posto como sprite animado. Etapas 4 e 5 do [plano](plans/visual-2d-isometrico.md).
+- **Operário no jogo.** A folha P-01 já está aprovada e não precisa de arte nova: falta recortar a marreta, espelhar a vista de costas (ver [personagens.md](../assets/prompts/personagens.md#dicas)) e trocar a figura provisória. Pode ir junto com as primeiras folhas do lote 3.
 - **Lote 3 com originais no Drive.** Pedro decidiu guardar os originais do lote 3 em diante no Drive, em `milkyway-2d/originais-arte/lote-N/` ([ADR 0006](adr/0006-originais-de-arte-fora-do-git.md)). No PR do lote 3, fazer `tools/clean_art.py` pular com aviso as peças cujo original não está na máquina (hoje ele processa todos os lotes e falha se faltar um).
 
 ## Ordem recomendada
@@ -32,7 +33,8 @@
 
 ## Feito
 
-- 2026-12-14: cena 2D isométrica no lugar da cena 3D ([ADR 0007](adr/0007-cena-2d-isometrica.md)): `Node2D`, `Camera2D`, ordenação por Y, chão por shader, figuras 2D provisórias para unidades, forte e torre. Aguarda o merge.
+- 2026-12-14: pedidos do lote 3 revistos (pés no chão, arma na mão direita, cesto do Pescador na cintura, fumaça do Xamã sem brilho, linha de referência por peça, ordem do lote).
+- 2026-12-14: cena 2D isométrica no lugar da cena 3D ([ADR 0007](adr/0007-cena-2d-isometrica.md)): `Node2D`, `Camera2D`, ordenação por Y, chão por shader, figuras 2D provisórias para unidades, forte e torre. PR #22 na `main` (`850374c`), build web verde.
 - 2026-12-13: decidido onde ficam os originais de arte: lotes 1 e 2 no repositório, do lote 3 em diante no Drive do Pedro, registrados em `assets/ORIGEM.md` ([ADR 0006](adr/0006-originais-de-arte-fora-do-git.md)).
 - 2026-12-13: docs alinhados ao que está em uso: ADR 0004 parcialmente aceita, Gemini registrado como ferramenta dos lotes 1 e 2, andamento real das etapas no plano e capturas fora da importação do Godot.
 - 2026-12-13: lote 2 limpo por script e no jogo: três estados do ouro, mais árvores e rochas, enfeites espalhados e seis chãos novos (PR #19, `4b31515`).
