@@ -10,19 +10,31 @@ signal cell_changed(cell: Vector2i)
 enum Cell { OPEN, TREE, ROCK, BUILDING, GOLD, STUMP }
 
 const CHUNK := 16
-## Ground shader texture -> file under assets/jogo/ (cleaned by
-## tools/clean_art.py). See shaders/ground.gdshader.
-const GROUND_TEXTURES := {
-	"grass_a": "lote-1/grama_1.jpg",
-	"grass_b": "lote-1/grama_2.jpg",
-	"grass_c": "lote-2/grama_3.jpg",
-	"grass_d": "lote-2/grama_4.jpg",
-	"grass_dark": "lote-2/grama_escura.jpg",
-	"forest_floor": "lote-2/chao_de_floresta.jpg",
-	"path": "lote-1/caminho.jpg",
-	"human_plaza": "lote-2/praca_humana.jpg",
-	"lizard_plaza": "lote-2/praca_lagarta.jpg",
-}
+## Ground textures, in the layer order of the ground shader's texture
+## array (constants L_* in shaders/ground.gdshader), as files under
+## assets/jogo/ (cleaned by tools/clean_art.py). They go to the shader as
+## one Texture2DArray, not one sampler each: WebGL 2 on phones (iPhone)
+## has only 16 texture units and Godot's Compatibility renderer keeps the
+## top 8 for itself, so a canvas shader may use at most 7 samplers of its
+## own. With one sampler per texture the human plaza read Godot's default
+## normal map (a flat lavender) on the phone. See docs/domains and ADR 0007.
+const GROUND_LAYERS := [
+	"lote-1/grama_1.jpg", # 0 grass_a
+	"lote-1/grama_2.jpg", # 1 grass_b
+	"lote-2/grama_3.jpg", # 2 grass_c
+	"lote-2/grama_4.jpg", # 3 grass_d
+	"lote-2/grama_escura.jpg", # 4 grass_dark
+	"lote-2/chao_de_floresta.jpg", # 5 forest_floor
+	"lote-1/caminho.jpg", # 6 path
+	"lote-2/praca_humana.jpg", # 7 human_plaza
+	"lote-2/praca_lagarta.jpg", # 8 lizard_plaza
+]
+## Side of every ground layer, in pixels (the cleaned textures are 1024).
+const GROUND_LAYER_SIZE := 1024
+## Samplers a canvas shader may declare and still work on phones.
+const MAX_SHADER_SAMPLERS := 7
+
+static var _ground_layers: Texture2DArray
 
 var size := Rules.MAP_SIZE
 var cells := PackedByteArray()
@@ -656,10 +668,45 @@ func _build_ground() -> Polygon2D:
 	mat.set_shader_parameter("map_size", float(size))
 	mat.set_shader_parameter("tile_w", Iso.TILE_W)
 	mat.set_shader_parameter("tile_h", Iso.TILE_H)
-	for param in GROUND_TEXTURES:
-		mat.set_shader_parameter(param, load("res://assets/jogo/" + GROUND_TEXTURES[param]))
+	mat.set_shader_parameter("ground", ground_layers())
 	node.material = mat
 	return node
+
+
+## The ground textures as one Texture2DArray (see GROUND_LAYERS), built once
+## and kept for later matches. Each layer is read back from the imported
+## texture and given the same format and mipmaps, since the web build reads
+## back RGBA8 without mipmaps and the desktop build keeps the imported ones.
+static func ground_layers() -> Texture2DArray:
+	if _ground_layers:
+		return _ground_layers
+	var array := Texture2DArray.new()
+	var err := array.create_from_images(ground_layer_images())
+	if err != OK:
+		push_error("não deu para montar as texturas do chão (erro %d)" % err)
+	_ground_layers = array
+	return array
+
+
+## The layers of ground_layers(), one Image per GROUND_LAYERS entry, all
+## RGB8, GROUND_LAYER_SIZE square, with mipmaps.
+static func ground_layer_images() -> Array[Image]:
+	var images: Array[Image] = []
+	for file: String in GROUND_LAYERS:
+		var tex: Texture2D = load("res://assets/jogo/" + file)
+		var img: Image = tex.get_image() if tex else null
+		if img == null or img.is_empty():
+			push_error("textura do chão não carregou: " + file)
+			img = Image.create(GROUND_LAYER_SIZE, GROUND_LAYER_SIZE, false, Image.FORMAT_RGB8)
+		if img.is_compressed():
+			img.decompress()
+		img.clear_mipmaps()
+		img.convert(Image.FORMAT_RGB8)
+		if img.get_size() != Vector2i(GROUND_LAYER_SIZE, GROUND_LAYER_SIZE):
+			img.resize(GROUND_LAYER_SIZE, GROUND_LAYER_SIZE, Image.INTERPOLATE_LANCZOS)
+		img.generate_mipmaps()
+		images.append(img)
+	return images
 
 
 ## Terrain kinds per cell for the ground shader: R path (central plaza),

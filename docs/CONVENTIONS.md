@@ -1,7 +1,7 @@
 # Convenções
 
 > Documento vivo. Registra os padrões que o código segue e os que valem daqui para frente.
-> Última revisão: 2026-12-14, no PR do lote 3 no jogo, sobre o commit `1228250`.
+> Última revisão: 2026-12-14, no PR da praça do posto no celular, sobre o commit `77c91b2`.
 
 ## Idioma
 
@@ -36,6 +36,7 @@
 - Cenário, posto e unidades são sprites pintados (`scripts/sprites.gd`, ponto do pé em `Sprites.CATALOG`; unidades por `UnitLook`, com vistas `<kind>_front` e `<kind>_back` olhando para a direita); o que ainda não tem arte é figura 2D provisória em `scripts/figure.gd` (paleta `Figure.P`, contorno `Figure.OUTLINE`). Sprite espelhado é `Sprite2D` com `flip_h`, nunca `draw_texture_rect` com largura negativa.
 - Arte pintada (gerada com IA pelas regras da [ADR 0004](adr/0004-visual-2d-isometrico.md)): o original fica intacto (lotes 1 e 2 em `assets/originais/`; do lote 3 em diante no Drive do Pedro, em `milkyway-2d/originais-arte/lote-N/`, pela [ADR 0006](adr/0006-originais-de-arte-fora-do-git.md)), a versão do jogo sai de `tools/clean_art.py` para `assets/jogo/`, e cada peça tem linha em `assets/ORIGEM.md` com a limpeza feita. Sprites no dobro do tamanho do zoom 1 (tile de 256 × 128 px), contorno `#2a1b2e`, ponto do pé registrado em `Sprites.CATALOG`.
 - Imagens de referência mandadas por Pedro servem para estilo e classe; não entram no repositório.
+- Shader 2D (`canvas_item`) usa no máximo 7 texturas próprias (`WorldMap.MAX_SHADER_SAMPLERS`): no celular o WebGL 2 tem 16 unidades e o Godot Compatibility guarda a 0 e as 8 de cima, então a 8ª textura em diante lê o que o Godot deixou ali (mapa de normais lilás, branco, SDF). Várias texturas do mesmo tamanho vão juntas num `Texture2DArray`, como o chão (`WorldMap.GROUND_LAYERS`). No computador há 32 unidades e o erro não aparece; o teste de fumaça confere o limite.
 - Nada de asset de terceiros nem de personagens, nomes ou marcas de outros jogos. Se um asset de fora for aprovado no futuro, registre origem e licença em [domains/arte-e-assets.md](domains/arte-e-assets.md).
 
 ## Testes e verificação

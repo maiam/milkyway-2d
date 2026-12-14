@@ -3,7 +3,7 @@ extends SceneTree
 ## Run: godot --headless --script res://tests/smoke_test.gd
 ## Exits with code 1 when a check fails. See docs/OPERATIONS.md.
 
-const EXPECTED_CHECKS := 29
+const EXPECTED_CHECKS := 31
 
 var failures: Array[String] = []
 var checks := 0
@@ -16,6 +16,7 @@ func _initialize() -> void:
 	game.start()
 	_check_map()
 	_check_iso_view()
+	_check_ground()
 	_check_gathering()
 	_check_buying_and_tower()
 	_check_raid_and_fight()
@@ -138,6 +139,25 @@ func _check_iso_view() -> void:
 		mine.stock = saved
 	mine.refresh_mine()
 	check(shown == ["Rich", "Low", "Empty"], "mina troca de desenho conforme o ouro acaba (%s)" % ", ".join(shown))
+
+
+## The ground shader has to fit a phone's texture units (see
+## WorldMap.GROUND_LAYERS), and every ground layer has to be built, the
+## human plaza included (it came out lavender on the iPhone before).
+func _check_ground() -> void:
+	var code: String = (load("res://shaders/ground.gdshader") as Shader).code
+	var samplers := RegEx.create_from_string("(?m)^\\s*uniform\\s+sampler").search_all(code).size()
+	check(samplers <= WorldMap.MAX_SHADER_SAMPLERS,
+		"shader do chão usa %d texturas próprias (máximo %d no celular)" % [samplers, WorldMap.MAX_SHADER_SAMPLERS])
+	var layers := WorldMap.ground_layer_images()
+	var plaza: Image = layers[7] if layers.size() == WorldMap.GROUND_LAYERS.size() else null
+	var same := true
+	for img in layers:
+		same = same and img.get_format() == Image.FORMAT_RGB8 and img.has_mipmaps() and img.get_width() == WorldMap.GROUND_LAYER_SIZE
+	var center := plaza.get_pixel(512, 512) if plaza and same else Color.BLACK
+	var lavender := plaza != null and center.b > center.r + 0.2 and center.b > center.g + 0.2
+	check(plaza != null and not lavender and center.v > 0.3,
+		"texturas do chão em uma só lista, com a praça do posto em pedra (%d camadas, centro %s)" % [layers.size(), center.to_html(false)])
 
 
 func _check_gathering() -> void:

@@ -1,7 +1,7 @@
 # Domínio: arte e assets
 
 > Fonte de verdade: `scripts/sprites.gd` (sprites pintados e pontos do pé), `assets/jogo/` (arte limpa), `tools/clean_art.py` (limpeza), `scripts/unit_look.gd` (unidades pintadas), `scripts/figure.gd` (forte e torre provisórios e a paleta da carga), `shaders/ground.gdshader`, `scripts/world_map.gd` (chão e blocos de sprites), `scripts/effects.gd`.
-> Última revisão: 2026-12-14, no PR do lote 3 no jogo, sobre o commit `1228250`.
+> Última revisão: 2026-12-14, no PR da praça do posto no celular, sobre o commit `77c91b2`.
 
 ## Direção
 
@@ -52,6 +52,6 @@ Figuras 2D provisórias em `scripts/figure.gd` (polígonos com gradiente, contor
 ## Desempenho
 
 - Árvores, tocos e rochas são cerca de 5 mil `Sprite2D` em blocos de 16 × 16 tiles; o Godot descarta o que está fora da tela. A taxa de quadros no celular ainda não foi medida (etapa 7 do plano).
-- As 14 vistas de personagem (lote 3 e Operário) somam cerca de 0,9 MB. As texturas dos lotes 1 e 2 somam cerca de 3,4 MB em `assets/jogo/` (sprites sem perda, chão em WebP com perda depois de importado). O shader do chão lê 11 texturas, dentro do limite de 16 do WebGL 2.
+- As 14 vistas de personagem (lote 3 e Operário) somam cerca de 0,9 MB. As texturas dos lotes 1 e 2 somam cerca de 3,4 MB em `assets/jogo/` (sprites sem perda, chão em WebP com perda depois de importado). O shader do chão lê as nove texturas pintadas como um só `Texture2DArray` mais as duas imagens de terreno (3 texturas próprias). Um shader 2D do Godot no celular só tem 7 texturas próprias livres: com 11 a praça do posto ficava lilás no iPhone (corrigido em 2026-12-14).
 - Os enfeites, cerca de 630 no mapa, são `Sprite2D` na camada plana de cada bloco, junto com as sombras.
 - Sem luzes nem sombras de luz: a luz está pintada nos sprites e nos gradientes das figuras.
